@@ -1492,10 +1492,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 129;
+const APP_VERSION = 132;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -2772,7 +2772,13 @@ function viewOwner(p) {
           can("warn") ? el("button", { class: "link small", type: "button", onclick: () => warnUser(r.postUid, r.postName) }, "Warn") : null,
           can("ban") ? el("button", { class: "link danger small", type: "button", onclick: () => banUser(r.postUid, r.postName) }, "Ban") : null,
           el("button", { class: "link small", type: "button", onclick: () => deleteDoc(doc(db, "reports", r.id)).catch((e) => toast(errText(e))) }, "Dismiss")))))) : [el("p", { class: "empty" }, "No reports. All quiet.")]));
-  const paintMembers = () => { const rows = users.filter((u) => u.id !== S.user.uid);
+  const removedBox = el("div", { class: "list", id: "own-removed" });
+  const paintRemoved = () => { const ids = [...banInfo].filter(([, v]) => v && v.removed).map(([id]) => id);
+    removedBox.replaceChildren(...(ids.length ? ids.map((id) => { const nm = banInfo.get(id)?.name || "angler";
+      return el("div", { class: "item", style: "cursor:default" }, el("span", { class: "row", style: "gap:8px;flex-wrap:nowrap;min-width:0" }, avatar(id, nm, 28), el("span", { class: "t" }, "@" + nm)),
+        el("button", { class: "btn ghost small", type: "button", "data-restore": id, onclick: () => unbanUser(id, nm) }, "Let back in")); }) : [el("p", { class: "empty" }, "Nobody removed.")])); };
+  const paintMembers = () => { paintRemoved(); const rows = users.filter((u) => u.id !== S.user.uid && !banInfo.get(u.id)?.removed);   // removed people stay hidden
+  
     membersBox.replaceChildren(...(rows.length ? rows.map((u) => el("div", { class: "item", style: "cursor:default;flex-wrap:wrap" },
       el("span", { class: "row", style: "gap:8px;flex-wrap:nowrap;min-width:0" }, avatar(u.id, u.name, 28), el("span", { class: "t" }, "@" + u.name),
         bans.has(u.id) ? el("span", { class: "pill final" }, "Banned") : null, mods.has(u.id) ? el("span", { class: "pill soon" }, "Mod") : null, pros.has(u.id) ? el("span", { class: "pill live" }, "⭐ Pro") : null, tacc.has(u.id) ? el("span", { class: "pill live" }, "Tourneys") : null),
@@ -2807,7 +2813,7 @@ function viewOwner(p) {
     ownerUns.push(onSnapshot(collection(db, "passes"), (sn) => { passN = new Map(sn.docs.map((d) => [d.id, +d.data().n || 0])); paintMembers(); }, () => {}));
     ownerUns.push(onSnapshot(query(collection(db, "charters"), limit(200)), () => paintChar(), () => {}));
   }
-  const paintBanned = () => bannedBox.replaceChildren(...(bans.size ? [...bans].map((id) => {
+  const paintBanned = () => bannedBox.replaceChildren(...([...bans].some((id) => !banInfo.get(id)?.removed) ? [...bans].filter((id) => !banInfo.get(id)?.removed).map((id) => {
     const u = users.find((x) => x.id === id), nm = banInfo.get(id)?.name || u?.name || "angler";
     return el("div", { class: "item ban-item", style: "cursor:default" },
       el("span", { class: "row", style: "gap:8px;flex-wrap:nowrap;min-width:0;flex:1 1 0;overflow:hidden" }, avatar(id, nm, 28), el("span", { class: "stack", style: "gap:0;min-width:0;flex:1 1 0" }, el("span", { class: "t", style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, "@" + nm), banInfo.get(id)?.createdAt?.toMillis ? el("span", { class: "s" }, "Banned " + ago(banInfo.get(id).createdAt)) : null)),
@@ -2832,11 +2838,12 @@ function viewOwner(p) {
     ["catches", "Catches", S.owner || can("deletePosts"), el("section", { class: "stack", id: "own-p-catches" }, el("h2", null, "Catches"), el("p", { class: "muted small", style: "margin:0" }, "The newest catches. Edit a name or delete one."), catchesBox)],
     ["anglers", "Anglers", can("ban") || S.owner, el("section", { class: "stack", id: "own-p-anglers" }, el("h2", null, S.owner ? "Anglers and moderators" : "Anglers"), membersBox)],
     ["charters", "Charters", S.owner, el("section", { class: "stack", id: "own-p-charters" }, el("h2", null, "Charters"), el("p", { class: "muted small", style: "margin:0" }, "People who got 10 out of 10 on the hard test. Read why they want to teach, then make them a Charter or decline."), charBox)],
+    ["removed", "Removed", S.owner, el("section", { class: "stack", id: "own-p-removed" }, el("h2", null, "Removed people"), el("p", { class: "muted small", style: "margin:0" }, "People you removed. Their stuff is deleted and they can't use the app."), removedBox)],
     ["banned", "Banned", can("ban") || S.owner, el("section", { class: "stack", id: "own-p-banned" }, el("h2", null, "Banned people"), bannedBox)]].filter((d) => d[2]);
   const ownSecs = ownDefs.map((d) => d[3]);
   const ownBar = el("div", { class: "seg", id: "own-tabs", role: "tablist", });
   const ownShow = (k) => { S.ownTab = k; ownDefs.forEach((d) => { d[3].hidden = d[0] !== k; }); [...ownBar.children].forEach((x) => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
-  ownDefs.forEach((d) => ownBar.append(el("button", { type: "button", role: "tab", id: "own-tab-" + d[0], "data-k": d[0], onclick: () => ownShow(d[0]) }, ({ reports: "🚩 ", catches: "🎣 ", anglers: "👥 ", charters: "🎖️ ", banned: "🚫 " }[d[0]] || "") + d[1])));
+  ownDefs.forEach((d) => ownBar.append(el("button", { type: "button", role: "tab", id: "own-tab-" + d[0], "data-k": d[0], onclick: () => ownShow(d[0]) }, ({ reports: "🚩 ", catches: "🎣 ", anglers: "👥 ", charters: "🎖️ ", removed: "🗑️ ", banned: "🚫 " }[d[0]] || "") + d[1])));
   // Owner only: how many people have an account. One cheap count, no list downloaded.
   const userCount = S.owner ? el("p", { id: "own-usercount", style: "margin:0;padding:12px 14px;border:2px solid var(--line, #c9d6de);border-radius:12px;font-weight:700" }, "👥 Counting anglers…") : null;
   let totalN = null, banN = 0;
@@ -6069,13 +6076,13 @@ function openMyCatches() {
 // Owner only: wipes everything a person made so they're gone from the app. Their empty sign-in can't be deleted from here (that needs a Firebase admin key), so we ban them too.
 async function removePersonStuff(uid, name) {
   if (!S.owner || !uid || uid === OWNER_UID || uid === S.user.uid) return;
-  if (prompt(`This permanently deletes @${name}'s catches, comments, chats, saved spots, game progress and profile, and bans them. Type DELETE to confirm.`) !== "DELETE") return;
+  if (String(prompt(`This permanently deletes @${name}'s catches, comments, chats, saved spots, game progress and profile, and bans them. Type delete to confirm.`) || "").trim().toUpperCase() !== "DELETE") return;
   toast(`Removing @${name}…`);
   let fails = 0;
   const wipe = async (q) => { try { const sn = await getDocs(q); for (const d of sn.docs) { await deleteDoc(d.ref).catch(() => { fails++; }); } return sn.docs; } catch { fails++; return []; } };
   const one = (ref) => deleteDoc(ref).catch(() => { fails++; });
   try {
-    await setDoc(doc(db, "bans", uid), { name, by: S.user.uid, createdAt: serverTimestamp() }).catch(() => { fails++; });
+    await setDoc(doc(db, "bans", uid), { name, by: S.user.uid, createdAt: serverTimestamp(), removed: true }).catch(() => { fails++; });
     const posts = await wipe(query(collection(db, "posts"), where("uid", "==", uid)));
     for (const d of posts) { const p = d.data(); if (p.vid) { try { await vidDelete(d.id, p.vid.n); } catch { /* ok */ } } await one(doc(db, "spots", d.id)); }
     await wipe(query(collection(db, "likes"), where("uid", "==", uid)));
