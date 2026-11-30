@@ -7797,5 +7797,3 @@ function openPrivacy() {
         item("Questions or problems", "Tap the flag on anything that breaks the rules, or message the person who runs the app.")))); 
   document.body.append(bg);
 }
-
-        
