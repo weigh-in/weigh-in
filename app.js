@@ -8,7 +8,7 @@ import {
 import {
   getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot,
-  query, where, orderBy, limit, startAfter, serverTimestamp, arrayUnion, documentId, writeBatch, increment
+  query, where, orderBy, limit, startAfter, serverTimestamp, arrayUnion, documentId, writeBatch, increment, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $app = document.getElementById("app");
@@ -1464,10 +1464,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 121;
+const APP_VERSION = 124;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -1927,9 +1927,8 @@ function charterCard(c) {
     el("div", { class: "shade" }),
     el("div", { class: "info" },
       el("button", { class: "who", type: "button", "aria-label": `See ${c.name}'s catches`, onclick: () => openAngler(c.id, c.name) }, avatar(c.id, c.name, 30), el("span", null, "@" + c.name)),
-      el("div", { class: "species" }, mine ? "🎖️ You're a Charter!" : `🎖️ @${c.name} is now a Charter!`),
+      el("div", { class: "species" }, "🎖️ Final Exam"),
       el("div", { class: "size" }, "Passed the hardest test in Weigh-In"),
-      el("div", { class: "meta" }, "Charters are anglers the owner picked to teach others. Find them under Fishing school, then Tutor."),
       el("button", { class: "btn", type: "button", "data-act": "charter-see", style: "margin-top:12px;align-self:flex-start", onclick: () => openAngler(c.id, c.name) }, "See their catches")));
   charterCache.set(key, n); return n;
 }
@@ -2801,8 +2800,11 @@ function viewOwner(p) {
   const ownBar = el("div", { class: "seg", id: "own-tabs", role: "tablist", });
   const ownShow = (k) => { S.ownTab = k; ownDefs.forEach((d) => { d[3].hidden = d[0] !== k; }); [...ownBar.children].forEach((x) => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
   ownDefs.forEach((d) => ownBar.append(el("button", { type: "button", role: "tab", id: "own-tab-" + d[0], "data-k": d[0], onclick: () => ownShow(d[0]) }, ({ reports: "🚩 ", catches: "🎣 ", anglers: "👥 ", charters: "🎖️ ", banned: "🚫 " }[d[0]] || "") + d[1])));
+  // Owner only: how many people have an account. One cheap count, no list downloaded.
+  const userCount = S.owner ? el("p", { id: "own-usercount", style: "margin:0;padding:12px 14px;border:2px solid var(--line, #c9d6de);border-radius:12px;font-weight:700" }, "👥 Counting anglers…") : null;
+  if (userCount) getCountFromServer(collection(db, "users")).then((r) => { userCount.textContent = `👥 ${r.data().count} anglers have joined Weigh-In`; }).catch(() => { userCount.textContent = "👥 Couldn't count anglers right now."; });
   paintBanned();
-  p.append(backBtn("‹ Profile"), el("h1", null, S.owner ? "Owner tools" : "Moderator tools"),
+  p.append(backBtn("‹ Profile"), el("h1", null, S.owner ? "Owner tools" : "Moderator tools"), userCount,
     el("label", { class: "row", style: "gap:12px;flex-wrap:nowrap;padding:12px 14px;border:2px solid var(--line, #c9d6de);border-radius:12px" }, editBox,
       el("span", { class: "stack", style: "gap:2px" }, el("b", null, "✏️ Edit mode"), el("span", { class: "hint" }, "Turn on to see Delete, Ban and Rename on the feed. It turns itself off when you close the app."))),
     el("p", { class: "muted small" }, S.owner
@@ -4514,10 +4516,15 @@ function renderMap() {
   const box = el("div", { class: "map", id: "map" });
   const note = el("div", { class: "map-note", id: "map-note" }, "Loading map…");
   let styleId = mapStyle()[0], setMapStyle = null;
-  const styles = el("div", { class: "map-styles", role: "group", "aria-label": "What the map shows" });
-  const paintStyles = () => styles.replaceChildren(...BASEMAPS.map(([id, label]) =>
+  const styleList = el("div", { class: "map-styles", id: "map-style-list", role: "group", "aria-label": "What the map shows", hidden: true,
+    style: "position:static;flex-direction:column;border-radius:14px;margin-top:8px" });
+  const layersBtn = el("button", { type: "button", id: "map-layers", "aria-label": "Map style", "aria-expanded": "false",
+    style: "appearance:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)",
+    onclick: () => { styleList.hidden = !styleList.hidden; layersBtn.setAttribute("aria-expanded", String(!styleList.hidden)); } }, "☰");
+  const styles = el("div", { style: "position:absolute;z-index:1000;top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end" }, layersBtn, styleList);
+  const paintStyles = () => styleList.replaceChildren(...BASEMAPS.map(([id, label]) =>
     el("button", { type: "button", class: id === styleId ? "on" : "", "aria-pressed": String(id === styleId),
-      onclick: () => setMapStyle?.(id) }, label)));
+      onclick: () => { setMapStyle?.(id); styleList.hidden = true; layersBtn.setAttribute("aria-expanded", "false"); } }, label)));
   paintStyles();
   const fab = el("button", { class: "map-fab", type: "button", id: "map-locate", "aria-label": "Show where I am", onclick: () => {
     wherePhone().then((o) => {
@@ -4542,11 +4549,20 @@ function renderMap() {
   }
   S.paintMapBar = paintBar;
   paintBar();
+  const openFeatures = () => {
+    document.querySelector("#map-features")?.remove();
+    const shut = () => bg.remove();
+    const tile = (id, label, kind) => el("button", { class: "btn wide", type: "button", id, style: "min-height:56px;font-size:1.05rem;text-align:left", onclick: () => { shut(); openMapTool(kind); } }, label);
+    const bg = el("div", { class: "sheet-bg", id: "map-features", onclick: (e) => { if (e.target === bg) shut(); } },
+      el("div", { class: "sheet", role: "dialog", "aria-label": "Features", style: "height:auto;max-height:80%;overflow:auto" },
+        el("div", { class: "sheet-h" }, el("h2", null, "✨ Features"), el("button", { class: "link", type: "button", id: "map-features-x", onclick: shut }, "Close")),
+        el("div", { class: "stack", style: "padding:4px 16px 20px" },
+          tile("map-spots", "📍 Spot saver", "spots"), tile("map-water", "🔍 Spot finder", "water"),
+          tile("map-trip", "🧳 Trip planner", "trip"), tile("map-rules", "📜 Fishing rules", "rules"))));
+    document.body.append(bg);
+  };
   const tools = el("div", { class: "map-tools" },
-    el("button", { class: "btn small", type: "button", id: "map-spots", onclick: () => openMapTool("spots") }, "📍 Spot saver"),
-    el("button", { class: "btn small", type: "button", id: "map-water", onclick: () => openMapTool("water") }, "🔍 Spot finder"),
-    el("button", { class: "btn small", type: "button", id: "map-trip", onclick: () => openMapTool("trip") }, "🧳 Trip planner"),
-    el("button", { class: "btn small", type: "button", id: "map-rules", onclick: () => openMapTool("rules") }, "📜 Fishing rules"));
+    el("button", { class: "btn small", type: "button", id: "map-features-btn", onclick: openFeatures }, "✨ Features"));
   // The switcher floats over the map itself, so it never sits on top of the filter bar.
   $screen.replaceChildren(bar, tools, el("div", { class: "map-wrap" }, box, styles), fab, note);
   const token = ++mapToken;
@@ -5380,7 +5396,7 @@ function openCharterTest(onDone, opts = {}) {   // opts.direct: skip the test (t
   const close = () => { bg.remove(); onDone?.(); };
   const bg = el("div", { class: "sheet-bg", id: "charter-test", onclick: (e) => { if (e.target === bg) close(); } },
     el("div", { class: "sheet", role: "dialog", "aria-label": "Charter test", style: "height:auto;max-height:92vh;overflow:auto" },
-      el("div", { class: "sheet-h" }, el("h2", null, "🎖️ Charter test"), el("button", { class: "link", type: "button", onclick: close }, "Close")), body));
+      el("div", { class: "sheet-h" }, el("h2", null, "🎖️ Final Exam"), el("button", { class: "link", type: "button", onclick: close }, "Close")), body));
   document.body.append(bg);
   const today = schDayNum();
   const intro = () => {
@@ -5427,7 +5443,7 @@ function openCharterTest(onDone, opts = {}) {   // opts.direct: skip the test (t
         send.disabled = true;
         try { await setDoc(doc(db, "charterApps", S.user.uid), { uid: S.user.uid, name: S.name, why, score: 10, total: 10, status: "pending", createdAt: serverTimestamp(), ...(photo ? { photo } : {}) });
           ta.dataset.saved = "1";
-          if (S.owner) { await approveCharter({ id: S.user.uid, name: S.name, photo }); body.replaceChildren(el("div", { class: "sch-result", id: "ct-sent" }, el("b", null, "You're a Charter now! 🎖️"), el("span", null, "It's on the feed with your picture.")), el("button", { class: "btn wide", type: "button", onclick: close }, "Done")); return; }
+          if (S.owner) { await approveCharter({ id: S.user.uid, name: S.name, photo }); body.replaceChildren(el("div", { class: "sch-result", id: "ct-sent" }, el("b", null, "Final Exam passed! 🎖️"), el("span", null, "It's on the feed with your picture.")), el("button", { class: "btn wide", type: "button", onclick: close }, "Done")); return; }
           body.replaceChildren(el("div", { class: "sch-result", id: "ct-sent" }, el("div", { class: "sch-big" }, "10 / 10"), el("b", null, "Sent! 🎉"), el("span", null, "The owner will read it. If you're approved, your profile gets a Charter badge and it shows on the feed.")), el("button", { class: "btn wide", type: "button", onclick: close }, "Done"));
         } catch (err) { send.disabled = false; toast(`${errText(err)} (${err?.code || "error"}, step: ${S.owner && ta.dataset.saved ? "making you a Charter" : "sending the application"})`); }
       } }, "Send to the owner");
@@ -5962,11 +5978,6 @@ function viewProfile(p) {
       el("div", null, el("b", null, String(mine.reduce((n, x) => n + likeCount(x), 0))), el("span", null, "Likes")),
       el("div", null, el("b", null, biggest ? fmtLb(biggest) : "–"), el("span", null, "Biggest")),
       el("div", null, el("b", null, String(pins)), el("span", null, "Map pins"))),
-    (() => {   // The season comes from the calendar only. This is just a display: four boxes, the current season is lit.
-      const now = fcSeason();
-      return el("div", { class: "season-box", id: "me-season", role: "img", "aria-label": "Season now: " + SEASONS[now].n },
-        ...["winter", "spring", "summer", "fall"].map((k) => el("div", { class: "season-cell" + (k === now ? " on" : "") }, el("span", { class: "season-ic" }, SEASONS[k].icon), el("span", null, SEASONS[k].n))));
-    })(),
     el("div", { class: "list" },
       yearsList().ys.length ? el("button", { class: "item", type: "button", id: "me-yearsbtn", onclick: openYears }, el("span", { class: "t" }, "🎞️ Your years"), el("span", { class: "label" }, "›")) : null,
       wrapSeason() ? el("button", { class: "item", type: "button", id: "me-wrap", onclick: () => openWrapped(wrapYear()) }, el("span", { class: "t" }, `🎞️ ${wrapYear()} recap`), el("span", { class: "label" }, "›")) : null,
