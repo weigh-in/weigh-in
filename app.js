@@ -1492,10 +1492,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 127;
+const APP_VERSION = 129;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -2779,6 +2779,7 @@ function viewOwner(p) {
       el("span", { class: "row", style: "gap:8px" },
         S.owner ? el("button", { class: "btn ghost small", type: "button", "data-rename": u.id, onclick: () => openOwnerRename(u.id, u.name) }, "Rename") : null,
         S.owner && u.id !== OWNER_UID ? el("button", { class: "btn ghost small", type: "button", "data-tacc": u.id, onclick: () => toggleTourAccess(u.id, u.name, tacc.has(u.id)) }, tacc.has(u.id) ? "Take away tourneys" : "Allow tourneys") : null,
+        S.owner && u.id !== OWNER_UID ? el("button", { class: "btn ghost small", type: "button", "data-remove": u.id, style: "color:var(--bad,#b3261e)", onclick: () => removePersonStuff(u.id, u.name) }, "Remove") : null,
         S.owner ? el("button", { class: "btn ghost small", type: "button", "data-pro": u.id, onclick: async () => { try { if (pros.has(u.id)) { await deleteDoc(doc(db, "pros", u.id)); toast(`@${u.name} isn't Pro anymore.`); } else { await setDoc(doc(db, "pros", u.id), { name: u.name, by: S.user.uid, createdAt: serverTimestamp() }); toast(`@${u.name} has Pro now. ⭐`); } } catch (e) { toast(errText(e) + " (add the pros rule in Firebase first)"); } } }, pros.has(u.id) ? "Take Pro" : "Give Pro") : null,
         S.owner ? el("button", { class: "btn ghost small", type: "button", onclick: () => openModEditor(u.id, u.name, mods.get(u.id)) }, mods.has(u.id) ? "Edit mod" : "Make mod") : null,
         S.owner ? el("button", { class: "btn ghost small", type: "button", "data-pass": u.id, onclick: () => givePass(u.id, u.name, passN.get(u.id) || 0) }, `🎟️ Free entry${passN.get(u.id) ? " (" + passN.get(u.id) + ")" : ""}`) : null,
@@ -6064,6 +6065,40 @@ function openMyCatches() {
         el("button", { class: "link danger small", type: "button", onclick: () => deletePost(c) }, "Delete")))))]));
   };
   S.repaintCatches = paint; document.body.append(bg); paint();
+}
+// Owner only: wipes everything a person made so they're gone from the app. Their empty sign-in can't be deleted from here (that needs a Firebase admin key), so we ban them too.
+async function removePersonStuff(uid, name) {
+  if (!S.owner || !uid || uid === OWNER_UID || uid === S.user.uid) return;
+  if (prompt(`This permanently deletes @${name}'s catches, comments, chats, saved spots, game progress and profile, and bans them. Type DELETE to confirm.`) !== "DELETE") return;
+  toast(`Removing @${name}…`);
+  let fails = 0;
+  const wipe = async (q) => { try { const sn = await getDocs(q); for (const d of sn.docs) { await deleteDoc(d.ref).catch(() => { fails++; }); } return sn.docs; } catch { fails++; return []; } };
+  const one = (ref) => deleteDoc(ref).catch(() => { fails++; });
+  try {
+    await setDoc(doc(db, "bans", uid), { name, by: S.user.uid, createdAt: serverTimestamp() }).catch(() => { fails++; });
+    const posts = await wipe(query(collection(db, "posts"), where("uid", "==", uid)));
+    for (const d of posts) { const p = d.data(); if (p.vid) { try { await vidDelete(d.id, p.vid.n); } catch { /* ok */ } } await one(doc(db, "spots", d.id)); }
+    await wipe(query(collection(db, "likes"), where("uid", "==", uid)));
+    await wipe(query(collection(db, "recaps"), where("uid", "==", uid)));
+    await wipe(collection(db, "users", uid, "saved"));
+    await wipe(query(collection(db, "trades"), where("uid", "==", uid)));
+    const fr = await getDocs(query(collection(db, "friendships"), where("members", "array-contains", uid))).catch(() => ({ docs: [] }));
+    for (const f of fr.docs) { await wipe(collection(db, "friendships", f.id, "messages")); await one(f.ref); }
+    await wipe(collection(db, "users", uid, "log"));
+    await one(doc(db, "fcboard", uid)); await one(doc(db, "fcsave", uid));
+    await one(doc(db, "charters", uid)); await one(doc(db, "charterApps", uid)); await one(doc(db, "pros", uid)); await one(doc(db, "mods", uid));
+    const nm = String(name || "").toLowerCase(); if (nm) await one(doc(db, "usernames", nm));
+    await one(doc(db, "users", uid));
+    charterCache.clear();
+    let gone = false;
+    try {   // also remove the sign-in itself, if the server key has been set up
+      const tok = await auth.currentUser.getIdToken();
+      const r = await fetch("/api/removeuser", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ uid }) });
+      gone = r.ok;
+    } catch { /* not set up */ }
+    if (gone) { toast(`@${name} is gone for good.`); return; }
+    toast(fails ? `@${name} is mostly removed and banned. ${fails} things were blocked by the rules.` : `@${name} is removed and banned.`);
+  } catch (e) { toast(errText(e)); }
 }
 async function deleteMyAccount() {
   const u = auth.currentUser; if (!u || !S.user) return;
