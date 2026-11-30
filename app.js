@@ -50,9 +50,12 @@ try {
 } catch { /* styling only */ }
 // Pro: the owner can give it to anyone. Payments aren't open yet. If the Pro list can't be read (rules not added yet), nothing is locked.
 const isPro = () => !!(S.owner || !S.proReady || S.pro);
+const isProUid = (uid) => uid === OWNER_UID || S.prosAll.has(uid);
+const proTag = () => el("span", { class: "pro-tag", style: "margin-left:6px;padding:1px 7px;border-radius:999px;background:#d7b25f;color:#3a2a00;font-size:.68rem;font-weight:800;letter-spacing:.04em;vertical-align:middle" }, "PRO");
 function proLock(what) {
   return el("div", { class: "stack", id: "pro-lock", style: "gap:8px;padding:18px;border:2px solid var(--line, #cfdde4);border-radius:14px;text-align:center" },
-    el("div", { style: "font-size:2rem" }, "⭐"), el("b", null, `${what} is a Pro feature`),
+    el("div", { style: "font-size:2rem" }, "⭐"), el("b", { style: "font-size:1.2rem" }, "Pro only"),
+    el("span", null, `${what} needs Pro.`),
     el("span", { class: "hint" }, "Pro isn't open to buy yet. The owner can give Pro to people."));
 }
 let toastTimer;
@@ -510,7 +513,7 @@ onAuthStateChanged(auth, async (user) => {
   stopAll();
   S.user = user;
   S.owner = !!(user && user.uid === OWNER_UID);
-  S.banned = false; S.mod = null; S.editMode = false; S.tourAcc = false; S.pro = false; S.proReady = false;
+  S.banned = false; S.mod = null; S.editMode = false; S.tourAcc = false; S.pro = false; S.proReady = false; S.prosAll = new Set();
   if (!user) { renderAuth(); return; }
   if (needsVerify(user)) { renderVerify(user); return; }
   await authedEntry(user);
@@ -745,6 +748,9 @@ function startApp() {
     if (S.tab === "feed") paintSpotBtns();
   }, () => {}));
   watchLikes(uid);
+  unsubs.push(onSnapshot(collection(db, "pros"), (sn) => {   // who has Pro, so their name can shine gold on their posts
+    S.prosAll = new Set(sn.docs.map((d) => d.id)); cardCache.clear(); if (S.tab === "feed") renderFeedCards();
+  }, () => {}));
   unsubs.push(onSnapshot(doc(db, "pros", uid), (d) => {
     const was = S.pro; S.pro = d.exists(); S.proReady = true;
     if (was !== S.pro) renderTab?.();
@@ -1104,7 +1110,7 @@ function drawWx(box, w, loc, onPick) {
     el("div", { class: "hours", "aria-label": "Next 12 hours" }, next.map((x) => el("div", { class: "hr" },
       el("small", null, new Date(x.t).toLocaleTimeString([], { hour: "numeric" })), el("b", null, Math.round(x.temp) + "°"), el("small", null, (x.rain ?? 0) + "% rain")))),
     el("p", { class: "muted small" }, "Weather from Open-Meteo. Your location is only used to ask for the forecast and is not saved to your account.")];
-  const tabs = [["fore", "Forecast"], ["adv", "Advisor"], ["riv", "Rivers"], ["chart", "What's biting"]];
+  const tabs = [["fore", "Forecast"], ["adv", isPro() ? "Advisor" : "Advisor ⭐"], ["riv", "Rivers"], ["chart", "What's biting"]];
   const riv = el("div", { class: "stack", id: "bite-p-riv" }); let rivDone = false;
   const fore = el("div", { class: "stack", id: "bite-p-fore" }, _now, _stats, _bite, _best, _hours, _foot);
   const adv = el("div", { class: "stack", id: "bite-p-adv" }, _adv);
@@ -1492,10 +1498,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 133;
+const APP_VERSION = 134;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -1982,7 +1988,7 @@ function makeCard(p) {
     p.vid ? vidCardLayer(p) : null,
     el("div", { class: "shade" }),
     el("div", { class: "info" },
-      el("button", { class: "who", type: "button", "aria-label": `See ${p.name}'s catches`, onclick: () => openAngler(p.uid, p.name) }, avatar(p.uid, p.name, 30), el("span", null, "@" + p.name + "  ·  " + catchLabel(p))),
+      el("button", { class: "who", type: "button", "aria-label": `See ${p.name}'s catches`, onclick: () => openAngler(p.uid, p.name) }, avatar(p.uid, p.name, 30), el("span", isProUid(p.uid) ? { style: "color:#e6c35c" } : null, "@" + p.name + "  ·  " + catchLabel(p)), isProUid(p.uid) ? proTag() : null),
       p.pb ? el("div", { class: "pb-badge" }, "🏆 Personal best") : null,
       el("div", { class: "species" }, p.species),
       el("div", { class: "size" }, sizeText(p)),
@@ -4609,8 +4615,8 @@ function renderMap() {
       el("div", { class: "sheet", role: "dialog", "aria-label": "Features", style: "height:auto;max-height:80%;overflow:auto" },
         el("div", { class: "sheet-h" }, el("h2", null, "✨ Features"), el("button", { class: "link", type: "button", id: "map-features-x", onclick: shut }, "Close")),
         el("div", { class: "stack", style: "padding:4px 16px 20px" },
-          tile("map-spots", "📍 Spot saver", "spots"), tile("map-water", "🔍 Spot finder", "water"),
-          tile("map-trip", "🧳 Trip planner", "trip"), tile("map-rules", "📜 Fishing rules", "rules"))));
+          tile("map-spots", "📍 Spot saver", "spots"), tile("map-water", "🔍 Spot finder" + (isPro() ? "" : "   ⭐ Pro only"), "water"),
+          tile("map-trip", "🧳 Trip planner" + (isPro() ? "" : "   ⭐ Pro only"), "trip"), tile("map-rules", "📜 Fishing rules", "rules"))));
     document.body.append(bg);
   };
   const tools = el("div", { class: "map-tools" },
@@ -6026,6 +6032,7 @@ function viewProfile(p) {
       el("div", { class: "av-edit" }, avatar(S.user.uid, S.name, 96), photoInput("me-photo", "Change profile picture")),
       el("div", { class: "stack", style: "gap:2px;min-width:0" }, el("h1", { style: "overflow-wrap:anywhere" }, "@" + S.name),
         isCharter(S.user.uid) ? charterBadge() : null,
+        isPro() && S.proReady ? el("span", { class: "pill live", id: "me-pro-pill", style: "background:#d7b25f;color:#3a2a00" }, "⭐ Pro") : null,
         el("span", { class: "hint" }, "Tap your picture to change it"))),
     el("div", { class: "stats four" },
       el("div", null, el("b", null, String(mine.length)), el("span", null, "Catches")),
@@ -6171,7 +6178,7 @@ function viewSettings(p, inline) {
   const prec = el("select", { id: "s-prec", onchange: () => setPref("prec", prec.value) },
     el("option", { value: "approx" }, "Approximate area (about 1 km)"), el("option", { value: "exact" }, "Exact spot"));
   prec.value = getPref("prec", "approx");
-  p.append(...(inline ? [el("h2", { id: "s-head" }, "Settings")] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
+  p.append(...(inline ? [el("h2", { id: "s-head" }, "Settings"), (isPro() && S.proReady) ? el("p", { id: "s-pro", style: "margin:0;font-weight:800;color:#b8860b" }, "⭐ You have Pro") : null] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
     isStaff() ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-owner", onclick: () => { S.meView = "owner"; renderTab(); } },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🛠️"),
       el("span", { class: "me-bar-t" }, el("b", null, S.owner ? "Owner tools" : "Moderator tools"), el("span", null, S.editMode ? "Edit mode is ON" : "Reports, anglers, Charters and bans")),
@@ -7790,3 +7797,5 @@ function openPrivacy() {
         item("Questions or problems", "Tap the flag on anything that breaks the rules, or message the person who runs the app.")))); 
   document.body.append(bg);
 }
+
+        
