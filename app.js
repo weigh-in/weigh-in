@@ -48,16 +48,6 @@ try {
     details.fold > section { padding-top: 12px; }
   `));
 } catch { /* styling only */ }
-// Pro: the owner can give it to anyone. Payments aren't open yet. If the Pro list can't be read (rules not added yet), nothing is locked.
-const isPro = () => !!(S.owner || !S.proReady || S.pro);
-const isProUid = (uid) => uid === OWNER_UID || S.prosAll.has(uid);
-const proTag = () => el("span", { class: "pro-tag", style: "margin-left:6px;padding:1px 7px;border-radius:999px;background:#d7b25f;color:#3a2a00;font-size:.68rem;font-weight:800;letter-spacing:.04em;vertical-align:middle" }, "PRO");
-function proLock(what) {
-  return el("div", { class: "stack", id: "pro-lock", style: "gap:8px;padding:18px;border:2px solid var(--line, #cfdde4);border-radius:14px;text-align:center" },
-    el("div", { style: "font-size:2rem" }, "⭐"), el("b", { style: "font-size:1.2rem" }, "Pro only"),
-    el("span", null, `${what} needs Pro.`),
-    el("span", { class: "hint" }, "Pro isn't open to buy yet. The owner can give Pro to people."));
-}
 let toastTimer;
 function toast(msg) {
   document.querySelector(".toast")?.remove();
@@ -513,7 +503,7 @@ onAuthStateChanged(auth, async (user) => {
   stopAll();
   S.user = user;
   S.owner = !!(user && user.uid === OWNER_UID);
-  S.banned = false; S.mod = null; S.editMode = false; S.tourAcc = false; S.pro = false; S.proReady = false; S.prosAll = new Set();
+  S.banned = false; S.mod = null; S.editMode = false; S.tourAcc = false;
   if (!user) { renderAuth(); return; }
   if (needsVerify(user)) { renderVerify(user); return; }
   await authedEntry(user);
@@ -748,13 +738,6 @@ function startApp() {
     if (S.tab === "feed") paintSpotBtns();
   }, () => {}));
   watchLikes(uid);
-  unsubs.push(onSnapshot(collection(db, "pros"), (sn) => {   // who has Pro, so their name can shine gold on their posts
-    S.prosAll = new Set(sn.docs.map((d) => d.id)); cardCache.clear(); if (S.tab === "feed") renderFeedCards();
-  }, () => {}));
-  unsubs.push(onSnapshot(doc(db, "pros", uid), (d) => {
-    const was = S.pro; S.pro = d.exists(); S.proReady = true;
-    if (was !== S.pro) renderTab?.();
-  }, () => { S.proReady = false; }));
   unsubs.push(onSnapshot(doc(db, "mods", uid), (d) => {
     const next = d.exists() ? (d.data().perms || {}) : null;
     if (JSON.stringify(next) === JSON.stringify(S.mod)) return;
@@ -1110,7 +1093,7 @@ function drawWx(box, w, loc, onPick) {
     el("div", { class: "hours", "aria-label": "Next 12 hours" }, next.map((x) => el("div", { class: "hr" },
       el("small", null, new Date(x.t).toLocaleTimeString([], { hour: "numeric" })), el("b", null, Math.round(x.temp) + "°"), el("small", null, (x.rain ?? 0) + "% rain")))),
     el("p", { class: "muted small" }, "Weather from Open-Meteo. Your location is only used to ask for the forecast and is not saved to your account.")];
-  const tabs = [["fore", "Forecast"], ["adv", isPro() ? "Advisor" : "Advisor ⭐"], ["riv", "Rivers"], ["chart", "What's biting"]];
+  const tabs = [["fore", "Forecast"], ["adv", "Advisor"], ["riv", "Rivers"], ["chart", "What's biting"]];
   const riv = el("div", { class: "stack", id: "bite-p-riv" }); let rivDone = false;
   const fore = el("div", { class: "stack", id: "bite-p-fore" }, _now, _stats, _bite, _best, _hours, _foot);
   const adv = el("div", { class: "stack", id: "bite-p-adv" }, _adv);
@@ -1318,7 +1301,6 @@ function advWhere(fish, at, waterT, kindRiver, w, obs) {
   return out;
 }
 function advisorCard(w, loc) {
-  if (!isPro()) return proLock("The Fishing advisor");
   const st = getPref("advset", ""); let saved = {}; try { saved = JSON.parse(st) || {}; } catch { saved = {}; }
   const P = { fish: Math.min(ADV_FISH.length - 1, +saved.fish || 0), clar: [0, 1, 2].includes(saved.clar) ? saved.clar : 1, river: !!saved.river, plan: 0, temp: null, obsOpen: false, seed: (Math.random() * 2147483647) | 0, feat: "", recent: [] };
   // what you see on the water. Kept for 4 hours, because conditions change.
@@ -1498,10 +1480,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 134;
+const APP_VERSION = 135;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -1988,7 +1970,7 @@ function makeCard(p) {
     p.vid ? vidCardLayer(p) : null,
     el("div", { class: "shade" }),
     el("div", { class: "info" },
-      el("button", { class: "who", type: "button", "aria-label": `See ${p.name}'s catches`, onclick: () => openAngler(p.uid, p.name) }, avatar(p.uid, p.name, 30), el("span", isProUid(p.uid) ? { style: "color:#e6c35c" } : null, "@" + p.name + "  ·  " + catchLabel(p)), isProUid(p.uid) ? proTag() : null),
+      el("button", { class: "who", type: "button", "aria-label": `See ${p.name}'s catches`, onclick: () => openAngler(p.uid, p.name) }, avatar(p.uid, p.name, 30), el("span", null, "@" + p.name + "  ·  " + catchLabel(p))),
       p.pb ? el("div", { class: "pb-badge" }, "🏆 Personal best") : null,
       el("div", { class: "species" }, p.species),
       el("div", { class: "size" }, sizeText(p)),
@@ -2265,17 +2247,11 @@ const wrapYear = () => { const d = new Date(); return d.getMonth() === 0 ? d.get
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 async function openWrapped(yr, auto) {
   if (!S.user || document.querySelector(".wrap-ov")) return;
-  if (!isPro()) {   // everyone gets one slideshow, and picks which year. Pro gets them all, made for you at the end of the year.
-    if (auto) return;
-    const used = getPref("wrapFree", "");
-    if (used && used !== String(yr)) { toast("⭐ More slideshows are Pro. You used your free one."); return; }
-  }
   let all = S.mine;
   try { const q = await getDocs(query(collection(db, "posts"), where("uid", "==", S.user.uid), limit(500))); all = q.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); } catch { /* use what we have */ }
   const ps = all.filter((p) => new Date(catchMs(p)).getFullYear() === yr).sort((a, b) => catchMs(a) - catchMs(b));
   if (!ps.length) { if (!auto) toast(`No catches logged in ${yr} yet.`); return; }
   setPref("wrapped" + yr, "1");
-  if (!isPro()) setPref("wrapFree", String(yr));
   const count = (f) => { const m = new Map(); for (const p of ps) { const k = f(p); if (k) m.set(k, (m.get(k) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1]); };
   const spec = count((p) => sk(p.species)), mons = count((p) => MONTHS[new Date(catchMs(p)).getMonth()]);
   const nice = (k) => String(ps.find((x) => sk(x.species) === k)?.species || k).trim();
@@ -2766,7 +2742,7 @@ function viewOwner(p) {
   stopOwner();
   const reportsBox = el("div", { class: "list" }, el("p", { class: "muted" }, "Loading…"));
   const membersBox = el("div", { class: "list" }, el("p", { class: "muted" }, "Loading…"));
-  let bans = new Set(), banInfo = new Map(), users = [], reports = [], mods = new Map(), pros = new Set(), tacc = new Set(), passN = new Map(), apps = [];
+  let bans = new Set(), banInfo = new Map(), users = [], reports = [], mods = new Map(), tacc = new Set(), passN = new Map(), apps = [];
   const bannedBox = el("div", { class: "list", id: "own-banned" });
   const paintReports = () => reportsBox.replaceChildren(...(reports.length ? reports.map((r) => el("div", { class: "item", style: "cursor:default;align-items:flex-start" },
     el("div", { class: "row", style: "gap:12px;flex-wrap:nowrap;min-width:0" },
@@ -2787,12 +2763,11 @@ function viewOwner(p) {
   
     membersBox.replaceChildren(...(rows.length ? rows.map((u) => el("div", { class: "item", style: "cursor:default;flex-wrap:wrap" },
       el("span", { class: "row", style: "gap:8px;flex-wrap:nowrap;min-width:0" }, avatar(u.id, u.name, 28), el("span", { class: "t" }, "@" + u.name),
-        bans.has(u.id) ? el("span", { class: "pill final" }, "Banned") : null, mods.has(u.id) ? el("span", { class: "pill soon" }, "Mod") : null, pros.has(u.id) ? el("span", { class: "pill live" }, "⭐ Pro") : null, tacc.has(u.id) ? el("span", { class: "pill live" }, "Tourneys") : null),
+        bans.has(u.id) ? el("span", { class: "pill final" }, "Banned") : null, mods.has(u.id) ? el("span", { class: "pill soon" }, "Mod") : null, tacc.has(u.id) ? el("span", { class: "pill live" }, "Tourneys") : null),
       el("span", { class: "row", style: "gap:8px" },
         S.owner ? el("button", { class: "btn ghost small", type: "button", "data-rename": u.id, onclick: () => openOwnerRename(u.id, u.name) }, "Rename") : null,
         S.owner && u.id !== OWNER_UID ? el("button", { class: "btn ghost small", type: "button", "data-tacc": u.id, onclick: () => toggleTourAccess(u.id, u.name, tacc.has(u.id)) }, tacc.has(u.id) ? "Take away tourneys" : "Allow tourneys") : null,
         S.owner && u.id !== OWNER_UID ? el("button", { class: "btn ghost small", type: "button", "data-remove": u.id, style: "color:var(--bad,#b3261e)", onclick: () => removePersonStuff(u.id, u.name) }, "Remove") : null,
-        S.owner ? el("button", { class: "btn ghost small", type: "button", "data-pro": u.id, onclick: async () => { try { if (pros.has(u.id)) { await deleteDoc(doc(db, "pros", u.id)); toast(`@${u.name} isn't Pro anymore.`); } else { await setDoc(doc(db, "pros", u.id), { name: u.name, by: S.user.uid, createdAt: serverTimestamp() }); toast(`@${u.name} has Pro now. ⭐`); } } catch (e) { toast(errText(e) + " (add the pros rule in Firebase first)"); } } }, pros.has(u.id) ? "Take Pro" : "Give Pro") : null,
         S.owner ? el("button", { class: "btn ghost small", type: "button", onclick: () => openModEditor(u.id, u.name, mods.get(u.id)) }, mods.has(u.id) ? "Edit mod" : "Make mod") : null,
         S.owner ? el("button", { class: "btn ghost small", type: "button", "data-pass": u.id, onclick: () => givePass(u.id, u.name, passN.get(u.id) || 0) }, `🎟️ Free entry${passN.get(u.id) ? " (" + passN.get(u.id) + ")" : ""}`) : null,
         can("warn") && u.id !== OWNER_UID && u.id !== S.user.uid ? el("button", { class: "btn ghost small", type: "button", "data-warn": u.id, onclick: () => warnUser(u.id, u.name) }, "Warn") : null,
@@ -2828,7 +2803,6 @@ function viewOwner(p) {
   if (can("reports")) ownerUns.push(onSnapshot(query(collection(db, "reports"), orderBy("createdAt", "desc"), limit(50)), (s) => { reports = s.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); paintReports(); }, () => reportsBox.replaceChildren(el("p", { class: "muted" }, "Couldn't load reports."))));
   if (can("ban")) ownerUns.push(onSnapshot(collection(db, "bans"), (s) => { bans = new Set(s.docs.map((d) => d.id)); banInfo = new Map(s.docs.map((d) => [d.id, d.data({ serverTimestamps: "estimate" })])); paintMembers(); paintBanned(); }, () => {}));
   if (S.owner) ownerUns.push(onSnapshot(collection(db, "tourAccess"), (s) => { tacc = new Set(s.docs.map((d) => d.id)); paintMembers(); }, () => {}));
-  if (S.owner) ownerUns.push(onSnapshot(collection(db, "pros"), (s) => { pros = new Set(s.docs.map((d) => d.id)); paintMembers(); }, () => {}));
   if (S.owner) ownerUns.push(onSnapshot(collection(db, "mods"), (s) => { mods = new Map(s.docs.map((d) => [d.id, d.data().perms || {}])); paintMembers(); }, () => {}));
   if (can("ban") || S.owner) ownerUns.push(onSnapshot(query(collection(db, "users"), limit(300)), (s) => { users = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name))); paintMembers(); paintBanned(); }, () => {}));
   const mine = PERMS.filter(([k]) => can(k)).map(([, l]) => l);
@@ -3036,7 +3010,6 @@ function viewPost(p) {
   // Looks at the photo by itself as soon as it is picked: fills in the fish, weight and length, and warns if it isn't a fish.
   const runId = async () => {
     const mine = ++idRun; notFish = false;
-    if (!isPro()) { idOut.replaceChildren(el("span", { id: "fid-pro" }, "⭐ Auto fish ID is a Pro feature. Type the fish in yourself.")); return; }
     idOut.textContent = "Looking at your photo…";
     const r = await askFishId(draftPhoto); if (mine !== idRun || !draftPhoto) return; idOut.replaceChildren();
     if (r.error === "off") { idOut.textContent = ""; return; }
@@ -4615,8 +4588,8 @@ function renderMap() {
       el("div", { class: "sheet", role: "dialog", "aria-label": "Features", style: "height:auto;max-height:80%;overflow:auto" },
         el("div", { class: "sheet-h" }, el("h2", null, "✨ Features"), el("button", { class: "link", type: "button", id: "map-features-x", onclick: shut }, "Close")),
         el("div", { class: "stack", style: "padding:4px 16px 20px" },
-          tile("map-spots", "📍 Spot saver", "spots"), tile("map-water", "🔍 Spot finder" + (isPro() ? "" : "   ⭐ Pro only"), "water"),
-          tile("map-trip", "🧳 Trip planner" + (isPro() ? "" : "   ⭐ Pro only"), "trip"), tile("map-rules", "📜 Fishing rules", "rules"))));
+          tile("map-spots", "📍 Spot saver", "spots"), tile("map-water", "🔍 Spot finder", "water"),
+          tile("map-trip", "🧳 Trip planner", "trip"), tile("map-rules", "📜 Fishing rules", "rules"))));
     document.body.append(bg);
   };
   const tools = el("div", { class: "map-tools" },
@@ -4844,7 +4817,6 @@ async function wfSearch(st, onStep) {
   return out;
 }
 async function viewWater(p) {
-  if (!isPro()) { p.append(proLock("Spot finder")); return; }
   const saved = (() => { try { return JSON.parse(getPref("wx", "null")); } catch { return null; } })();
   const st = S.wf || (S.wf = (() => {   // remembers what you were doing, even after you close the app
     const base = { origin: saved && Number.isFinite(saved.lat) ? { lat: saved.lat, lng: saved.lng } : null, label: saved?.name || "", mins: 10, kinds: new Set(), text: "", person: null, q: "", nameDraft: "", ruled: {} };
@@ -5945,7 +5917,6 @@ function tripPlace(x, kind) {
       web ? el("a", { class: "btn small ghost", href: web, target: "_blank", rel: "noopener" }, "🌐 Website") : null));
 }
 function viewTrip(p) {
-  if (!isPro()) { p.append(proLock("Trip planner")); return; }
   const T = S.trip || (S.trip = { loc: null, ppl: 2, nights: 1, room: "", food: "", res: null, busy: false, err: "", tok: 0, src: "" });
   if (!T.loc) { try { const l = JSON.parse(getPref("tripLoc", "null")); if (l && typeof l.lat === "number") T.loc = l; } catch { /* none saved */ } }
   const box = el("div", { class: "stack", id: "trip-box" }); p.append(box);
@@ -6032,7 +6003,6 @@ function viewProfile(p) {
       el("div", { class: "av-edit" }, avatar(S.user.uid, S.name, 96), photoInput("me-photo", "Change profile picture")),
       el("div", { class: "stack", style: "gap:2px;min-width:0" }, el("h1", { style: "overflow-wrap:anywhere" }, "@" + S.name),
         isCharter(S.user.uid) ? charterBadge() : null,
-        isPro() && S.proReady ? el("span", { class: "pill live", id: "me-pro-pill", style: "background:#d7b25f;color:#3a2a00" }, "⭐ Pro") : null,
         el("span", { class: "hint" }, "Tap your picture to change it"))),
     el("div", { class: "stats four" },
       el("div", null, el("b", null, String(mine.length)), el("span", null, "Catches")),
@@ -6107,7 +6077,7 @@ async function removePersonStuff(uid, name) {
     for (const f of fr.docs) { await wipe(collection(db, "friendships", f.id, "messages")); await one(f.ref); }
     await wipe(collection(db, "users", uid, "log"));
     await one(doc(db, "fcboard", uid)); await one(doc(db, "fcsave", uid));
-    await one(doc(db, "charters", uid)); await one(doc(db, "charterApps", uid)); await one(doc(db, "pros", uid)); await one(doc(db, "mods", uid));
+    await one(doc(db, "charters", uid)); await one(doc(db, "charterApps", uid)); await one(doc(db, "mods", uid));
     const nm = String(name || "").toLowerCase(); if (nm) await one(doc(db, "usernames", nm));
     await one(doc(db, "users", uid));
     charterCache.clear(); S.repaintOwner?.();
@@ -6178,7 +6148,7 @@ function viewSettings(p, inline) {
   const prec = el("select", { id: "s-prec", onchange: () => setPref("prec", prec.value) },
     el("option", { value: "approx" }, "Approximate area (about 1 km)"), el("option", { value: "exact" }, "Exact spot"));
   prec.value = getPref("prec", "approx");
-  p.append(...(inline ? [el("h2", { id: "s-head" }, "Settings"), (isPro() && S.proReady) ? el("p", { id: "s-pro", style: "margin:0;font-weight:800;color:#b8860b" }, "⭐ You have Pro") : null] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
+  p.append(...(inline ? [el("h2", { id: "s-head" }, "Settings")] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
     isStaff() ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-owner", onclick: () => { S.meView = "owner"; renderTab(); } },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🛠️"),
       el("span", { class: "me-bar-t" }, el("b", null, S.owner ? "Owner tools" : "Moderator tools"), el("span", null, S.editMode ? "Edit mode is ON" : "Reports, anglers, Charters and bans")),
