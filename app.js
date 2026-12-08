@@ -240,6 +240,32 @@ button:not(:disabled):active{transform:scale(.97);filter:brightness(.96)}
 .card .shade{will-change:auto}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 `;
+const SCH2_CSS = `
+.sp-top{display:flex;gap:8px}
+.sp-stat{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;background:var(--water);border:2px solid var(--line)}
+.sp-stat b{font-size:16px;white-space:nowrap}.sp-stat .hint{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-ico{font-size:26px;line-height:1;flex:none}
+.sp-path{display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 0 18px;overflow:hidden}
+.sp-sec{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--lake);color:#fff;margin-top:10px}
+.sp-sec small{opacity:.9;font-size:12px;line-height:1.25}.sp-sec.lock{background:#8d9894}.sp-sec.gold{background:linear-gradient(135deg,#b8860b,#e3a52f)}
+.sp-count{font-weight:800;flex:none}
+.sp-sec + .sp-item{margin-top:34px}
+.sp-item{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px}
+.sp-node{position:relative;width:70px;height:70px;border-radius:50%;border:0;display:grid;place-items:center;font-size:28px;color:#fff;background:var(--lake);box-shadow:0 6px 0 rgba(0,0,0,.28);cursor:pointer;transition:transform .08s,box-shadow .08s;font-family:inherit;font-weight:800}
+.sp-node:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.sp-node.done{background:#e3a52f;font-size:32px}.sp-node.lock{background:#a3adaa;box-shadow:0 6px 0 rgba(0,0,0,.16)}
+.sp-node.fin{width:78px;height:78px}
+.sp-node.cur{animation:spPulse 1.5s ease-in-out infinite}
+.sp-start{position:absolute;top:-34px;left:50%;transform:translateX(-50%);background:#fff;color:var(--lake);border:2px solid var(--line);font-weight:800;font-size:12px;padding:3px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.sp-start:after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff;border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.sp-lab{font-size:12px;font-weight:700;text-align:center;color:var(--muted);line-height:1.2}
+.sp-x{font-size:20px;font-weight:800;text-decoration:none;color:var(--muted)}
+.sp-prog{height:14px}
+.sp-done .sp-pop{font-size:64px;animation:spPop .6s ease-out}
+@keyframes spPulse{50%{transform:scale(1.08)}}
+@keyframes spPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.pb-tile span{font-size:11px}
+`;
 const THEME_CSS = `
 html[data-wtheme="light"]{--water:#E7EEEA;--surface:#FBFCF9;--line:#C9D6CF;--ink:#16302A;--muted:#5A6F67;--lake:#1F5C4D;--lake-soft:#D3E5DD;--deep:#0F2E26;--bobber:#D2452A;--bobber-ink:#FFFFFF;--gold:#B8871B;--shadow:0 1px 2px rgba(16,48,42,.06),0 6px 18px rgba(16,48,42,.07);--shadow-s:0 1px 2px rgba(16,48,42,.08);color-scheme:light}
 html[data-wtheme="night"]{--water:#0E1B18;--surface:#162723;--line:#2A403A;--ink:#E4EEE9;--muted:#93A8A0;--lake:#6FC1A6;--lake-soft:#1F3A33;--deep:#0F2E26;--bobber:#F06A4B;--bobber-ink:#1A0D09;--gold:#E2B44A;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.28);--shadow-s:0 1px 2px rgba(0,0,0,.35);color-scheme:dark}
@@ -278,6 +304,7 @@ function applyTheme() {
   let t = "auto"; try { t = localStorage.getItem("weighin-theme") || "auto"; } catch { /* ok */ }
   if (!THEMES.some((x) => x[0] === t)) t = "auto";
   if (!document.getElementById("polish-css")) { const st = document.createElement("style"); st.id = "polish-css"; st.textContent = POLISH_CSS; document.head.prepend(st); }
+  if (!document.getElementById("sch2-css")) { const st = document.createElement("style"); st.id = "sch2-css"; st.textContent = SCH2_CSS; document.head.append(st); }
   if (!document.getElementById("theme-css")) { const st = document.createElement("style"); st.id = "theme-css"; st.textContent = THEME_CSS; document.head.append(st); }
   if (t === "auto") document.documentElement.removeAttribute("data-wtheme"); else document.documentElement.setAttribute("data-wtheme", t);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", THEME_BAR[t] || (matchMedia("(prefers-color-scheme: dark)").matches ? "#0E1B18" : "#1F5C4D"));
@@ -1530,10 +1557,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 155;
+const APP_VERSION = 156;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -1936,6 +1963,23 @@ function pbBySpecies(rows) {
     if (!cur || sz > cur.sz) by.set(k, { sp: String(x.species).trim(), lb: x.lb || 0, inches: x.inches || 0, sz });
   }
   return [...by.entries()].map(([k, v]) => ({ k, ...v })).sort((a, b) => b.sz - a.sz);
+}
+// The Biggest tile: your biggest fish (or your pinned one) with its species. Tap it to see your best of every kind and pin one.
+function pbTile(rows, mineView) {
+  const list = pbBySpecies(rows), fav = mineView ? getPref("pbfav", "") : "";
+  const top = list.find((x) => x.k === fav) || list[0];
+  const val = !top ? "–" : top.lb ? fmtLb(top.lb) : top.inches + " in";
+  const tile = el("div", { class: "pb-tile", id: "pb-tile", role: list.length ? "button" : null, tabindex: list.length ? "0" : null, style: list.length ? "cursor:pointer" : null, "aria-label": top ? `Biggest: ${val} ${top.sp}. Tap to see all personal bests.` : null },
+    el("b", null, (top && top.k === fav ? "⭐ " : "") + val), el("span", { style: "display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%" }, top ? top.sp : "Biggest"));
+  tile.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tile.click(); } });
+  if (list.length) tile.addEventListener("click", () => {
+    const close = () => { bg.remove(); if (mineView) renderTab(); };
+    const bg = el("div", { class: "sheet-bg", id: "pb-sheet", onclick: (e) => { if (e.target === bg) close(); } },
+      el("div", { class: "sheet", role: "dialog", "aria-label": "Personal bests", style: "height:auto;max-height:88vh;overflow:auto;gap:10px" },
+        el("div", { class: "row spread" }, el("h2", { style: "margin:0" }, "🏆 Personal bests"), el("button", { class: "link", type: "button", onclick: close }, "Close")), pbSpeciesBox(rows, mineView)));
+    document.body.append(bg);
+  });
+  return tile;
 }
 function pbSpeciesBox(rows, mineView) {
   const list = pbBySpecies(rows); if (!list.length) return null;
@@ -2829,7 +2873,7 @@ const PROMO_TEXT = `🎣 Come fish on Weigh-In! It's a free fishing app made by 
 const PROMO_POSTERS = [
   { id: "come", name: "Come fish", head: "Come fish on Weigh-In", sub: "The free fishing app", lines: ["📸 Post your catches and see everyone's", "🏆 Join tournaments with friends", "🎓 Learn in Fishing school", "🎮 Play the fishing game", "🗺️ Find spots, water and weather"], c1: "#0b6e8a", c2: "#173b52" },
   { id: "school", name: "Fishing school", head: "Fishing school", sub: "Learn to fish, one lesson a day", lines: ["📚 Short lessons and quizzes", "🔓 Pass a course to unlock the next one", "🔥 Keep a daily streak, like Duolingo", "⭐ Earn XP and rank up", "🎖️ Reach Expert, the top rank"], c1: "#2e7d4f", c2: "#12361f" },
-  { id: "big", name: "Big things", head: "What's inside", sub: "A lot for a free app", lines: ["🏆 Tournaments: public, private, teams", "🧍 Angler buddy that needs you to fish", "🎣 Game with lures, a pond and a market", "🤝 Follow anglers, friends and chat", "🔔 Alerts when friends catch fish"], c1: "#b5651d", c2: "#3a1d08" },
+  { id: "big", name: "Big things", head: "What's inside", sub: "A lot for a free app", lines: ["🏆 Tournaments: public, private, teams", "🔥 Daily streak and goal in Fishing school", "🎣 Game with lures, a pond and a market", "🤝 Follow anglers, friends and chat", "🔔 Alerts when friends catch fish"], c1: "#b5651d", c2: "#3a1d08" },
 ];
 async function makePoster(p, w = 1080, h = 1920) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
@@ -2977,7 +3021,7 @@ function viewOwner(p) {
     pushSwitch.addEventListener("click", () => pushApi({ action: "setcfg", everyone: pushSwitch.dataset.on !== "1" }).then((r) => paintSw(r.everyone)).catch(() => toast("Couldn't change it. Upload push.js first.")));
   }
   let buddyBox = null;
-  if (S.owner) {
+  if (false) {
     const sw = el("button", { class: "item", type: "button", id: "own-buddysw", style: "border:2px solid var(--line, #c9d6de);border-radius:12px;padding:12px 14px" }, el("span", { class: "t" }, "🧍 Angler buddy: …"));
     const list = el("div", { class: "stack", id: "own-buddylist", style: "gap:6px" });
     const q = el("input", { id: "own-buddyq", maxlength: 20, placeholder: "Give it to… (angler name)", autocomplete: "off", style: "flex:1;min-width:0;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
@@ -3024,9 +3068,8 @@ function openAngler(uid, name) {
     body.replaceChildren(...[
       el("div", { class: "stats" },
         el("div", null, el("b", null, String(rows.length)), el("span", null, "Catches")),
-        el("div", null, el("b", null, biggest ? fmtLb(biggest) : "–"), el("span", null, "Biggest")),
+        pbTile(rows, false),
         el("div", null, el("b", null, String(likes)), el("span", null, "Likes"))),
-      pbSpeciesBox(rows, false),
       fav ? el("p", { class: "muted small" }, `Most catches on: ${fav[0].charAt(0).toUpperCase() + fav[0].slice(1)} · ${pins} map pin${pins === 1 ? "" : "s"}`) : null,
       uid !== S.user.uid && uid !== OWNER_UID ? followButton(uid, name) : null,
       editOn() && can("warn") && uid !== S.user.uid && uid !== OWNER_UID ? el("button", { class: "link small", type: "button", id: "prof-warn", style: "align-self:flex-start", onclick: () => warnUser(uid, name) }, `⚠️ Warn @${name}`) : null,
@@ -5690,27 +5733,24 @@ function schDraw(pool, n, key, gens) {
   return schShuffle([...pick, ...dyn]).map(schPrep);
 }
 const SCH_LQ = 8;                                              // questions in a lesson quiz
-const schWait = (rec) => !!rec && rec.last === schDayNum();    // you took this quiz today, so it opens again tomorrow
+const schWait = () => false;    // no waiting: lessons unlock one after another, like Duolingo
 const schLockMsg = () => toast("You already took this one today. It opens again tomorrow with new questions.");
 const schAllQs = (lids) => lids.flatMap((id) => SCH_LESSONS[id].q);
 // Courses open one after another. You can't jump to the expert school until you finished the courses before it.
 const schCourseOpen = (c) => { const i = SCH_COURSES.indexOf(c); if (i <= 0) return true; const prev = SCH_COURSES[i - 1], ps = sch().courses[prev.id]; return !!(ps && ps.fin); };
 const schLessonOpen = (lid) => { const cs = SCH_COURSES.filter((c) => c.days.includes(lid)); return !cs.length || cs.some(schCourseOpen); };
-function schCourseState(c) {      // what is open in a course today
-  const st = sch().courses[c.id]; if (!st) return null;
-  const day = schDayNum() - st.start;
-  const items = c.days.map((lid, i) => {
-    const done = st.done.includes(lid), open = i === 0 || st.done.includes(c.days[i - 1]);
-    const unlocked = open && (day >= i || st.skip.includes(i));
-    return { lid, i, done, open, unlocked };
-  });
-  const allDone = items.every((x) => x.done), finUnlocked = allDone && (day >= c.days.length || st.skip.includes("final"));
-  return { st, day, items, allDone, finUnlocked };
+const schEnsure = (c) => { const S0 = sch(); if (!S0.courses[c.id]) { S0.courses[c.id] = { start: schDayNum(), done: [], skip: [], fbest: 0, fin: false }; schSave(); } return S0.courses[c.id]; };
+function schCourseState(c) {      // what is open in a course: each lesson opens when the one before it is done
+  if (!schCourseOpen(c)) return null;
+  const st = sch().courses[c.id] || { start: schDayNum(), done: [], skip: [], fbest: 0, fin: false };
+  const items = c.days.map((lid, i) => { const done = st.done.includes(lid), open = i === 0 || st.done.includes(c.days[i - 1]); return { lid, i, done, open, unlocked: open }; });
+  const allDone = items.every((x) => x.done);
+  return { st, day: 0, items, allDone, finUnlocked: allDone };
 }
 function schNext() {      // the next thing you can do in any course you started
   for (const c of SCH_COURSES) { const cs = schCourseState(c); if (!cs || cs.st.fin) continue;
-    const it = cs.items.find((x) => !x.done && x.unlocked); if (it) return { c, text: `${c.n}: day ${it.i + 1} is ready`, kind: "lesson" };
-    if (cs.finUnlocked) return { c, text: `${c.n}: final quiz is ready`, kind: "final" }; }
+    const it = cs.items.find((x) => !x.done && x.unlocked); if (it) return { c, text: `${c.n}: lesson ${it.i + 1}`, kind: "lesson", lid: it.lid };
+    if (cs.finUnlocked) return { c, text: `${c.n}: final quiz`, kind: "final" }; }
   return null;
 }
 /* ======================= CHARTERS: a hard test, the owner approves, then a badge and a spot in Tutor ======================= */
@@ -5884,7 +5924,7 @@ function schGoalCard(go2) {
   const s = sch(), goal = +s.goal || 0, today = schToday(), streakOn = s.streak.last >= schDayNum() - 1 ? s.streak.n : 0, doneToday = s.streak.last === schDayNum();
   if (!goal || s.editGoal) return el("div", { class: "fc-card stack", id: "sch-plan", style: "gap:8px" },
     el("b", null, "🎯 Make your daily plan"), el("span", { class: "hint" }, "Pick how much you want to learn each day. Hit it every day to grow your streak."),
-    el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, SCH_GOALS.map(([xp, n, d]) => el("button", { class: "btn small" + (goal === xp ? "" : " ghost"), type: "button", "data-goal": xp, style: "flex:1;flex-direction:column;line-height:1.2", title: d,
+    el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, SCH_GOALS.map(([xp, n, d]) => el("button", { class: "btn small" + (goal === xp ? "" : " ghost"), type: "button", "data-goal": xp, style: "flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2", title: d,
       onclick: () => { s.goal = xp; s.editGoal = false; schSave(); renderTab(); } }, el("b", null, n), el("span", { class: "small" }, xp + " XP")))));
   const pct = Math.min(100, Math.round(today / goal * 100));
   return el("div", { class: "fc-card stack", id: "sch-plan", style: "gap:6px" },
@@ -5910,29 +5950,55 @@ function maybeSchoolAlert() {
   } catch { /* ok */ }
 }
 function schHome(p, V, go2) {
-  const s = sch(), nxt = schNext();
+  const s = sch(), nxt = schNext(), d0 = schDayNum(), streakOn = s.streak.last >= d0 - 1 ? s.streak.n : 0, r = schRank(s.xp);
   getUser(S.user.uid).then((u) => { if (+u.lx > s.xp) { s.xp = +u.lx; schSave(); if (S.tab === "me" && S.meView === "school" && V.v === "home") renderTab(); } });   // new phone: pick up your score
-  p.append(el("h1", null, "Fishing school"), schRankCard(), schGoalCard(go2));
-  if (nxt) p.append(el("button", { class: "btn wide", type: "button", id: "sch-continue", onclick: () => go2("course", { cid: nxt.c.id }) }, "▶ " + nxt.text));
-  p.append(el("h2", null, "Courses"),
-    el("div", { class: "stack", id: "sch-courses", style: "gap:6px" }, SCH_COURSES.map((c, i) => {
-      const cs = schCourseState(c), open = schCourseOpen(c);
-      const status = !open ? "🔒" : !cs ? "Start" : cs.st.fin ? "✅ Done" : `${cs.st.done.length}/${c.days.length}`;
-      return el("button", { class: "sch-course", type: "button", "data-course": c.id, title: c.d, disabled: open ? null : "", style: "padding:10px 12px;align-items:center" + (open ? "" : ";opacity:.6"),
-        onclick: () => { if (!open) { toast(`Finish "${SCH_COURSES[i - 1].n}" first to unlock this.`); return; } go2("course", { cid: c.id }); } },
-        el("span", { class: "sch-ico" }, c.icon), el("span", { class: "stack", style: "gap:0;text-align:left;min-width:0;flex:1" }, el("b", null, c.n), el("span", { class: "hint" }, open ? c.d.split(".")[0] : `Finish ${SCH_COURSES[i - 1].n} first`)), el("span", { class: "pill" + (open && cs ? " live" : "") }, status));
-    })),
-    el("h2", null, "Quiz yourself"),
+  const playLesson = (c, lid) => { schEnsure(c); const L = SCH_LESSONS[lid]; go2("play", { kind: "lesson", lid, cid: c.id, qs: schDraw(L.q, SCH_LQ, "l:" + lid, SCH_GEN[lid]), back: "home" }); };
+  const playFinal = (c) => { schEnsure(c); const ids = c.days; go2("play", { kind: "final", cid: c.id, qs: schDraw(schAllQs(ids), 10, "f:" + c.id, ids.flatMap((l) => SCH_GEN[l] || [])), back: "home" }); };
+  p.append(el("h1", null, "Fishing school"),
+    el("div", { class: "sp-top", id: "sch-rank" },
+      el("div", { class: "sp-stat" }, el("span", { class: "sp-ico" }, "🔥"), el("span", { class: "stack", style: "gap:0" }, el("b", null, String(streakOn)), el("span", { class: "hint" }, "day streak"))),
+      el("div", { class: "sp-stat" }, el("span", { class: "sp-ico" }, "⭐"), el("span", { class: "stack", style: "gap:0" }, el("b", { id: "sch-xp" }, `${s.xp} XP`), el("span", { class: "hint" }, "total"))),
+      el("div", { class: "sp-stat" }, el("span", { class: "sp-ico" }, r.icon), el("span", { class: "stack", style: "gap:0;min-width:0" }, el("b", null, r.title), el("span", { class: "hint" }, r.next ? `${r.next - s.xp} to ${r.nextTitle}` : "Top rank")))),
+    schGoalCard(go2));
+  if (nxt) p.append(el("button", { class: "btn wide", type: "button", id: "sch-continue", onclick: () => nxt.kind === "final" ? playFinal(nxt.c) : playLesson(nxt.c, nxt.lid) }, "▶ Continue: " + nxt.text));
+  // The learning path: one section for each course, lessons in order, a trophy at the end of each.
+  const OFF = [0, 44, 66, 44, 0, -44, -66, -44];
+  const path = el("div", { class: "sp-path", id: "sch-courses" });
+  let curDone = false;
+  SCH_COURSES.forEach((c, ci) => {
+    const open = schCourseOpen(c), cs = schCourseState(c), prev = SCH_COURSES[ci - 1];
+    path.append(el("div", { class: "sp-sec" + (open ? "" : " lock") + (c.id === "expert4" ? " gold" : ""), "data-course": c.id },
+      el("span", { class: "sp-ico" }, c.icon), el("span", { class: "stack", style: "gap:0;min-width:0;flex:1" }, el("b", null, `${ci + 1}. ${c.n}`), el("small", null, open ? c.d.split(".").slice(1).join(".").trim() || c.d : `Finish ${prev.n} to unlock`)),
+      el("span", { class: "sp-count" }, !open ? "🔒" : cs.st.fin ? "✅" : `${cs.st.done.length}/${c.days.length}`)));
+    const nodes = c.days.map((lid, i) => ({ k: "l", lid, i, done: !!cs && cs.items[i].done, unlocked: !!cs && cs.items[i].unlocked })).concat([{ k: "f", done: !!cs && cs.st.fin, unlocked: !!cs && cs.finUnlocked }]);
+    nodes.forEach((n, i) => {
+      const L = n.k === "l" ? SCH_LESSONS[n.lid] : null, isCur = open && !curDone && !n.done && n.unlocked;
+      if (isCur) curDone = true;
+      const cls = "sp-node" + (n.done ? " done" : n.unlocked && open ? (isCur ? " cur" : " open") : " lock") + (n.k === "f" ? " fin" : "");
+      const go = () => {
+        if (!open) { toast(`Finish "${prev.n}" first to unlock this.`); return; }
+        if (!n.unlocked) { toast(n.k === "f" ? "Finish every lesson in this section first." : "Finish the lesson before this one first."); return; }
+        if (n.k === "f") playFinal(c); else playLesson(c, n.lid);
+      };
+      const btn = el("button", { class: cls, type: "button", "data-node": n.k === "f" ? c.id + ":final" : c.id + ":" + n.lid, "aria-label": n.k === "f" ? `${c.n} final quiz` : `${c.n} lesson ${n.i + 1}: ${L.n}`, onclick: go },
+        n.k === "f" ? (n.done ? "🏆" : n.unlocked && open ? "🏆" : "🔒") : n.done ? "✓" : (n.unlocked && open ? L.icon : "🔒"), isCur ? el("span", { class: "sp-start" }, "START") : null);
+      path.append(el("div", { class: "sp-item", style: `transform:translateX(${OFF[i % OFF.length]}px)` }, btn, el("span", { class: "sp-lab" }, n.k === "f" ? "Final quiz" : L.n)));
+    });
+  });
+  p.append(path,
+    el("h2", null, "Practice"),
     el("div", { class: "row", style: "gap:8px" },
       el("button", { class: "btn", type: "button", id: "sch-quick", onclick: () => go2("quizpick") }, "🎯 Regular quiz"),
       el("button", { class: "btn ghost", type: "button", id: "sch-guide", onclick: () => go2("guide") }, "📖 Beginner guide")),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-knots", onclick: () => go2("knots") }, "🪢 Knot book (step by step pictures)"),
     el("details", { class: "sch-lib" }, el("summary", null, "Lesson library"),
       el("div", { class: "stack", style: "gap:6px;margin-top:8px" }, Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => el("button", { class: "item", type: "button", "data-lesson": id,
-        onclick: () => { if (schWait(s.lessons[id])) return schLockMsg(); go2("play", { kind: "lesson", lid: id, cid: "", qs: schDraw(L.q, SCH_LQ, "l:" + id, SCH_GEN[id]), back: "home" }); } }, el("span", { class: "t" }, `${L.icon} ${L.n}`), el("span", { class: "label" }, schWait(s.lessons[id]) ? "Tomorrow" : s.lessons[id]?.done ? `Best ${s.lessons[id].best}/${SCH_LQ}` : "›"))))),
+        onclick: () => go2("play", { kind: "lesson", lid: id, cid: "", qs: schDraw(L.q, SCH_LQ, "l:" + id, SCH_GEN[id]), back: "home" }) }, el("span", { class: "t" }, `${L.icon} ${L.n}`), el("span", { class: "label" }, s.lessons[id]?.done ? `Best ${s.lessons[id].best}/${SCH_LQ}` : "›"))))),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-board", onclick: () => go2("board") }, "🏅 Top anglers"),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-tutor", onclick: () => go2("tutor") }, "🎖️ Tutor"),
     el("p", { class: "hint" }, "This is beginner knowledge. Fishing rules are different in every state and country, so always check your local wildlife agency. It isn't legal advice."));
+  // Scroll to where you are on the path.
+  setTimeout(() => document.querySelector(".sp-node.cur")?.scrollIntoView({ block: "center" }), 60);
 }
 /* ---- Knot book: simple step drawings + video links ---- */
 const SCH_VID = { gear: "how to choose fishing rod and reel for beginners", knots: "how to tie fishing knots for beginners", where: "how to find fish in a lake for beginners", weather: "best weather and time to go fishing", lures: "fishing lures and bait for beginners", rules: "fishing license and rules explained", care: "how to safely catch and release fish", knots2: "palomar knot uni knot loop knot fishing", water: "how to read the water fishing", signs: "reading fish activity on the water surface", sky: "how weather wind and moon affect fishing", bait: "how to hook live bait worms minnows", species: "bluegill bass trout catfish fish facts", rigs: "slip bobber texas rig drop shot carolina rig explained", seasons: "how to fish each season spring summer fall winter", boat: "kayak fishing safety for beginners life jacket", pro: "how to keep a fishing log and find patterns" };
@@ -6016,16 +6082,17 @@ function schQuizPick(p, V, go2) {
   p.append(el("h1", null, "Regular quiz"), el("p", { class: "muted" }, "Pick a topic and how many questions. Your best scores earn rank points, up to 100 XP a day."),
     el("b", null, "Topic"), el("div", { class: "chips", id: "sch-topics" }, [["all", "Everything"], ["math", "🧮 Fishing math"], ...Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => [id, L.n])].map(([id, n]) => el("button", { class: "chip", type: "button", "data-topic": id, "aria-pressed": String(q.topic === id), onclick: () => { q.topic = id; paint(); } }, n))),
     el("b", null, "Questions"), el("div", { class: "chips", id: "sch-count" }, [5, 10, 15].map((n) => el("button", { class: "chip", type: "button", "data-n": n, "aria-pressed": String(q.n === n), onclick: () => { q.n = n; paint(); } }, String(n)))),
-    el("button", { class: "btn wide", type: "button", id: "sch-quiz-go", onclick: () => { if (sch().freeLast[q.topic] === schDayNum()) return schLockMsg(); const pool = q.topic === "all" ? schAllQs(Object.keys(SCH_LESSONS).filter(schLessonOpen)) : q.topic === "math" ? [] : SCH_LESSONS[q.topic].q, gens = q.topic === "all" ? SCH_GEN_ALL : q.topic === "math" ? SCH_MATH : SCH_GEN[q.topic]; go2("play", { kind: "free", cid: "", topic: q.topic, qs: schDraw(pool, q.n, "q:" + q.topic, gens), back: "quizpick" }); } }, "Start quiz"),
-    el("p", { class: "hint" }, "Each quiz is a new mix of questions. Once you take a quiz, you can take it again tomorrow."));
+    el("button", { class: "btn wide", type: "button", id: "sch-quiz-go", onclick: () => { const pool = q.topic === "all" ? schAllQs(Object.keys(SCH_LESSONS).filter(schLessonOpen)) : q.topic === "math" ? [] : SCH_LESSONS[q.topic].q, gens = q.topic === "all" ? SCH_GEN_ALL : q.topic === "math" ? SCH_MATH : SCH_GEN[q.topic]; go2("play", { kind: "free", cid: "", topic: q.topic, qs: schDraw(pool, q.n, "q:" + q.topic, gens), back: "quizpick" }); } }, "Start quiz"),
+    el("p", { class: "hint" }, "Each quiz is a new mix of questions. Take as many as you like. Regular quizzes give up to 100 XP a day."));
 }
 function schPlay(p, V, go2) {
   const L = V.kind === "lesson" ? SCH_LESSONS[V.lid] : null, qs = V.qs;
   const steps = [...(L ? L.cards.map((c) => ({ t: "card", c })) : []), ...qs.map((q) => ({ t: "q", q }))];
   const box = el("div", { class: "stack sch-play", id: "sch-play" }); p.append(box);
-  let i = 0, right = 0;
+  let i = 0, right = 0, combo = 0;
+  const cheer = ["Correct!", "Nice!", "Great job!", "You got it!", "Yes!"];
   const title = V.kind === "lesson" ? `${L.icon} ${L.n}` : V.kind === "final" ? "Final quiz" : "Regular quiz";
-  const bar = () => el("div", { class: "sch-bar" }, el("i", { style: `width:${Math.round(i / steps.length * 100)}%` }));
+  const bar = () => el("div", { class: "row", style: "gap:10px;flex-wrap:nowrap;align-items:center" }, el("button", { class: "link sp-x", type: "button", id: "sch-quit", "aria-label": "Leave this lesson", onclick: () => { if (i === 0 || confirm("Leave this lesson? Your progress in it will be lost.")) go2(V.back || "home", { back: null }); } }, "✕"), el("div", { class: "sch-bar sp-prog", style: "flex:1" }, el("i", { style: `width:${Math.max(4, Math.round(i / steps.length * 100))}%` })));
   const draw = () => {
     if (i >= steps.length) return finish();
     const st = steps[i];
@@ -6039,9 +6106,9 @@ function schPlay(p, V, go2) {
     const note = el("div", { class: "sch-why", id: "sch-why", hidden: true }), next = el("button", { class: "btn wide", type: "button", id: "sch-next", hidden: true, onclick: () => { i++; draw(); } }, i === steps.length - 1 ? "See my score" : "Next");
     const opts = q.opts.map((o, k) => el("button", { class: "sch-opt", type: "button", "data-opt": k, onclick: () => {
       if (answered) return; answered = true;
-      const ok = k === q.c; if (ok) right++;
+      const ok = k === q.c; if (ok) { right++; combo++; } else combo = 0;
       opts.forEach((b, j) => { b.disabled = true; if (j === q.c) b.classList.add("right"); else if (j === k) b.classList.add("wrong"); });
-      note.hidden = false; note.replaceChildren(el("b", null, ok ? "Correct! " : "Not quite. "), q.why); note.className = "sch-why " + (ok ? "ok" : "bad"); next.hidden = false; next.focus?.();
+      note.hidden = false; note.replaceChildren(el("b", null, ok ? cheer[right % cheer.length] + (combo >= 3 ? ` 🔥 ${combo} in a row` : "") + " " : "Not quite. "), q.why); note.className = "sch-why " + (ok ? "ok" : "bad"); next.hidden = false; next.focus?.();
     } }, el("b", { class: "sch-let" }, "ABCD"[k]), el("span", null, o)));
     const qn = steps.slice(0, i + 1).filter((x) => x.t === "q").length;
     box.replaceChildren(el("div", { class: "row spread", style: "align-items:center" }, el("b", { class: "hint" }, title), el("span", { class: "sch-qn", id: "sch-qn" }, `Question ${qn} of ${qs.length}`, q.hard ? el("span", { class: "sch-hard" }, "Hard") : null)), bar(), el("h2", { id: "sch-q" }, q.q), el("div", { class: "stack", style: "gap:8px" }, opts), note, next);
@@ -6054,10 +6121,10 @@ function schPlay(p, V, go2) {
       rec.last = today0; if (pass && !rec.done) { rec.done = true; gain += 30; }
       gain += 8 * Math.max(0, right - rec.best); rec.best = Math.max(rec.best, right);
       if (V.cid && pass) { const st = s.courses[V.cid]; if (st && !st.done.includes(V.lid)) st.done.push(V.lid); }
-      extra = pass ? "Lesson complete!" : `You need ${Math.ceil(total * 0.85)} out of ${total} to finish the lesson. Read the cards again and try tomorrow.`;
+      extra = pass ? "Lesson complete!" : `You need ${Math.ceil(total * 0.85)} out of ${total} to finish the lesson. Read the cards again and try again.`;
     } else if (V.kind === "final") {
       const st = s.courses[V.cid]; st.flast = today0; gain += 10 * Math.max(0, right - st.fbest); st.fbest = Math.max(st.fbest, right);
-      if (pass && !st.fin) { st.fin = true; gain += 50; extra = "Course finished! 🏆"; } else extra = pass ? "You passed again." : "You need 9 out of 10 to finish. Hard questions come first now. Review the lessons and try again tomorrow.";
+      if (pass && !st.fin) { st.fin = true; gain += 50; extra = "Course finished! 🏆"; } else extra = pass ? "You passed again." : "You need 9 out of 10 to finish. Hard questions come first now. Review the lessons and try again.";
     } else {
       const today = schDayNum(); s.freeLast[V.topic || "all"] = today; if (s.free.day !== today) s.free = { day: today, xp: 0 };
       gain = Math.min(5 * right, Math.max(0, 100 - s.free.xp)); s.free.xp += gain;
@@ -6065,11 +6132,13 @@ function schPlay(p, V, go2) {
     }
     rankUp = schAward(gain);
     const r = schRank(s.xp), pct = Math.round(right / total * 100);
-    box.replaceChildren(el("div", { class: "sch-result", id: "sch-result" }, el("div", { class: "sch-big" }, `${right} / ${total}`), el("b", null, pct === 100 ? "Perfect! 🎉" : pass ? "Nice work!" : "Keep practicing"),
+    const goal = +s.goal || 0, tdy = schToday(), streakNow = s.streak.n;
+    box.replaceChildren(el("div", { class: "sch-result sp-done", id: "sch-result" }, el("div", { class: "sp-pop" }, pct === 100 ? "🌟" : pass ? "🎉" : "💪"), el("div", { class: "sch-big" }, `${right} / ${total}`), el("b", null, pct === 100 ? "Perfect! 🎉" : pass ? "Nice work!" : "Keep practicing"),
+      el("span", { class: "hint" }, `🔥 ${streakNow} day streak`), goal ? el("div", { class: "stack", style: "width:100%;gap:4px" }, el("div", { class: "sch-bar" }, el("i", { style: `width:${Math.max(4, Math.min(100, Math.round(tdy / goal * 100)))}%` })), el("span", { class: "hint" }, tdy >= goal ? "✅ Daily goal done!" : `${tdy} / ${goal} XP today`)) : null,
       extra ? el("span", null, extra) : null, el("b", { id: "sch-gain" }, `+${gain} XP`),
       rankUp ? el("div", { class: "sch-rankup", id: "sch-rankup" }, `New rank: ${rankUp.icon} ${rankUp.title}!`) : el("span", { class: "hint" }, `${r.icon} ${r.title} · ${s.xp} XP`)),
-      el("button", { class: "btn wide", type: "button", id: "sch-done", onclick: () => go2(V.back || "home", { back: null }) }, V.cid ? "Back to the course" : "Done"),
-      el("p", { class: "hint", id: "sch-tomorrow" }, "You can take this quiz again tomorrow. It will have new questions."));
+      el("button", { class: "btn wide", type: "button", id: "sch-done", onclick: () => go2(V.back || "home", { back: null }) }, "Continue"),
+      el("p", { class: "hint", id: "sch-tomorrow" }, "You can take this again any time. It will have new questions."));
   };
   draw();
 }
@@ -6209,9 +6278,8 @@ function viewMe(p) {
     el("div", { class: "stats four" },
       el("div", null, el("b", null, String(mine.length)), el("span", null, "Catches")),
       el("div", null, el("b", null, String(mine.reduce((n, x) => n + likeCount(x), 0))), el("span", null, "Likes")),
-      el("div", null, el("b", null, biggest ? fmtLb(biggest) : "–"), el("span", null, "Biggest")),
+      pbTile(mine, true),
       el("div", null, el("b", null, String(pins)), el("span", null, "Map pins"))),
-    pbSpeciesBox(mine, true),
     isInstalled()
       ? el("button", { class: "btn wide share-btn", type: "button", id: "me-share", onclick: shareApp }, "📤 Share Weigh-In with friends")
       : el("div", { class: "share-row" },
@@ -6388,7 +6456,7 @@ function viewProfile(p) {
     el("div", { class: "stats four" },
       el("div", null, el("b", null, String(mine.length)), el("span", null, "Catches")),
       el("div", null, el("b", null, String(mine.reduce((n, x) => n + likeCount(x), 0))), el("span", null, "Likes")),
-      el("div", null, el("b", null, biggest ? fmtLb(biggest) : "–"), el("span", null, "Biggest")),
+      pbTile(mine, true),
       el("div", null, el("b", null, String(pins)), el("span", null, "Map pins"))),
     el("div", { class: "list" },
       yearsList().ys.length ? el("button", { class: "item", type: "button", id: "me-yearsbtn", onclick: openYears }, el("span", { class: "t" }, "🎞️ Your years"), el("span", { class: "label" }, "›")) : null,
@@ -7039,8 +7107,9 @@ const BUDDY_PANTSC = ["#35506b", "#2c2c2c", "#6b4f2c", "#556b2f", "#7a1f2b", "#8
 const BUDDY_EYES = [["dot", "Dots"], ["happy", "Happy"], ["wink", "Wink"], ["big", "Big"]];
 const BUDDY_MOUTH = [["smile", "Smile"], ["grin", "Grin"], ["flat", "Chill"], ["open", "Open"]];
 // The owner can turn the angler buddy off for everyone and give it to chosen people. Until the answer arrives (or if it can't be reached) it stays on.
-const buddyAllowed = () => S.buddyOK !== false;
+const buddyAllowed = () => false;   // the angler buddy is switched off: the app focuses on Fishing school
 async function loadBuddyAccess() {
+  return;
   try {
     if (S.owner) { S.buddyOK = true; return; }
     const r = await pushApi({ action: "pubcfg" });
