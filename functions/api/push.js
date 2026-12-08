@@ -15,6 +15,7 @@ const PROJECT = "weigh-in-a3bbe";
 const SITE = "https://weighin-app.pages.dev";
 const JWKS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const OWNER_UID = "whNN0b8nbhdQiK8osrBa48SEtm82", CFG_KEY = "push-config.json", MAX_ALL = 300;
 const MAX_FRIENDS = 600, MAX_TO = 100, MAX_SUBS = 5, GAP_MS = 10 * 60e3;
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -109,6 +110,7 @@ async function sendOne(env, sub, payload) {
 const clean = (s, n) => String(s || "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 const okSub = (s) => s && typeof s.endpoint === "string" && /^https:\/\/[^\s]{8,600}$/.test(s.endpoint) && s.keys && typeof s.keys.p256dh === "string" && typeof s.keys.auth === "string" && s.keys.p256dh.length < 200 && s.keys.auth.length < 60;
 const recKey = (uid) => "push/" + uid + ".json";
+async function readCfg(env) { try { const o = await env.PHOTOS.get(CFG_KEY); return o ? await o.json() : {}; } catch { return {}; } }
 async function load(env, uid) { const o = await env.PHOTOS.get(recKey(uid)); if (!o) return null; try { return await o.json(); } catch { return null; } }
 
 export async function onRequest({ request, env }) {
@@ -126,6 +128,17 @@ export async function onRequest({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: "bad-json" }, 400); }
   const action = b && b.action;
 
+  if (action === "pubcfg") { const c = await readCfg(env); return json({ ok: true, buddy: c.buddy === "off" ? "off" : "all" }); }   // anyone signed in may ask
+  if (action === "getcfg" || action === "setcfg") {   // owner only: the "everyone hears new catches" and "angler buddy" switches
+    if (uid !== OWNER_UID) return json({ error: "owner-only" }, 403);
+    const c = await readCfg(env);
+    if (action === "setcfg") {
+      if (typeof b.everyone === "boolean") c.everyone = b.everyone;
+      if (b.buddy === "off" || b.buddy === "all") c.buddy = b.buddy;
+      await env.PHOTOS.put(CFG_KEY, JSON.stringify(c));
+    }
+    return json({ ok: true, everyone: c.everyone !== false, buddy: c.buddy === "off" ? "off" : "all" });
+  }
   if (action === "sub") {
     if (!okSub(b.sub)) return json({ error: "bad-sub" }, 400);
     const friends = [...new Set((Array.isArray(b.friends) ? b.friends : []).filter((x) => typeof x === "string" && UID_RE.test(x)))].slice(0, MAX_FRIENDS);
@@ -141,17 +154,28 @@ export async function onRequest({ request, env }) {
     return json({ ok: true });
   }
   if (action === "notify") {
-    const kind = b.kind === "recap" ? "recap" : "post";
-    const to = [...new Set((Array.isArray(b.to) ? b.to : []).filter((x) => typeof x === "string" && UID_RE.test(x) && x !== uid))].slice(0, MAX_TO);
+    const kind = b.kind === "recap" ? "recap" : b.kind === "duel" ? "duel" : b.kind === "msg" ? "msg" : b.kind === "req" ? "req" : "post";
+    let to = [...new Set((Array.isArray(b.to) ? b.to : []).filter((x) => typeof x === "string" && UID_RE.test(x) && x !== uid))].slice(0, MAX_TO);
+    // Everyone with notifications on hears new catches (not only friends), unless the owner switched it off.
+    const everyone = kind === "post" && b.all === true && (await readCfg(env)).everyone !== false;
+    if (everyone) {
+      try { const l = await env.PHOTOS.list({ prefix: "push/", limit: 1000 }); to = [...new Set([...to, ...l.objects.map((o) => o.key.slice(5, -5)).filter((x) => UID_RE.test(x) && x !== uid && x !== "vapid")])].slice(0, MAX_ALL); } catch { /* friends still work */ }
+    }
     const name = clean(b.name, 24) || "A friend", sp = clean(b.species, 30), yr = Math.min(2100, Math.max(2000, parseInt(b.year, 10) || new Date().getFullYear()));
-    const payload = kind === "recap"
+    const payload = kind === "msg"
+      ? { t: `💬 @${name} sent you a message`, b: "Tap to read it.", u: "/?go=me", tag: "msg-" + uid }
+      : kind === "req"
+      ? { t: `👋 @${name} followed you`, b: "Follow back to be friends.", u: "/?go=me", tag: "req-" + uid }
+      : kind === "duel"
+      ? { t: `⚔️ @${name} challenged you to a duel`, b: "Tap to fish it in Lake Duel.", u: "/?go=feed", tag: "duel-" + uid }
+      : kind === "recap"
       ? { t: `🎞️ @${name}'s ${yr} in fish is up`, b: "Watch their year on the water.", u: "/?go=feed", tag: "recap-" + uid }
       : { t: `🎣 @${name} just posted a catch`, b: sp ? `${sp}. Tap to see it.` : "Tap to see it.", u: "/?go=feed", tag: "post-" + uid };
     let sent = 0;
     const now = Date.now();
     await Promise.all(to.map(async (rid) => {
       const rec = await load(env, rid);
-      if (!rec || !rec.subs?.length || !(rec.friends || []).includes(uid)) return;
+      if (!rec || !rec.subs?.length || !(everyone || kind === "req" || (rec.friends || []).includes(uid))) return;
       const last = rec.last || (rec.last = {}), k = kind + uid;
       if (now - (last[k] || 0) < GAP_MS) return;
       last[k] = now;
