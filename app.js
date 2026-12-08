@@ -109,6 +109,17 @@ const ICON = {
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
 };
 
+// Full-color tab icons so the bottom bar pops: gold trophy, yellow sun on blue with white clouds, white profile.
+const sv = (inner) => `<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const TAB_ICON = {
+  feed: sv('<path d="M2 12c3-5 9-6 14-3l5-3-1 6 1 6-5-3c-5 3-11 2-14-3z" fill="#ff8a3d" stroke="#8a3b0a" stroke-width="1.5"/><circle cx="7" cy="11" r="1.2" fill="#fff"/>'),
+  trade: sv('<path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="#1faa59" stroke-width="2.6"/>'),
+  map: sv('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#e5483b" stroke="#7a1a12" stroke-width="1.5"/><circle cx="12" cy="10" r="2.6" fill="#fff"/>'),
+  bite: sv('<rect x="1.5" y="2" width="21" height="20" rx="5" fill="#2f8fe8" stroke="#154f8c" stroke-width="1.4"/><circle cx="9" cy="9" r="3.6" fill="#ffd12e" stroke="#e0a100" stroke-width="1"/><path d="M8 19h9.5a3.2 3.2 0 0 0 .4-6.4 4.6 4.6 0 0 0-8.7.9A2.8 2.8 0 0 0 8 19z" fill="#fff" stroke="#cfe3f7" stroke-width=".8"/>'),
+  tours: sv('<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#ffc21a" stroke="#a86b00" stroke-width="1.5"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" fill="none" stroke="#e0a100" stroke-width="1.8"/><path d="M12 14v4M8 21h8" stroke="#a86b00" stroke-width="2"/><path d="M9 6v3" stroke="#fff3b0" stroke-width="1.4"/>'),
+  me: sv('<circle cx="12" cy="12" r="10.5" fill="#2f8fe8" stroke="#154f8c" stroke-width="1.2"/><circle cx="12" cy="9" r="3.6" fill="#fff"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0" fill="#fff"/>'),
+};
+
 /* ======================= Firebase ======================= */
 if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PASTE")) {
   $app.replaceChildren(el("div", { class: "auth compact" }, el("div", { class: "box" },
@@ -639,6 +650,7 @@ function startApp() {
     if (S.tab === "feed") renderFeedCards();
     if (document.querySelector("#rc-list")) paintRecaps();
     setTimeout(maybeFriendYear, 2500);
+    setTimeout(maybeUnreadBanner, 6000); loadBuddyAccess().then(() => { setTimeout(maybeBuddyPop, 3000); }); setTimeout(maybeBuddyAlert, 16000); setTimeout(maybeSchoolAlert, 24000); if (!S.pondTimer) S.pondTimer = setInterval(() => { maybeBuddyAlert(); maybeSchoolAlert(); }, 20 * 60000);
   }, () => {}));
   unsubs.push(onSnapshot(query(collection(db, "charters"), limit(200)), (sn) => {
     S.charters = new Map(sn.docs.map((d) => [d.id, { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }]));
@@ -688,6 +700,7 @@ function startApp() {
     S.tournaments = [...m.values()];
     if (TLINK.id && S.tournaments.some((x) => x.id === TLINK.id)) { const id = TLINK.id; TLINK.id = ""; try { history.replaceState(null, "", location.pathname); } catch { /* fine */ } S.tab = "tours"; openTour(id); return; }
     if (S.tab === "tours") renderTab();
+    setTimeout(maybePublicTourPop, 2500);
   };
   const loadInvited = async () => {
     for (const i of S.inviteIn.filter((x) => x.status === "pending")) {
@@ -722,11 +735,16 @@ function startApp() {
   unsubs.push(onSnapshot(query(collection(db, "requests"), where("to", "==", uid)), (s) => {
     S.reqIn = s.docs.map((d) => ({ id: d.id, ...d.data() }));
     updateDot(); refreshMe("friends");
+    setTimeout(friendReqPopup, 600);
   }, () => {}));
   unsubs.push(onSnapshot(query(collection(db, "requests"), where("from", "==", uid)), (s) => {
     S.reqOut = s.docs.map((d) => ({ id: d.id, ...d.data() }));
     refreshMe("friends");
   }, () => {}));
+  unsubs.push(onSnapshot(query(collection(db, "duels"), where("players", "array-contains", uid)), (s) => { S.duelsIn = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => d.b === uid); setTimeout(maybeDuelPop, 800); }, () => {}));
+  // Follows: a one-way follow. When two anglers follow each other they become friends. Needs the follows rule in Firebase; until then follows quietly turn into plain friend requests.
+  unsubs.push(onSnapshot(query(collection(db, "follows"), where("from", "==", uid)), (s) => { S.followsOut = s.docs.map((d) => ({ id: d.id, ...d.data() })); syncPush(); refreshMe("friends"); }, () => {}));
+  unsubs.push(onSnapshot(query(collection(db, "follows"), where("to", "==", uid)), (s) => { S.followsIn = s.docs.map((d) => ({ id: d.id, ...d.data() })); refreshMe("friends"); }, () => {}));
   unsubs.push(onSnapshot(query(collection(db, "friendships"), where("members", "array-contains", uid)), (s) => {
     S.friendships = s.docs.map((d) => ({ id: d.id, ...d.data() }));
     syncMsgWatch(); syncPush(); stripeReturn(); if (!S.nudgeTimer) S.nudgeTimer = setTimeout(maybeNotifyNudge, 12000);
@@ -763,7 +781,7 @@ function refreshMe(view) { if (S.tab === "me" && (S.meView === view || S.meView 
 let $screen, $nav;
 function buildShell() {
   $screen = el("div", { class: "screen" });
-  const tabs = [["feed", "Feed", ICON.feed], ["trade", "Trade", ICON.swap], ["map", "Map", ICON.map], ["post", "Post", ICON.plus], ["bite", "Bite", ICON.sun], ["tours", "Tourneys", ICON.trophy], ["me", "Me", ICON.me]];
+  const tabs = [["feed", "Feed", TAB_ICON.feed], ["trade", "Trade", TAB_ICON.trade], ["map", "Map", TAB_ICON.map], ["post", "Post", ICON.plus], ["bite", "Bite", TAB_ICON.bite], ["tours", "Tourneys", TAB_ICON.tours], ["me", "Me", TAB_ICON.me]];
   $nav = el("nav", { class: "tabs", "aria-label": "Sections" }, el("div", { class: "in" }, tabs.map(([k, label, icon]) =>
     el("button", { class: "tab" + (k === "post" ? " post" : ""), type: "button", "data-tab": k, onclick: () => go(k) },
       k === "post" ? el("span", { class: "bob", html: icon }) : el("span", { html: icon }), label,
@@ -1093,17 +1111,18 @@ function drawWx(box, w, loc, onPick) {
     el("div", { class: "hours", "aria-label": "Next 12 hours" }, next.map((x) => el("div", { class: "hr" },
       el("small", null, new Date(x.t).toLocaleTimeString([], { hour: "numeric" })), el("b", null, Math.round(x.temp) + "°"), el("small", null, (x.rain ?? 0) + "% rain")))),
     el("p", { class: "muted small" }, "Weather from Open-Meteo. Your location is only used to ask for the forecast and is not saved to your account.")];
-  const tabs = [["fore", "Forecast"], ["adv", "Advisor"], ["riv", "Rivers"], ["chart", "What's biting"]];
+  const tabs = [["fore", "Forecast"], ["adv", "Advisor"], ["lur", "Lure search"], ["riv", "Rivers"], ["chart", "What's biting"]];
   const riv = el("div", { class: "stack", id: "bite-p-riv" }); let rivDone = false;
   const fore = el("div", { class: "stack", id: "bite-p-fore" }, _now, _stats, _bite, _best, _hours, _foot);
   const adv = el("div", { class: "stack", id: "bite-p-adv" }, _adv);
+  const lur = lureSearchPanel();
   const seg = el("div", { class: "seg", id: "bite-seg", role: "tablist" });
   const show = (k) => {
-    setPref("biteTab", k); fore.hidden = k !== "fore"; adv.hidden = k !== "adv"; riv.hidden = k !== "riv"; if (k === "riv" && !rivDone) { rivDone = true; loadGauges(riv, loc); } if (S.biteChart) S.biteChart.hidden = k !== "chart";
+    setPref("biteTab", k); fore.hidden = k !== "fore"; adv.hidden = k !== "adv"; lur.hidden = k !== "lur"; riv.hidden = k !== "riv"; if (k === "riv" && !rivDone) { rivDone = true; loadGauges(riv, loc); } if (S.biteChart) S.biteChart.hidden = k !== "chart";
     [...seg.children].forEach((x) => x.setAttribute("aria-selected", String(x.dataset.k === k)));
   };
   tabs.forEach(([k, n]) => seg.append(el("button", { type: "button", role: "tab", id: "bite-seg-" + k, "data-k": k, onclick: () => show(k) }, n)));
-  box.replaceChildren(_place, seg, fore, adv, riv);
+  box.replaceChildren(_place, seg, fore, adv, lur, riv);
   const want = getPref("biteTab", "fore"); show(tabs.some((t) => t[0] === want) ? want : "fore");
 }
 
@@ -1129,6 +1148,37 @@ const ADV_LURES = {
   dough: { n: "Corn or dough bait", t: [55, 92], light: "any", wind: 1, clar: [0.8, 1, 1], d: "bottom, shallow flats", how: "Chum the spot first, then fish a small hook on the bottom." },
   bigbait: { n: "Big bucktail or glide bait", t: [48, 80], light: "any", wind: 1, clar: [1, 1, 0.8], d: "mid depth", how: "Cast past weeds and finish with a big figure 8 at the boat or bank." }
 };
+// Where to get each kind of lure and about what it costs. Prices are typical ranges and change from store to store.
+const ADV_SHOP = {
+  topwater: ["$6 to $12", "topwater popper frog lure"], spinnerbait: ["$5 to $9", "spinnerbait"], chatterbait: ["$8 to $12", "bladed jig chatterbait"], crankShallow: ["$6 to $10", "shallow crankbait"],
+  crankDeep: ["$7 to $12", "deep diving crankbait"], jig: ["$3 to $7", "bass jig with trailer"], worm: ["$4 to $6 a pack", "soft plastic worms"], dropshot: ["$4 to $7", "drop shot rig soft plastic"],
+  jerkbait: ["$8 to $14", "suspending jerkbait"], swimbait: ["$6 to $15", "swimbait"], spoon: ["$3 to $6", "fishing spoon lure"], spinner: ["$3 to $6", "inline spinner mepps"],
+  minnow: ["$3 to $5 a scoop", "live minnows bait shop"], crawler: ["$3 to $5 a tub", "nightcrawlers"], cutbait: ["$4 to $8", "catfish stink bait cut bait"], tinyjig: ["$3 to $5 a pack", "crappie jigs and bobbers"],
+  dough: ["$3 to $5", "dough bait corn bait"], bigbait: ["$12 to $25", "musky bucktail glide bait"] };
+const advBuy = (k) => { const x = ADV_SHOP[k]; if (!x) return null; const q = encodeURIComponent(x[1]);
+  const a = (name, url) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:underline" }, name);
+  return el("span", { class: "muted small", "data-buy": k }, "💲 Usually ", el("b", null, x[0]), ". Buy at: ", a("Walmart", "https://www.walmart.com/search?q=" + q), " · ", a("Bass Pro", "https://www.basspro.com/shop/en/SearchDisplay?searchTerm=" + q), " · ", a("Amazon", "https://www.amazon.com/s?k=" + q), ". Or a local bait shop."); };
+// Lure search: type a lure (or what it does) and see how to fish it, which fish like it, about what it costs and where to buy it.
+function lureSearchPanel() {
+  const box = el("div", { class: "stack", id: "bite-p-lur", hidden: "" });
+  const q = el("input", { id: "lure-q", type: "search", placeholder: "Search lures, like spinnerbait or worm", autocomplete: "off", "aria-label": "Search lures", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
+  const out = el("div", { class: "stack", id: "lure-results" });
+  const paint = () => {
+    const t = q.value.trim().toLowerCase(), cat = advLureCat(t);
+    let keys = Object.keys(ADV_LURES);
+    if (t) keys = keys.filter((k) => k === cat || k.toLowerCase().includes(t) || ADV_LURES[k].n.toLowerCase().includes(t) || ADV_LURES[k].how.toLowerCase().includes(t) || ADV_LURES[k].d.toLowerCase().includes(t));
+    keys.sort((a, b) => ADV_LURES[a].n.localeCompare(ADV_LURES[b].n));
+    if (!keys.length) { out.replaceChildren(el("p", { class: "muted" }, "No lure found. Try another word, like jig, worm, crankbait or spoon.")); return; }
+    out.replaceChildren(...keys.map((k) => { const L = ADV_LURES[k], fishes = ADV_FISH.filter((f) => (f.lures?.[k] || 0) >= 0.7).map((f) => f.n).slice(0, 5);
+      return el("div", { class: "adv-lure", "data-lure": k },
+        el("b", null, L.n), el("span", { class: "s" }, `Fish it ${L.d}. ${L.how}`),
+        fishes.length ? el("span", { class: "muted small" }, "Good for: " + fishes.join(", ") + ".") : null,
+        el("span", { class: "muted small" }, `Best water: about ${L.t[0]} to ${L.t[1]}°F.`), advBuy(k)); }));
+  };
+  q.addEventListener("input", paint);
+  box.append(el("p", { class: "muted small", style: "margin:0" }, "Type a lure to see how to fish it, what fish like it, about what it costs and where to buy it."), q, out);
+  paint(); return box;
+}
 const ADV_LURE_WORDS = [["topwater|popper|frog|buzz|walking|prop", "topwater"], ["spinnerbait|spinner bait", "spinnerbait"], ["chatter|bladed", "chatterbait"], ["deep crank|deep dive|diving", "crankDeep"],
   ["crank|squarebill|square bill|lipless|rattletrap", "crankShallow"], ["jig|football", "jig"], ["drop shot|dropshot", "dropshot"], ["worm|senko|plastic|craw|creature|tube|lizard", "worm"], ["jerk", "jerkbait"],
   ["swimbait|swim bait|glide|paddle", "swimbait"], ["spoon|kastmaster|dardevle", "spoon"], ["spinner|mepps|rooster", "spinner"], ["minnow|shiner", "minnow"], ["crawler|worms?\\b|nightcrawler", "crawler"],
@@ -1226,7 +1276,7 @@ function advRankLures(fish, at, waterT, clar, local, obs) {
     const cf = L.clar[clar]; sc *= cf; if (cf >= 1) why.push(`works well in ${ADV_CLAR[clar].toLowerCase()} water`); else if (cf < 0.6) why.push(`not ideal in ${ADV_CLAR[clar].toLowerCase()} water`);
     if (at.wind > 12) { if (!L.wind) { sc *= 0.5; why.push("wind will make it hard to fish"); } else if (k === "spinnerbait" || k === "chatterbait") { sc *= 1.1; why.push("the wind gives it cover"); } }
     if (obs) for (const [m, w] of advObsFx(k, obs)) { sc *= m; if (w) why.unshift(w); }
-    const fv = advFbGet(fish.n + "|" + k); if (fv) { sc *= fv > 0 ? 1.3 : 0.65; why.unshift(fv > 0 ? "you said it was a good suggestion before" : "you said it wasn't a good suggestion before"); }
+    const fv = advFbGet(fish.n + "|" + k); if (fv) { sc *= fv > 0 ? 1.4 : 0.3; why.unshift(fv > 0 ? "you said it was a good suggestion before" : "you said it wasn't a good suggestion before"); }
     const ev = local.filter((x) => x.cat === k), n = ev.length;
     if (n) { sc *= 1 + Math.min(5, n) * 0.15; why.push(`${n} catch${n > 1 ? "es" : ""} near you in the last 5 months used one`); }
     rows.push({ k, L, sc, why, n });
@@ -1265,7 +1315,7 @@ function advWindows(w, fish, waterT, local) {
     if (at.cloud > 60 && x.k === "day") { s += 8; why.push("cloud cover helps the midday bite"); }
     if (b0.dP <= -1 && b0.dP > -4) { s += 6; why.push("pressure is slowly falling"); }
     const mins = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); }, a = mins(x.a), b = mins(x.b);
-    const fw = advFbGet(fish.n + "|win:" + x.k); if (fw) { s += fw > 0 ? 8 : -10; why.push(fw > 0 ? "you liked this time before" : "you didn't like this time before"); }
+    const fw = advFbGet(fish.n + "|win:" + x.k); if (fw) { s += fw > 0 ? 10 : -30; why.push(fw > 0 ? "you liked this time before" : "you didn't like this time before"); }
     const hits = local.filter((p) => { const m = mins(p.ms); return a <= b ? m >= a && m <= b : m >= a || m <= b; }).length;
     if (hits) { s += Math.min(24, hits * 6); why.push(`${hits} catch${hits > 1 ? "es" : ""} near you ${hits > 1 ? "were" : "was"} posted at this time of day`); }
     s = Math.max(5, Math.min(99, Math.round(s)));
@@ -1319,7 +1369,7 @@ function advisorCard(w, loc) {
     const plan = plans[P.plan], at = advAt(w, plan.ms, plan.kind);
     const windRow = ADV_WIND.find((x) => x[0] === O.wind); if (windRow && P.plan === 0) at.wind = windRow[2];      // what you feel beats the forecast, for right now
     const all = advRankLures(fish, at, waterT, clarNow, local, P.plan === 0 ? O : { ...O, acts: [] }), mixed = advMix(all, P.seed);
-    const featured = P.feat ? all.find((r) => r.k === P.feat) : null, lures = mixed.filter((r) => !featured || r.k !== featured.k).slice(0, 3);
+    const featured = P.feat ? all.find((r) => r.k === P.feat) : null, lures = mixed.filter((r) => !featured || r.k !== featured.k).slice(0, 4);
     const suggest = () => {      // press for one new idea. It won't repeat the last few.
       P.seed = (Math.random() * 2147483647) | 0; const order = advMix(all, P.seed), fresh = order.filter((r) => !P.recent.includes(r.k)), pick = (fresh[0] || order[0]);
       if (!pick) return; P.feat = pick.k; P.recent = [pick.k, ...P.recent].slice(0, Math.max(1, Math.min(4, order.length - 1))); draw();
@@ -1338,7 +1388,7 @@ function advisorCard(w, loc) {
       const row = el("div", { class: "adv-vote" }), note = el("span", { class: "muted small" });
       const paint = () => { const cur = advFbGet(key); row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.val === cur))); note.textContent = cur > 0 ? "Thanks! I'll suggest this more." : cur < 0 ? "Thanks! I'll suggest this less." : ""; };
       row.append(el("span", { class: "muted small" }, "Good suggestion?"),
-        ...[[1, "👍 Yes"], [-1, "👎 No"]].map(([v, t]) => el("button", { class: "chip small", type: "button", "data-vote": key, "data-val": v, "aria-pressed": "false", onclick: () => { advFbSet(key, advFbGet(key) === v ? 0 : v); paint(); } }, t)), note);
+        ...[[1, "👍 Yes"], [-1, "👎 No"]].map(([v, t]) => el("button", { class: "chip small", type: "button", "data-vote": key, "data-val": v, "aria-pressed": "false", onclick: () => { advFbSet(key, advFbGet(key) === v ? 0 : v); draw(); } }, t)), note);
       paint(); return row;
     };
     const any = O.level || O.color || O.feel || O.wind || O.acts.length;
@@ -1365,10 +1415,10 @@ function advisorCard(w, loc) {
       el("div", { class: "chips", role: "group", "aria-label": "Pick a time to plan for" }, plans.map((p, i) => el("button", { class: "chip", type: "button", "data-plan": i, "aria-pressed": String(P.plan === i), onclick: () => { P.plan = i; P.feat = ""; draw(); } }, p.label))),
       el("div", { class: "row spread" }, el("b", null, "Lure"), el("button", { class: "btn small", type: "button", id: "adv-suggest", onclick: suggest }, "💡 Suggest a lure")),
       featured ? el("div", { class: "adv-lure adv-feature", id: "adv-feature" }, el("div", { class: "row spread" }, el("b", null, `Try this: ${featured.L.n}`), featured.n ? el("span", { class: "pill live" }, `${featured.n} nearby`) : null),
-        el("span", { class: "s" }, `Fish it ${featured.L.d}. ${featured.L.how}`), el("span", { class: "muted small" }, "Why: " + featured.why.slice(0, 3).join("; ") + "."), vote(fish.n + "|" + featured.k)) : null,
+        el("span", { class: "s" }, `Fish it ${featured.L.d}. ${featured.L.how}`), advBuy(featured.k), el("span", { class: "muted small" }, "Why: " + featured.why.slice(0, 3).join("; ") + "."), vote(fish.n + "|" + featured.k)) : null,
       featured ? el("span", { class: "muted small" }, "More ideas") : null,
       el("div", { class: "stack", style: "gap:6px", id: "adv-lures" }, lures.map((r, i) => el("div", { class: "adv-lure" }, el("div", { class: "row spread" }, el("b", null, `${i + 1}. ${r.L.n}`), r.n ? el("span", { class: "pill live" }, `${r.n} nearby`) : null),
-        el("span", { class: "s" }, `Fish it ${r.L.d}. ${r.L.how}`), el("span", { class: "muted small" }, "Why: " + r.why.slice(0, 3).join("; ") + "."), vote(fish.n + "|" + r.k)))),
+        el("span", { class: "s" }, `Fish it ${r.L.d}. ${r.L.how}`), advBuy(r.k), el("span", { class: "muted small" }, "Why: " + r.why.slice(0, 3).join("; ") + "."), vote(fish.n + "|" + r.k)))),
       el("b", null, "Where"),
       el("ul", { class: "why", id: "adv-where" }, advWhere(fish, at, waterT, P.river, w, P.plan === 0 ? O : { ...O, acts: [] }).map((x) => el("li", null, x))),
       near.length ? el("div", { class: "stack", style: "gap:6px", id: "adv-near" }, el("b", null, "Catches near you"),
@@ -1423,10 +1473,10 @@ let $feed;
 function renderFeed() {
   $screen.className = "screen feed-wrap";
   $feed = el("div", { class: "feed", "aria-label": "Catch feed. Swipe up for the next catch." });
-  $screen.replaceChildren(el("div", { class: "feed-top" }, el("div", { class: "row", style: "gap:10px;flex-wrap:nowrap;align-items:center" },
+  $screen.replaceChildren(el("div", { class: "feed-top" }, el("div", { class: "row", style: "gap:10px;flex-wrap:nowrap;align-items:center;min-width:0;flex:1 1 auto;overflow:hidden" },
       el("button", { class: "scope-btn", type: "button", id: "feed-share", "aria-label": "Share the catch on screen", onclick: shareFeedCatch }, "📤"),
-      el("span", { class: "brand" }, "Weigh-In"), el("span", { class: "season-hi" }, SEASONS[fcSeason()].icon + " " + SEASONS[fcSeason()].hi)),
-    el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" },
+      el("span", { class: "brand" }, "Weigh-In"), el("span", { class: "season-hi", style: "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, SEASONS[fcSeason()].icon + " " + SEASONS[fcSeason()].hi)),
+    el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;flex:none" },
       el("button", { class: "scope-btn", type: "button", id: "lb-btn", "aria-label": "Biggest catches leaderboard", onclick: () => openLeaderboard() }, "🏆"),
       el("button", { class: "scope-btn", type: "button", id: "scope-btn", "aria-label": "Choose whose catches to show", onclick: openScopeSheet }, scopeLabel() + " ▾"))), $feed);
   renderFeedCards();
@@ -1480,10 +1530,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 135;
+const APP_VERSION = 154;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -1501,20 +1551,20 @@ const UPDATES = [
     "The Post button is a round bobber that pokes up over the feed.",
     "When you post, pick Post to feed, Log only or Both. Your fishing log is a link on the post page.",
     "New in your profile: pick Freshwater, Saltwater or Both, and your favorite fish. The fish list, the map and your post form show only that water. The fish list is in A to Z order.",
-    "Charters can add a Tutor listing: where they teach, how much (cash only) and how long a lesson is."]},
+    "Experts can add a Tutor listing: where they teach, how much (cash only) and how long a lesson is."]},
   { id: "2026-11-26a", v: 112, date: "Nov 26", title: "Map tools, nudges and game sounds", items: [
     "Spot saver and Spot finder moved to the Map. Tap the buttons above the map.",
     "If notifications are off, Weigh-In now asks you once in a while to turn them on. You can say Not now or Don't ask again.",
     "The fishing game has sounds of the place: water, wind in the trees, birds, frogs, crickets, gulls and ice creaking. It changes with the season and time of day. The 🔊 button turns it off."] },
-  { id: "2026-11-25d", v: 111, date: "Nov 25", title: "Restart your Charter application", items: ["You can press Start over on your Charter application to delete it and try again, even if it got stuck."] },
-  { id: "2026-11-25c", v: 110, date: "Nov 25", title: "Charter send fix", items: ["Sending a Charter application is more forgiving, and if it fails it now says which step broke."] },
-  { id: "2026-11-25b", v: 109, date: "Nov 25", title: "Charter fixes", items: ["If your Charter application is waiting, you can tap it to change your answer or picture. The owner can make themselves a Charter without the test."] },
-  { id: "2026-11-25a", v: 108, date: "Nov 25", title: "Charter pictures", items: ["When you apply to be a Charter you can pick one picture. If you are approved, it is the picture on your feed card."] },
-  { id: "2026-11-24f", v: 107, date: "Nov 24", title: "Real answers only", items: ["The Charter application now has to read like real sentences. Random letters are refused."] },
-  { id: "2026-11-24e", v: 106, date: "Nov 24", title: "Fishing school: no more longest answer", items: ["The right answer is not the longest one anymore. About 130 questions got new, believable wrong answers that are just as long, so school and the Charter test are much harder."] },
-  { id: "2026-11-24d", v: 105, date: "Nov 24", title: "Charters, tutors and free entries", items: [
-    "New: Charters. Take the hardest test in Weigh-In from your profile (10 questions, all courses, 10 out of 10 to pass), tell the owner why you want to teach, and if you're approved you get a 🎖️ Charter badge and a post on the feed.",
-    "New: Tutor in Fishing school lists the Charters. Payment is cash only, and you should always bring a parent or guardian.",
+  { id: "2026-11-25d", v: 111, date: "Nov 25", title: "Restart your Expert application", items: ["You can press Start over on your Expert application to delete it and try again, even if it got stuck."] },
+  { id: "2026-11-25c", v: 110, date: "Nov 25", title: "Expert send fix", items: ["Sending an Expert application is more forgiving, and if it fails it now says which step broke."] },
+  { id: "2026-11-25b", v: 109, date: "Nov 25", title: "Expert fixes", items: ["If your Expert application is waiting, you can tap it to change your answer or picture. The owner can make themselves an Expert without the test."] },
+  { id: "2026-11-25a", v: 108, date: "Nov 25", title: "Expert pictures", items: ["When you apply to be an Expert you can pick one picture. If you are approved, it is the picture on your feed card."] },
+  { id: "2026-11-24f", v: 107, date: "Nov 24", title: "Real answers only", items: ["The Expert application now has to read like real sentences. Random letters are refused."] },
+  { id: "2026-11-24e", v: 106, date: "Nov 24", title: "Fishing school: no more longest answer", items: ["The right answer is not the longest one anymore. About 130 questions got new, believable wrong answers that are just as long, so school and the Expert test are much harder."] },
+  { id: "2026-11-24d", v: 105, date: "Nov 24", title: "Experts, tutors and free entries", items: [
+    "New: Experts. Take the hardest test in Weigh-In from your profile (10 questions, all courses, 10 out of 10 to pass), tell the owner why you want to teach, and if you're approved you get a 🎖️ Expert badge and a post on the feed.",
+    "New: Tutor in Fishing school lists the Experts. Payment is cash only, and you should always bring a parent or guardian.",
     "The owner can give out free entries, make a tournament free for everyone, or make it free for one person. The owner never has to pay.",
     "Fishing school is harder: 8 question lessons, hard questions come first, and regular quizzes need 85%."] },
   { id: "2026-11-24c", v: 104, date: "Nov 24", title: "Natural falling", items: ["Leaves, snow and petals now fall at random, swing like the real thing, and fade away after about 30 seconds."] },
@@ -1877,6 +1927,31 @@ function openScopeSheet() {
         el("p", { class: "muted small" }, "Near me uses your location only when you tap it. It is rounded, kept on this device, and never saved to your account. It shows catches that were posted with a map pin. A state shows catches posted with that state."))));
   document.body.append(bg);
 }
+// Personal bests for each kind of fish (your biggest bass, your biggest crappie...). On your own profile you can tap one to pin it with a star.
+function pbBySpecies(rows) {
+  const by = new Map();
+  for (const x of rows) {
+    const k = sk(x.species); if (!k) continue;
+    const cur = by.get(k), sz = (x.lb || 0) * 1000 + (x.inches || 0);
+    if (!cur || sz > cur.sz) by.set(k, { sp: String(x.species).trim(), lb: x.lb || 0, inches: x.inches || 0, sz });
+  }
+  return [...by.entries()].map(([k, v]) => ({ k, ...v })).sort((a, b) => b.sz - a.sz);
+}
+function pbSpeciesBox(rows, mineView) {
+  const list = pbBySpecies(rows); if (!list.length) return null;
+  const fav = mineView ? getPref("pbfav", "") : "";
+  const sorted = [...list.filter((x) => x.k === fav), ...list.filter((x) => x.k !== fav)];
+  const box = el("section", { class: "stack", id: "pb-species" }, el("h2", null, "🏆 Personal bests by fish"),
+    mineView ? el("span", { class: "hint" }, "Your biggest of each kind. Tap one to pin it to the top with a star.") : null);
+  const paint = () => {
+    const f = mineView ? getPref("pbfav", "") : "";
+    const rs = [...list.filter((x) => x.k === f), ...list.filter((x) => x.k !== f)];
+    box.querySelector(".pb-list")?.remove();
+    box.append(el("div", { class: "list pb-list" }, rs.map((x) => el(mineView ? "button" : "div", { class: "item", type: mineView ? "button" : null, "data-species": x.k, style: mineView ? null : "cursor:default", onclick: mineView ? () => { setPref("pbfav", f === x.k ? "" : x.k); paint(); } : null },
+      el("span", { class: "t" }, (x.k === f ? "⭐ " : "") + x.sp), el("span", { class: "s" }, [x.lb ? fmtLb(x.lb) : null, x.inches ? x.inches + " in" : null].filter(Boolean).join(" · "))))));
+  };
+  paint(); return box;
+}
 const cardCache = new Map();
 function renderFeedCards() {
   if (!$feed || S.tab !== "feed") return;
@@ -1952,7 +2027,7 @@ function feedEntries(list) {
   const sc = getPref("feedScope", "all"), me = S.user.uid, ms = (x) => x.createdAt?.toMillis?.() ?? 0;
   const recs = S.recaps.filter((r) => r.photos && (sc === "all" || r.uid === me)).sort((a, b) => ms(b) - ms(a));
   const out = []; let ri = 0;
-  const newCh = [...S.charters.values()].filter((c) => c.createdAt && Date.now() - ms(c) < 14 * 864e5 && (sc === "all" || c.id === me)).sort((a, b) => ms(b) - ms(a));   // a new Charter shows on the feed for 2 weeks
+  const newCh = [...S.charters.values()].filter((c) => c.createdAt && Date.now() - ms(c) < 14 * 864e5 && (sc === "all" || c.id === me)).sort((a, b) => ms(b) - ms(a));   // a new Expert shows on the feed for 2 weeks
   const mix = [...recs.map((r) => ({ at: ms(r), node: () => ({ id: "recap_" + r.id, node: recapCard(r) }) })), ...newCh.map((c) => ({ at: ms(c), node: () => ({ id: "charter_" + c.id, node: charterCard(c) }) }))].sort((a, b) => b.at - a.at);
   recs.length = 0; recs.push(...mix);
   for (const p of list) {
@@ -2211,6 +2286,16 @@ function msgRead() { try { return JSON.parse(getPref("msgread", "{}")) || {}; } 
 function markRead(fsId) {
   const r = msgRead(); r[fsId] = Date.now(); setPref("msgread", JSON.stringify(r));
   const had = S.unread.delete(fsId); updateDot(); if (had) refreshMe("friends");
+}
+// When you open the app and chats are waiting, say so once.
+function maybeUnreadBanner() {
+  try {
+    if (!S.user || !S.unread.size || document.querySelector(".sheet-bg, .game-bg, .pb-alert")) return;
+    const n = S.unread.size;
+    const a = el("button", { class: "pb-alert", type: "button", id: "unread-alert", onclick: () => { a.remove(); S.meView = "friends"; go("me"); } },
+      el("span", null, "💬"), el("span", { class: "stack", style: "gap:0;text-align:left" }, el("b", null, `You have ${n} chat${n === 1 ? "" : "s"} waiting`), el("span", null, "Tap to read them.")));
+    document.body.append(a); setTimeout(() => a.remove(), 10000);
+  } catch { /* ok */ }
 }
 function msgBanner(fs, m) {
   document.querySelector("#msg-alert")?.remove();
@@ -2735,9 +2820,59 @@ async function approveCharter(a) {
     const b = writeBatch(db);
     b.update(doc(db, "charterApps", a.id), { status: "approved" });
     b.set(doc(db, "charters", a.id), { uid: a.id, name: a.name, createdAt: serverTimestamp(), ...(a.photo ? { photo: a.photo } : {}) });
-    await b.commit(); charterCache.clear(); toast(`@${a.name} is a Charter now. It's on the feed! 🎖️`);
+    await b.commit(); charterCache.clear(); toast(`@${a.name} is an Expert now. It's on the feed! 🎖️`);
   } catch (err) { throw err; }
 }
+/* ---------- Promote (owner): posters to download and a share message ---------- */
+const PROMO_URL = "https://weighin-app.pages.dev";
+const PROMO_TEXT = `🎣 Come fish on Weigh-In! It's a free fishing app made by a 13-year-old angler. Log your catches, see a feed of fish from other anglers, join tournaments, learn in Fishing school, and play the fishing game. ${PROMO_URL}`;
+const PROMO_POSTERS = [
+  { id: "come", name: "Come fish", head: "Come fish on Weigh-In", sub: "The free fishing app", lines: ["📸 Post your catches and see everyone's", "🏆 Join tournaments with friends", "🎓 Learn in Fishing school", "🎮 Play the fishing game", "🗺️ Find spots, water and weather"], c1: "#0b6e8a", c2: "#173b52" },
+  { id: "school", name: "Fishing school", head: "Fishing school", sub: "Learn to fish, one lesson a day", lines: ["📚 Short lessons and quizzes", "🔓 Pass a course to unlock the next one", "🔥 Keep a daily streak, like Duolingo", "⭐ Earn XP and rank up", "🎖️ Reach Expert, the top rank"], c1: "#2e7d4f", c2: "#12361f" },
+  { id: "big", name: "Big things", head: "What's inside", sub: "A lot for a free app", lines: ["🏆 Tournaments: public, private, teams", "🧍 Angler buddy that needs you to fish", "🎣 Game with lures, a pond and a market", "🤝 Follow anglers, friends and chat", "🔔 Alerts when friends catch fish"], c1: "#b5651d", c2: "#3a1d08" },
+];
+async function makePoster(p, w = 1080, h = 1920) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  const gr = g.createLinearGradient(0, 0, w * 0.3, h); gr.addColorStop(0, p.c1); gr.addColorStop(1, p.c2); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.globalAlpha = 0.07; g.fillStyle = "#fff"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(w * (0.1 + 0.15 * i), h * (0.08 + 0.13 * ((i * 3) % 7)), 70 + 22 * i, 0, 6.3); g.fill(); } g.globalAlpha = 1;
+  const k = h / 1920, tall = h >= w;
+  try { const im = await loadImage("bobber-512.png"); const s = 300 * k; g.save(); g.beginPath(); g.arc(w / 2, 230 * k, s / 2, 0, 6.3); g.clip(); g.drawImage(im, w / 2 - s / 2, 230 * k - s / 2, s, s); g.restore(); g.lineWidth = 8; g.strokeStyle = "#fff"; g.beginPath(); g.arc(w / 2, 230 * k, s / 2, 0, 6.3); g.stroke(); } catch { /* the words still work */ }
+  g.textAlign = "center"; g.fillStyle = "#fff";
+  const wrap = (t, x, y, max, lh) => { const ws = t.split(" "); let ln = ""; for (const wd of ws) { const tt = ln ? ln + " " + wd : wd; if (g.measureText(tt).width > max && ln) { g.fillText(ln, x, y); y += lh; ln = wd; } else ln = tt; } g.fillText(ln, x, y); return y + lh; };
+  g.font = `900 ${96 * k}px system-ui,sans-serif`; let y = wrap(p.head, w / 2, 520 * k, w - 140, 108 * k);
+  g.font = `600 ${50 * k}px system-ui,sans-serif`; g.globalAlpha = 0.9; g.fillText(p.sub, w / 2, y + 10 * k); g.globalAlpha = 1; y += 110 * k;
+  g.textAlign = "left"; g.font = `700 ${50 * k}px system-ui,sans-serif`;
+  for (const l of p.lines) { g.fillStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.roundRect?.(70, y - 62 * k, w - 140, 100 * k, 28 * k); if (!g.roundRect) g.rect(70, y - 62 * k, w - 140, 100 * k); g.fill(); g.fillStyle = "#fff"; g.fillText(l, 100, y + 4 * k); y += 128 * k; }
+  g.textAlign = "center"; g.font = `900 ${64 * k}px system-ui,sans-serif`; g.fillText("🎣 Weigh-In", w / 2, h - 170 * k);
+  g.font = `600 ${40 * k}px system-ui,sans-serif`; g.globalAlpha = 0.85; g.fillText("Free. " + PROMO_URL.replace("https://", ""), w / 2, h - 105 * k); g.globalAlpha = 1;
+  return new Promise((res) => c.toBlob(res, "image/png"));
+}
+async function saveBlobAs(blob, name, text) {
+  const file = new File([blob], name, { type: blob.type || "image/png" });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: text || "" }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  const a = el("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); toast("Saved to your phone.");
+}
+function viewPromote(p) {
+  const copyMsg = async () => { try { await navigator.clipboard.writeText(PROMO_TEXT); toast("Copied. Paste it anywhere."); } catch { toast("Couldn't copy. Press and hold the text."); } };
+  const posterRow = (po) => el("div", { class: "item", style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between" }, el("b", null, po.name),
+    el("span", { class: "row", style: "gap:6px" },
+      el("button", { class: "btn small", type: "button", "data-poster": po.id, onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await saveBlobAs(await makePoster(po), `weighin-${po.id}.png`, PROMO_TEXT); } catch { toast("Couldn't make it. Try again."); } b.disabled = false; } }, "Story size"),
+      el("button", { class: "btn ghost small", type: "button", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await saveBlobAs(await makePoster(po, 1080, 1080), `weighin-${po.id}-square.png`, PROMO_TEXT); } catch { toast("Couldn't make it. Try again."); } b.disabled = false; } }, "Square")));
+  const imgRow = (src, name) => el("div", { class: "item", style: "display:flex;gap:10px;align-items:center;justify-content:space-between" },
+    el("span", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, el("img", { src, alt: "", style: "width:48px;height:48px;object-fit:cover;border-radius:10px" }), el("b", null, name)),
+    el("button", { class: "btn small", type: "button", onclick: async () => { try { const r = await fetch(src); await saveBlobAs(await r.blob(), src, PROMO_TEXT); } catch { toast("Couldn't save it."); } } }, "Save"));
+  p.append(backBtn("‹ Profile"), el("h1", null, "📣 Promote"),
+    el("p", { class: "muted small", style: "margin:0" }, "Download a picture and post it anywhere: Instagram, TikTok, Snapchat, a group chat. Story size is for stories, Square is for posts."),
+    el("section", { class: "stack" }, el("h2", null, "Come fish on Weigh-In"),
+      el("div", { class: "item", style: "white-space:pre-wrap;user-select:text" }, PROMO_TEXT),
+      el("div", { class: "row", style: "gap:8px" },
+        el("button", { class: "btn", type: "button", id: "promo-share", onclick: async () => { try { if (navigator.share) await navigator.share({ text: PROMO_TEXT }); else await copyMsg(); } catch { /* cancelled */ } } }, "Share"),
+        el("button", { class: "btn ghost", type: "button", onclick: copyMsg }, "Copy text"))),
+    el("section", { class: "stack" }, el("h2", null, "Posters"), ...PROMO_POSTERS.map(posterRow)),
+    el("section", { class: "stack" }, el("h2", null, "Pictures"), imgRow("bobber-512.png", "Weigh-In logo"), imgRow("bite1.png", "Bite screen 1"), imgRow("bite3.png", "Bite screen 3")));
+  return p;
+}
+
 function viewOwner(p) {
   stopOwner();
   const reportsBox = el("div", { class: "list" }, el("p", { class: "muted" }, "Loading…"));
@@ -2783,11 +2918,11 @@ function viewOwner(p) {
         a.photo ? el("img", { src: a.photo, alt: "Their picture", style: "width:100%;max-height:200px;object-fit:cover;border-radius:10px" }) : el("span", { class: "hint" }, "No picture"),
         el("p", { style: "margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere" }, a.why),
         el("div", { class: "row" },
-          el("button", { class: "btn small", type: "button", "data-act": "approve-charter", onclick: () => approveCharter(a).catch((err) => toast(`${errText(err)} (${err?.code || "error"})`)) }, "Make Charter"),
+          el("button", { class: "btn small", type: "button", "data-act": "approve-charter", onclick: () => approveCharter(a).catch((err) => toast(`${errText(err)} (${err?.code || "error"})`)) }, "Make Expert"),
           el("button", { class: "btn ghost small", type: "button", "data-act": "decline-charter", onclick: async () => { try { await updateDoc(doc(db, "charterApps", a.id), { status: "declined" }); toast("Declined."); } catch (err) { toast(errText(err)); } } }, "Decline")))) : [el("p", { class: "empty" }, "No applications waiting.")]),
-      el("b", null, `Charters (${have.length})`),
+      el("b", null, `Experts (${have.length})`),
       ...(have.length ? have.map((c) => el("div", { class: "item", style: "cursor:default;flex-wrap:wrap" }, el("span", { class: "t" }, "🎖️ @" + c.name),
-        el("button", { class: "btn ghost small", type: "button", "data-rm-charter": c.id, onclick: async () => { if (!confirm(`Take the Charter badge from @${c.name}?`)) return; try { await deleteDoc(doc(db, "charters", c.id)); charterCache.clear(); toast("Removed."); paintChar(); } catch (err) { toast(errText(err)); } } }, "Remove"))) : [el("p", { class: "empty" }, "No Charters yet.")]));
+        el("button", { class: "btn ghost small", type: "button", "data-rm-charter": c.id, onclick: async () => { if (!confirm(`Take the Expert badge from @${c.name}?`)) return; try { await deleteDoc(doc(db, "charters", c.id)); charterCache.clear(); toast("Removed."); paintChar(); } catch (err) { toast(errText(err)); } } }, "Remove"))) : [el("p", { class: "empty" }, "No Experts yet.")]));
   };
   if (S.owner) {
     ownerUns.push(onSnapshot(collection(db, "charterApps"), (sn) => { apps = sn.docs.map((d) => ({ id: d.id, ...d.data() })); paintChar(); }, () => {}));
@@ -2817,7 +2952,7 @@ function viewOwner(p) {
   const ownDefs = [["reports", "Reports", can("reports"), el("section", { class: "stack", id: "own-p-reports" }, el("h2", null, "Reports"), reportsBox)],
     ["catches", "Catches", S.owner || can("deletePosts"), el("section", { class: "stack", id: "own-p-catches" }, el("h2", null, "Catches"), el("p", { class: "muted small", style: "margin:0" }, "The newest catches. Edit a name or delete one."), catchesBox)],
     ["anglers", "Anglers", can("ban") || S.owner, el("section", { class: "stack", id: "own-p-anglers" }, el("h2", null, S.owner ? "Anglers and moderators" : "Anglers"), membersBox)],
-    ["charters", "Charters", S.owner, el("section", { class: "stack", id: "own-p-charters" }, el("h2", null, "Charters"), el("p", { class: "muted small", style: "margin:0" }, "People who got 10 out of 10 on the hard test. Read why they want to teach, then make them a Charter or decline."), charBox)],
+    ["charters", "Experts", S.owner, el("section", { class: "stack", id: "own-p-charters" }, el("h2", null, "Experts"), el("p", { class: "muted small", style: "margin:0" }, "People who got 10 out of 10 on the hard test. Read why they want to teach, then make them an Expert or decline."), charBox)],
     ["removed", "Removed", S.owner, el("section", { class: "stack", id: "own-p-removed" }, el("h2", null, "Removed people"), el("p", { class: "muted small", style: "margin:0" }, "People you removed. Their stuff is deleted and they can't use the app."), removedBox)],
     ["banned", "Banned", can("ban") || S.owner, el("section", { class: "stack", id: "own-p-banned" }, el("h2", null, "Banned people"), bannedBox)]].filter((d) => d[2]);
   const ownSecs = ownDefs.map((d) => d[3]);
@@ -2834,7 +2969,31 @@ function viewOwner(p) {
   }
   S.repaintOwner = () => { try { paintMembers(); paintBanned(); } catch { /* owner page closed */ } };
   paintBanned();
-  p.append(backBtn("‹ Profile"), el("h1", null, S.owner ? "Owner tools" : "Moderator tools"), userCount,
+  let pushSwitch = null;
+  if (S.owner) {
+    pushSwitch = el("button", { class: "item", type: "button", id: "own-pushall", style: "border:2px solid var(--line, #c9d6de);border-radius:12px;padding:12px 14px" }, el("span", { class: "t" }, "🔔 Everyone hears new catches: …"));
+    const paintSw = (on) => { pushSwitch.dataset.on = on ? "1" : "0"; pushSwitch.firstChild.textContent = `🔔 Everyone hears new catches: ${on ? "ON" : "OFF"}`; };
+    pushApi({ action: "getcfg" }).then((r) => paintSw(r.everyone !== false)).catch(() => { pushSwitch.firstChild.textContent = "🔔 Everyone hears new catches: upload push.js first"; });
+    pushSwitch.addEventListener("click", () => pushApi({ action: "setcfg", everyone: pushSwitch.dataset.on !== "1" }).then((r) => paintSw(r.everyone)).catch(() => toast("Couldn't change it. Upload push.js first.")));
+  }
+  let buddyBox = null;
+  if (S.owner) {
+    const sw = el("button", { class: "item", type: "button", id: "own-buddysw", style: "border:2px solid var(--line, #c9d6de);border-radius:12px;padding:12px 14px" }, el("span", { class: "t" }, "🧍 Angler buddy: …"));
+    const list = el("div", { class: "stack", id: "own-buddylist", style: "gap:6px" });
+    const q = el("input", { id: "own-buddyq", maxlength: 20, placeholder: "Give it to… (angler name)", autocomplete: "off", style: "flex:1;min-width:0;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
+    const paintSw = (mode) => { sw.dataset.mode = mode; sw.firstChild.textContent = `🧍 Angler buddy: ${mode === "off" ? "OFF (only people I give it to)" : "ON for everyone"}`; };
+    pushApi({ action: "getcfg" }).then((r) => paintSw(r.buddy)).catch(() => { sw.firstChild.textContent = "🧍 Angler buddy: upload push.js first"; });
+    sw.addEventListener("click", () => pushApi({ action: "setcfg", buddy: sw.dataset.mode === "off" ? "all" : "off" }).then((r) => paintSw(r.buddy)).catch(() => toast("Couldn't change it. Upload push.js first.")));
+    const paintList = async () => { try { const r = await getDocs(collection(db, "pros")); list.replaceChildren(...r.docs.map((d) => el("div", { class: "row spread", style: "flex-wrap:nowrap" }, el("span", null, "@" + (d.data().name || d.id)), el("button", { class: "link small", type: "button", onclick: async () => { try { await deleteDoc(doc(db, "pros", d.id)); paintList(); } catch (e) { toast(errText(e)); } } }, "Take away")))); if (!r.docs.length) list.replaceChildren(el("span", { class: "hint" }, "Nobody given it yet.")); } catch { list.replaceChildren(el("span", { class: "hint" }, "Can't read the list. The Firebase rule for it is missing.")); } };
+    paintList();
+    buddyBox = el("section", { class: "stack", id: "own-buddy", style: "gap:8px" }, sw,
+      el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, q, el("button", { class: "btn small", type: "button", id: "own-buddygive", onclick: async () => {
+        const nm = q.value.trim(); if (!nm) return;
+        try { const u = await getDoc(doc(db, "usernames", nm.toLowerCase())); if (!u.exists()) { toast("No angler with that name."); return; }
+          await setDoc(doc(db, "pros", u.data().uid), { name: u.data().name, createdAt: serverTimestamp() }); q.value = ""; toast(`Gave @${u.data().name} the angler buddy.`); paintList(); }
+        catch (e) { toast(/permission|rules/i.test(String(e?.message || e)) ? "Needs the Firebase rule for it." : errText(e)); } } }, "Give")), list);
+  }
+  p.append(backBtn("‹ Profile"), el("h1", null, S.owner ? "Owner tools" : "Moderator tools"), userCount, pushSwitch, buddyBox,
     el("label", { class: "row", style: "gap:12px;flex-wrap:nowrap;padding:12px 14px;border:2px solid var(--line, #c9d6de);border-radius:12px" }, editBox,
       el("span", { class: "stack", style: "gap:2px" }, el("b", null, "✏️ Edit mode"), el("span", { class: "hint" }, "Turn on to see Delete, Ban and Rename on the feed. It turns itself off when you close the app."))),
     el("p", { class: "muted small" }, S.owner
@@ -2867,7 +3026,9 @@ function openAngler(uid, name) {
         el("div", null, el("b", null, String(rows.length)), el("span", null, "Catches")),
         el("div", null, el("b", null, biggest ? fmtLb(biggest) : "–"), el("span", null, "Biggest")),
         el("div", null, el("b", null, String(likes)), el("span", null, "Likes"))),
+      pbSpeciesBox(rows, false),
       fav ? el("p", { class: "muted small" }, `Most catches on: ${fav[0].charAt(0).toUpperCase() + fav[0].slice(1)} · ${pins} map pin${pins === 1 ? "" : "s"}`) : null,
+      uid !== S.user.uid && uid !== OWNER_UID ? followButton(uid, name) : null,
       editOn() && can("warn") && uid !== S.user.uid && uid !== OWNER_UID ? el("button", { class: "link small", type: "button", id: "prof-warn", style: "align-self:flex-start", onclick: () => warnUser(uid, name) }, `⚠️ Warn @${name}`) : null,
       editOn() && can("ban") && uid !== S.user.uid && uid !== OWNER_UID ? el("button", { class: "link danger small", type: "button", style: "align-self:flex-start", onclick: () => banUser(uid, name) }, `Ban @${name}`) : null,
       ...(rows.length ? rows.map((c) => el("div", { class: "comment", style: "flex-direction:row;gap:12px;align-items:center" },
@@ -3227,7 +3388,11 @@ async function pushApi(body) {
   if (!r.ok) throw new Error("push " + r.status);
   return r.json();
 }
+// A push to one person (a chat message or a new follower). Never blocks what you were doing.
+const pushOne = (uid, kind) => { try { if (uid && auth.currentUser) pushApi({ action: "notify", kind, to: [uid], name: S.name }).catch(() => {}); } catch { /* ok */ } };
 const friendUids = () => [...new Set(S.friendships.map((f) => friendOf(f).uid).filter(Boolean))];
+const pushFrom = () => [...new Set([...friendUids(), ...(S.followsOut || []).map((x) => x.to)])].slice(0, 200);   // whose catches can ping me
+const pushTo = () => [...new Set([...friendUids(), ...(S.followsIn || []).map((x) => x.from)])].slice(0, 100);   // who I ping when I post
 const keyBytes = (b64) => { const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - b64.length % 4) % 4)); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
 async function pushSubscription(make) {
   const reg = await navigator.serviceWorker.ready;
@@ -3245,8 +3410,8 @@ async function enablePush() {
     const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (perm !== "granted") { toast("Notifications are blocked. Turn them on for Weigh-In in your phone's settings."); return false; }
     const sub = await pushSubscription(true);
-    await pushApi({ action: "sub", sub: sub.toJSON(), friends: friendUids() });
-    setPref("push", "1"); setPref("pushsync", String(Date.now())); S.pushKey = friendUids().join();
+    await pushApi({ action: "sub", sub: sub.toJSON(), friends: pushFrom() });
+    setPref("push", "1"); setPref("pushsync", String(Date.now())); S.pushKey = pushFrom().join();
     toast("Notifications are on. You'll hear when your friends post.");
     return true;
   } catch { toast("Couldn't turn notifications on right now. Try again in a bit."); return false; }
@@ -3258,12 +3423,12 @@ async function disablePush() {
 // Keep the site's copy of "who this phone may hear from" fresh: when friends change, and at least once a day.
 async function syncPush() {
   if (!S.user || !pushOn()) return;
-  const k = friendUids().join();
+  const k = pushFrom().join();
   if (k === S.pushKey && Date.now() - (+getPref("pushsync", "0") || 0) < 864e5) return;
-  try { const sub = await pushSubscription(false); if (!sub) return; await pushApi({ action: "sub", sub: sub.toJSON(), friends: friendUids() }); S.pushKey = k; setPref("pushsync", String(Date.now())); } catch { /* try again next time */ }
+  try { const sub = await pushSubscription(false); if (!sub) return; await pushApi({ action: "sub", sub: sub.toJSON(), friends: pushFrom() }); S.pushKey = k; setPref("pushsync", String(Date.now())); } catch { /* try again next time */ }
 }
 function notifyFriends(kind, extra) {
-  try { const to = friendUids().slice(0, 100); if (!to.length || !auth.currentUser) return; pushApi({ action: "notify", kind, to, name: S.name, ...extra }).catch(() => {}); } catch { /* never blocks posting */ }
+  try { const to = pushTo(); if ((!to.length && kind !== "post") || !auth.currentUser) return; pushApi({ action: "notify", kind, to, name: S.name, ...(kind === "post" ? { all: true } : {}), ...extra }).catch(() => {}); } catch { /* never blocks posting */ }
 }
 // Every once in a while, when notifications are off, ask nicely. About every 4 days, then every 2 weeks if you keep saying "Not now". Never if the phone has blocked them.
 function maybeNotifyNudge() {
@@ -3285,6 +3450,45 @@ function maybeNotifyNudge() {
         el("button", { class: "link small", type: "button", id: "nudge-never", style: "align-self:center", onclick: () => { setPref("nudgeoff", "1"); close(); } }, "Don't ask again")));
     document.body.append(bg);
   } catch { /* a missed nudge is fine */ }
+}
+// A pop-up anywhere in the app when a friend challenges you to a duel (and you haven't fished it yet). Once per duel.
+function maybeDuelPop() {
+  try {
+    if (!S.user || !S.duelsIn?.length || document.querySelector(".sheet-bg, .game-bg")) return;
+    const seen = JSON.parse(getPref("duelseen", "[]") || "[]");
+    const d = S.duelsIn.find((x) => !seen.includes(x.id) && !(x.sb?.length) && Date.now() - (x.createdAt?.toMillis?.() || Date.now()) < 7 * 864e5);
+    if (!d) return;
+    setPref("duelseen", JSON.stringify([...seen, d.id].slice(-60)));
+    const close = () => bg.remove();
+    const bg = el("div", { class: "sheet-bg", id: "duel-pop", onclick: (e) => { if (e.target === bg) close(); } },
+      el("div", { class: "sheet", role: "dialog", "aria-label": "Duel challenge", style: "height:auto;padding:26px 20px calc(24px + env(safe-area-inset-bottom));gap:14px;align-items:stretch" },
+        el("div", { style: "display:flex;justify-content:center" }, avatar(d.a, d.aName, 88)),
+        el("div", { style: "font-size:2.4rem;text-align:center" }, "⚔️"),
+        el("h2", { style: "margin:0;text-align:center;font-size:1.5rem" }, "Duel challenge!"),
+        el("p", { style: "margin:0;text-align:center;font-size:1.15rem" }, el("b", null, "@" + d.aName), " challenged you to a Lake Duel. You each fish 3 casts."),
+        el("button", { class: "btn wide", type: "button", id: "duel-go", style: "font-size:1.2rem;padding:16px", onclick: () => { close(); openFishGame(); } }, "Fight!"),
+        el("button", { class: "btn ghost wide", type: "button", style: "font-size:1.1rem;padding:14px", onclick: close }, "Later")));
+    document.body.append(bg);
+  } catch { /* a missed pop-up is fine */ }
+}
+// A pop-up anywhere in the app when there's a public tournament you haven't joined yet. Once per tournament, never on top of other sheets.
+function maybePublicTourPop() {
+  try {
+    if (!S.user || !S.tournaments?.length || document.querySelector(".sheet-bg, .game-bg")) return;
+    const seen = JSON.parse(getPref("tourseen", "[]") || "[]");
+    const t = S.tournaments.find((x) => !x.private && !seen.includes(x.id) && !(x.members || []).includes(S.user.uid) && tourStatus(x) !== "final");
+    if (!t) return;
+    setPref("tourseen", JSON.stringify([...seen, t.id].slice(-60)));
+    const close = () => bg.remove();
+    const bg = el("div", { class: "sheet-bg", id: "tour-pop", onclick: (e) => { if (e.target === bg) close(); } },
+      el("div", { class: "sheet", role: "dialog", "aria-label": "Open tournament", style: "height:auto;padding:26px 20px calc(24px + env(safe-area-inset-bottom));gap:14px;align-items:stretch" },
+        el("div", { style: "width:84px;height:84px;margin:0 auto", html: TAB_ICON.tours }),
+        el("h2", { style: "margin:0;text-align:center;font-size:1.5rem" }, "A tournament is open!"),
+        el("p", { style: "margin:0;text-align:center;font-size:1.1rem" }, el("b", null, t.name), el("br"), el("span", { class: "muted" }, `${SCORING[t.scoring]?.name || ""} · ${tourStatus(t) === "live" ? "Live now" : "Starts " + (t.manual ? "when the organizer says" : fmtWhen(tourRange(t).s))}`)),
+        el("button", { class: "btn wide", type: "button", id: "tpop-go", style: "font-size:1.2rem;padding:16px", onclick: () => { close(); S.creatingTour = false; openTour(t.id); go("tours"); } }, "See tournament"),
+        el("button", { class: "btn ghost wide", type: "button", style: "font-size:1.1rem;padding:14px", onclick: close }, "Not now")));
+    document.body.append(bg);
+  } catch { /* a missed pop-up is fine */ }
 }
 // Once in a while, show one of your friends' posted years so it doesn't get missed. At most one every 3 days, and never the same one twice.
 function maybeFriendYear() {
@@ -3669,7 +3873,7 @@ function tradeDetail(T, paint, find) {
 /* ======================= TOURNAMENTS ======================= */
 const SCORING = {
   heaviest: { name: "Heaviest fish", desc: "Biggest single fish by weight", unit: "lb" },
-  bag: { name: "Bag weight", desc: "Your 5 heaviest fish added up", unit: "lb" },
+  bag: { name: "Bag weight", desc: "Your heaviest fish added up (5 unless you set a limit)", unit: "lb" },
   longest: { name: "Longest fish", desc: "Biggest single fish by length", unit: "in" },
   most: { name: "Most fish", desc: "Whoever catches the most fish", unit: "fish" },
 };
@@ -3975,6 +4179,15 @@ function viewCreateTour(p) {
     endField, totalField,
     el("label", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, splitBox, el("span", null, "Split into phases (a different lake or lure for each part)")),
     phaseWrap,
+    el("details", { class: "adv-obs", id: "t-rules" }, el("summary", null, "Catch rules (optional)"),
+      el("div", { class: "stack", style: "gap:10px;padding-top:10px" },
+        el("label", { class: "field" }, el("span", null, "Fish limit (best fish that count per angler or team)"), el("input", { id: "t-bag", name: "bag", type: "number", inputmode: "numeric", min: 0, max: 20, placeholder: "No limit. Bag weight uses 5.", autocomplete: "off" })),
+        el("label", { class: "field" }, el("span", null, "Smallest weight that counts (lb)"), el("input", { id: "t-minlb", name: "minLb", type: "number", inputmode: "decimal", min: 0, max: 50, step: "any", placeholder: "Any size", autocomplete: "off" })),
+        el("label", { class: "field" }, el("span", null, "Smallest length that counts (in)"), el("input", { id: "t-minin", name: "minIn", type: "number", inputmode: "decimal", min: 0, max: 100, step: "any", placeholder: "Any size", autocomplete: "off" })))),
+    el("details", { class: "adv-obs", id: "t-teams" }, el("summary", null, "Teams"),
+      el("div", { class: "stack", style: "gap:10px;padding-top:10px" },
+        el("label", { class: "field" }, el("span", null, "Who fishes?"), el("select", { id: "t-team", name: "team" }, el("option", { value: "0" }, "Solo, everyone for themselves"), el("option", { value: "2" }, "Teams of 2"))),
+        el("span", { class: "hint" }, "In teams, you can join alone but you don't compete until a teammate says yes. You can send the invite to anybody."))),
     el("div", { class: "field", id: "t-money" }, el("span", null, S.owner ? "Entry fee and prize" : "Prize"),
       S.owner ? el("label", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, feeBox, el("span", null, "Charge an entry fee")) : null,
       S.owner ? feeWrap : null,
@@ -4026,6 +4239,8 @@ function viewCreateTour(p) {
       if (manual) { delete data.startAt; delete data.endAt; data.manual = true; data.pstart = phases.map(() => 0); data.pend = phases.map(() => 0); }
       if (spNames.length) data.species = spNames;
       data.private = !!priv;
+      const rl = { bag: Math.min(20, Math.max(0, Math.floor(+fd.get("bag") || 0))), minLb: Math.min(50, Math.max(0, +fd.get("minLb") || 0)), minIn: Math.min(100, Math.max(0, +fd.get("minIn") || 0)), team: +fd.get("team") === 2 ? 2 : 0 };
+      if (rl.bag || rl.minLb || rl.minIn || rl.team) data.rules = rl;
       if (!canPubTour() && !priv) {   // only the owner makes public tournaments, so everyone else asks first
         const { createdBy, createdByName, members, createdAt, paid, ...spec } = data;
         await addDoc(collection(db, "tourRequests"), { uid: S.user.uid, name: S.name, tname: name, spec, status: "pending", createdAt: serverTimestamp() });
@@ -4040,18 +4255,70 @@ function viewCreateTour(p) {
     priv ? el("p", { class: "muted", style: "margin:0" }, "Invite only. Nobody can see it unless you invite them. After you make it, tap Invite people. Turn on an entry fee and people pay you first, then ask to join. You check you got it and let them in. You run it.") : canPubTour() ? null : el("p", { class: "muted", style: "margin:0" }, "Public tournaments are set up by the owner. Fill this in and send it. If the owner says yes, it goes live and you run it."), f);
 }
 let phaseFilter = null;
+/* Teams: two anglers fish as one. You can join a team tournament alone, but you don't compete until a teammate says yes. */
+function teamPanel(t) {
+  const me = S.user.uid, teams = S.tourTeams || [], mine = teams.find((x) => x.a === me || x.b === me), live = tourStatus(t) !== "final";
+  const url = location.origin + "/?t=" + t.id;
+  const share = async () => {
+    const text = `Be my teammate in "${t.name}" on Weigh-In. Open it, tap Join, then tap Join @${S.name}'s team.`;
+    try { if (navigator.share) { await navigator.share({ title: t.name, text, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Send it to anyone."); } catch { toast(url); }
+  };
+  const box = el("section", { class: "stack", id: "team-box" }, el("h2", null, "👥 Teams of 2"));
+  if (mine?.b) { box.append(el("div", { class: "item", style: "cursor:default" }, el("div", { class: "stack", style: "gap:2px" }, el("span", { class: "t" }, mine.name || `${mine.aName} & ${mine.bName}`), el("span", { class: "s" }, `@${mine.aName} + @${mine.bName}. You're in, good luck!`))));
+    if (live) box.append(el("button", { class: "link small", type: "button", style: "align-self:flex-start", onclick: async () => { if (!confirm("Leave this team? You'll stop competing until you join a team.")) return; try { await deleteDoc(doc(db, "teams", mine.id)); } catch (e) { toast(errText(e)); } } }, "Leave team")); }
+  else if (mine) {
+    box.append(el("p", { class: "pb-ok", style: "margin:0;font-weight:700" }, "⏳ Waiting for a teammate. You can't compete until someone joins you."),
+      mine.inviteTo ? el("p", { class: "hint", style: "margin:0" }, `Invite sent to @${mine.inviteTo}.`) : el("p", { class: "hint", style: "margin:0" }, "Anyone who opens this tournament can join your team."),
+      el("button", { class: "btn wide", type: "button", id: "team-share", onclick: share }, "🔗 Send it to anybody"),
+      el("button", { class: "link small", type: "button", style: "align-self:flex-start", onclick: async () => { try { await deleteDoc(doc(db, "teams", mine.id)); } catch (e) { toast(errText(e)); } } }, "Cancel team"));
+  } else if (live) {
+    const nm = el("input", { id: "team-name", maxlength: 24, placeholder: "Team name (optional)", autocomplete: "off" });
+    const to = el("input", { id: "team-to", maxlength: 20, placeholder: "Teammate's username (or leave blank)", autocomplete: "off" });
+    box.append(el("p", { class: "muted", style: "margin:0" }, "You're in, but you don't compete until a teammate joins you."),
+      el("div", { class: "stack", style: "gap:8px" }, nm, to,
+        el("button", { class: "btn wide", type: "button", id: "team-make", onclick: async () => {
+          const name = nm.value.trim(), inv = to.value.trim().replace(/^@/, "").toLowerCase();
+          if (isBad(name, inv)) { toast(NO_SLURS); return; }
+          try { await setDoc(doc(db, "teams", t.id + "_" + me), { tid: t.id, name, a: me, aName: S.name, b: null, bName: "", inviteTo: inv, createdAt: serverTimestamp() }); toast("Team made. Now send it to a teammate."); }
+          catch (e) { toast(/permission|rules/i.test(String(e?.message || e)) ? "Teams need a quick Firebase rules update first." : errText(e)); }
+        } }, "Make a team")));
+    const open = teams.filter((x) => !x.b && x.a !== me && (!x.inviteTo || x.inviteTo === S.name.toLowerCase()));
+    if (open.length) box.append(el("h3", { style: "margin:6px 0 0" }, "Teams looking for a teammate"), el("div", { class: "list" }, open.map((x) =>
+      el("div", { class: "item", style: "cursor:default" }, el("span", { class: "t" }, x.name ? `${x.name} (@${x.aName})` : "@" + x.aName),
+        el("button", { class: "btn small", type: "button", onclick: async () => { try { await updateDoc(doc(db, "teams", x.id), { b: me, bName: S.name }); toast("You're on the team!"); } catch (e) { toast(errText(e)); } } }, "Join")))));
+  }
+  const solo = (t.members || []).filter((u) => !teams.some((x) => x.b && (x.a === u || x.b === u))).length;
+  if (solo) box.append(el("span", { class: "hint" }, `${solo} angler${solo === 1 ? "" : "s"} still need a teammate.`));
+  return box;
+}
 function openTour(id) {
   S.openTournament = id; S.viewing = null; S.tourPosts = []; phaseFilter = null;
-  tourUnsub?.();
-  tourUnsub = onSnapshot(query(collection(db, "posts"), where("tournamentId", "==", id)), (s) => {
+  tourUnsub?.(); S.tourTeams = [];
+  const u1 = onSnapshot(query(collection(db, "posts"), where("tournamentId", "==", id)), (s) => {
     const tt = S.tournaments.find((x) => x.id === id);
     S.tourPosts = s.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).filter((x) => !tt || tourSpeciesOk(tt, x.species));
     if (S.tab === "tours" && S.openTournament === id) renderTab();
   }, () => {});
+  const u2 = onSnapshot(query(collection(db, "teams"), where("tid", "==", id)), (s) => {   // needs the teams rule in Firebase; until then there are just no teams
+    S.tourTeams = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (S.tab === "tours" && S.openTournament === id) renderTab();
+  }, () => {});
+  tourUnsub = () => { u1(); u2(); };
   renderTab();
 }
-function standings(t, posts) {
+// The extra tournament settings (fish limit, smallest fish, teams). Old tournaments have none.
+const tourRules = (t) => { const r = t?.rules || {}; return { bag: Math.min(20, Math.max(0, +r.bag || 0)), minLb: Math.max(0, +r.minLb || 0), minIn: Math.max(0, +r.minIn || 0), team: +r.team === 2 ? 2 : 0 }; };
+const ruleLines = (t) => { const r = tourRules(t); return [r.bag ? `Best ${r.bag} fish count` : null, r.minLb ? `Min ${r.minLb} lb` : null, r.minIn ? `Min ${r.minIn} in` : null, r.team ? "Teams of 2" : null].filter(Boolean); };
+function standings(t, posts, teams) {
+  const R = tourRules(t);
   if (tourSpecies(t).length) posts = posts.filter((x) => tourSpeciesOk(t, x.species));
+  if (R.minLb) posts = posts.filter((x) => (x.lb || 0) >= R.minLb);
+  if (R.minIn) posts = posts.filter((x) => (x.inches || 0) >= R.minIn);
+  if (R.team) {   // teams: two anglers fish as one. Only finished teams (both said yes) compete.
+    const of = new Map(); (teams || []).filter((x) => x.b).forEach((tm) => { of.set(tm.a, tm); of.set(tm.b, tm); });
+    posts = posts.filter((x) => of.has(x.uid)).map((x) => { const tm = of.get(x.uid); return { ...x, uid: tm.id, name: tm.name || `${tm.aName} & ${tm.bName}` }; });
+  }
   const by = new Map();
   for (const p of posts) {
     if (!by.has(p.uid)) by.set(p.uid, { uid: p.uid, name: p.name, fish: [] });
@@ -4059,9 +4326,10 @@ function standings(t, posts) {
   }
   const rows = [...by.values()].map((r) => {
     let score = 0;
+    if (R.bag && (t.scoring === "bag" || t.scoring === "most")) r.fish = [...r.fish].sort((a, b) => (b.lb || 0) - (a.lb || 0)).slice(0, R.bag);
     if (t.scoring === "heaviest") score = Math.max(0, ...r.fish.map((f) => f.lb || 0));
     else if (t.scoring === "longest") score = Math.max(0, ...r.fish.map((f) => f.inches || 0));
-    else if (t.scoring === "bag") score = r.fish.map((f) => f.lb || 0).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0);
+    else if (t.scoring === "bag") score = r.fish.map((f) => f.lb || 0).sort((a, b) => b - a).slice(0, R.bag || 5).reduce((a, b) => a + b, 0);
     else score = r.fish.length;
     return { ...r, score: Math.round(score * 100) / 100 };
   });
@@ -4139,6 +4407,8 @@ function viewTour(p) {
     if (t.createdBy === S.user.uid || S.owner) { /* organizer and owner fall through */ } else return;
   }
   p.append(tourMoneyCard(t, joined));
+  if (ruleLines(t).length) p.append(el("div", { class: "row", style: "gap:6px" }, ruleLines(t).map((x) => el("span", { class: "pill soon" }, x))));
+  if (joined && tourRules(t).team) p.append(teamPanel(t));
   if (joined && st !== "final" && (!t.private || t.createdBy === S.user.uid)) p.append(el("button", { class: "btn ghost wide", type: "button", id: "t-invite", onclick: () => openTourInvite(t) }, "➕ Invite people"));
   if (t.manual) {
     const wins = phases, n = wins.length, single = n === 1, org = t.createdBy === S.user.uid, orgName = t.createdByName || "the organizer";
@@ -4200,19 +4470,20 @@ function viewTour(p) {
     el("div", null, el("span", { class: "label" }, "Biggest fish"), el("b", null, aw ? "@" + aw.big.name : "–"), el("span", { class: "hint" }, aw ? `${aw.big.species}, ${sizeText(aw.big)}` : "No fish yet")),
     el("div", null, el("span", { class: "label" }, "Most fish"), el("b", null, aw ? "@" + aw.most.name : "–"), el("span", { class: "hint" }, aw ? `${aw.most.n} fish` : "No fish yet"))));
 
-  const rows = standings(t, scoped);
+  const rows = standings(t, scoped, S.tourTeams);
   const board = el("section", { class: "board", "aria-label": "Leaderboard" },
     el("div", { class: "board-h" }, el("h2", null, st === "final" ? "Final standings" : "Leaderboard"), el("span", { class: "label" }, sc.name + (phaseFilter != null ? " · " + phases[phaseFilter]?.ph.name : ""))));
   if (!rows.length) board.append(el("p", { class: "empty", style: "padding:14px 16px" }, members.length + " joined. No fish posted yet."));
   else board.append(el("ol", { class: "lb" }, rows.map((r, i) =>
     el("li", { class: r.uid === S.user.uid ? "me" : null, tabindex: 0, onclick: () => { S.viewing = r.uid; renderTab(); } },
       el("span", { class: "place " + (i < 3 ? "p" + (i + 1) : "") }, String(i + 1)),
-      el("div", { style: "min-width:0" }, el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;font-weight:700;overflow-wrap:anywhere" }, avatar(r.uid, r.name, 24), el("span", null, "@" + r.name + (r.uid === S.user.uid ? " (you)" : ""))),
+      el("div", { style: "min-width:0" }, el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;font-weight:700;overflow-wrap:anywhere" }, avatar(r.uid, r.name, 24), el("span", null, (tourRules(t).team ? r.name : "@" + r.name) + (r.uid === S.user.uid ? " (you)" : ""))),
         el("div", { class: "hint" }, `${r.fish.length} fish · tap to see them`)),
       el("span", { class: "score" }, `${r.score} ${sc.unit}`)))));
   p.append(board);
 
-  const shown = S.viewing ? S.tourPosts.filter((x) => x.uid === S.viewing) : S.tourPosts;
+  const vt = S.viewing && (S.tourTeams || []).find((x) => x.id === S.viewing);
+  const shown = S.viewing ? S.tourPosts.filter((x) => vt ? x.uid === vt.a || x.uid === vt.b : x.uid === S.viewing) : S.tourPosts;
   const who = S.viewing ? rows.find((r) => r.uid === S.viewing)?.name || S.tourPosts.find((x) => x.uid === S.viewing)?.name : null;
   p.append(el("div", { class: "row spread" }, el("h2", null, who ? `@${who}'s catches` : "All catches"),
     who ? el("button", { class: "link", type: "button", onclick: () => { S.viewing = null; renderTab(); } }, "Show everyone") : null));
@@ -4304,6 +4575,54 @@ function viewSpots(p) {
 const pairId = (a, b) => (a < b ? `${a}_${b}` : `${b}_${a}`);
 const friendOf = (fs) => { const other = fs.members.find((m) => m !== S.user.uid); return { uid: other, name: fs.names?.[other] || "friend" }; };
 
+// A big sheet when someone sends you a friend request. Shown once for each request, so it never nags.
+function friendReqPopup() {
+  try {
+    if (!S.user || !S.reqIn?.length || document.querySelector("#req-pop")) return;
+    const seen = JSON.parse(getPref("reqseen", "[]") || "[]");
+    const r = S.reqIn.find((x) => !seen.includes(x.id)); if (!r) return;
+    if (document.querySelector(".game-bg")) return;
+    setPref("reqseen", JSON.stringify([...seen, r.id].slice(-60)));
+    const close = () => { bg.remove(); setTimeout(friendReqPopup, 400); };
+    const bg = el("div", { class: "sheet-bg", id: "req-pop", onclick: (e) => { if (e.target === bg) close(); } },
+      el("div", { class: "sheet", role: "dialog", "aria-label": "Friend request", style: "height:auto;padding:26px 20px calc(24px + env(safe-area-inset-bottom));gap:14px;align-items:stretch" },
+        el("div", { style: "display:flex;justify-content:center" }, avatar(r.from, r.fromName, 88)),
+        el("h2", { style: "margin:0;text-align:center;font-size:1.5rem" }, "Friend request"),
+        el("p", { style: "margin:0;text-align:center;font-size:1.15rem" }, el("b", null, "@" + r.fromName), " followed you. Follow back and you're friends."),
+        el("button", { class: "btn wide", type: "button", id: "req-yes", style: "font-size:1.2rem;padding:16px", onclick: async () => { await followUser(r.from, r.fromName); close(); } }, "Follow back"),
+        el("button", { class: "btn ghost wide", type: "button", id: "req-later", style: "font-size:1.1rem;padding:14px", onclick: close }, "Not now")));
+    document.body.append(bg);
+  } catch { /* a missed popup is fine, the Friends page still shows it */ }
+}
+// Follow someone. If they already followed you, you're friends right away. Otherwise it waits as a follow (and a friend request they can follow back).
+async function followUser(uid, name) {
+  const me = S.user.uid;
+  try {
+    if (S.friendships.some((x) => x.members.includes(uid))) { toast(`You and @${name} are already friends.`); return "friends"; }
+    await setDoc(doc(db, "follows", `${me}_${uid}`), { from: me, to: uid, fromName: S.name, toName: name, createdAt: serverTimestamp() }).catch(() => {});
+    const theirs = S.reqIn.find((r) => r.from === uid);
+    if (theirs) { await acceptRequest(theirs); return "friends"; }
+    if (!S.reqOut.some((r) => r.to === uid)) await setDoc(doc(db, "requests", `${me}_${uid}`), { from: me, to: uid, fromName: S.name, toName: name, createdAt: serverTimestamp() });
+    pushOne(uid, "req");
+    toast(`Following @${name}. If they follow you back, you're friends.`); return "following";
+  } catch (err) { toast(errText(err)); return null; }
+}
+async function unfollowUser(uid) {
+  const me = S.user.uid;
+  try { await deleteDoc(doc(db, "follows", `${me}_${uid}`)).catch(() => {}); if (S.reqOut.some((r) => r.to === uid)) await deleteDoc(doc(db, "requests", `${me}_${uid}`)); toast("Unfollowed."); } catch (err) { toast(errText(err)); }
+}
+const followState = (uid) => S.friendships.some((x) => x.members.includes(uid)) ? "friends" : (S.followsOut || []).some((x) => x.to === uid) || S.reqOut.some((r) => r.to === uid) ? "following" : S.reqIn.some((r) => r.from === uid) || (S.followsIn || []).some((x) => x.from === uid) ? "back" : "none";
+function followButton(uid, name) {
+  const lab = { friends: "Friends ✓", following: "Following ✓", back: "Follow back", none: "Follow" };
+  const b = el("button", { class: "btn small", type: "button", id: "follow-btn", style: "align-self:flex-start", onclick: async () => {
+    const st = followState(uid);
+    if (st === "friends") return;
+    if (st === "following") { await unfollowUser(uid); } else await followUser(uid, name);
+    b.textContent = lab[followState(uid)]; b.className = "btn small" + (followState(uid) === "none" || followState(uid) === "back" ? "" : " ghost");
+  } }, lab[followState(uid)]);
+  if (followState(uid) !== "none" && followState(uid) !== "back") b.className = "btn small ghost";
+  return b;
+}
 async function acceptRequest(r) {
   const me = S.user.uid, them = r.from;
   const members = [me, them].sort();
@@ -4318,7 +4637,7 @@ async function acceptRequest(r) {
 function viewFriends(p) {
   const f = el("form", { class: "row", novalidate: true, style: "flex-wrap:nowrap" },
     el("input", { id: "fr-name", name: "name", maxlength: 20, placeholder: "Friend's angler name", autocomplete: "off", style: "flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)" }),
-    el("button", { class: "btn", type: "submit" }, "Add"));
+    el("button", { class: "btn", type: "submit" }, "Follow"));
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = f.querySelector("#fr-name").value.trim();
@@ -4331,20 +4650,18 @@ function viewFriends(p) {
       if (S.friendships.some((x) => x.members.includes(uid))) { toast(`You and @${realName} are already friends.`); return; }
       const theirs = S.reqIn.find((r) => r.from === uid);
       if (theirs) { await acceptRequest(theirs); f.reset(); return; }
-      await setDoc(doc(db, "requests", `${S.user.uid}_${uid}`), { from: S.user.uid, to: uid, fromName: S.name, toName: realName, createdAt: serverTimestamp() });
-      f.reset(); toast(`Friend request sent to @${realName}.`);
+      await followUser(uid, realName); f.reset();
     } catch (err) { toast(errText(err)); }
   });
   p.append(
     el("div", { class: "row spread" }, el("h1", null, "Friends"), el("span", { class: "label" }, "@" + S.name)),
-    el("div", { class: "stack" }, el("h2", null, "Add a friend"), f, el("span", { class: "hint" }, "Ask your friend for their exact angler name.")));
-  if (S.reqIn.length) p.append(el("div", { class: "stack" }, el("h2", null, "Friend requests"),
-    el("div", { class: "list" }, S.reqIn.map((r) => el("div", { class: "item", style: "cursor:default" },
-      el("span", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, avatar(r.from, r.fromName, 34), el("span", { class: "t" }, "@" + r.fromName)),
-      el("div", { class: "row" },
-        el("button", { class: "btn small", type: "button", onclick: () => acceptRequest(r) }, "Accept"),
-        el("button", { class: "link", type: "button", onclick: () => deleteDoc(doc(db, "requests", r.id)).catch((e) => toast(errText(e))) }, "Decline")))))));
-  p.append(el("div", { class: "stack" }, el("h2", null, "Your friends"),
+    el("div", { class: "stack" }, el("h2", null, "Find an angler"), f, el("span", { class: "hint" }, "Type their exact angler name to follow them. When you both follow each other, you're friends.")));
+  if (S.reqIn.length) p.append(el("div", { class: "stack" }, el("h2", null, "New followers"),
+    el("div", { class: "list" }, S.reqIn.map((r) => el("div", { class: "item", style: "cursor:default;flex-direction:column;align-items:stretch;gap:12px;padding:16px 4px" },
+      el("span", { class: "row", style: "gap:14px;flex-wrap:nowrap" }, avatar(r.from, r.fromName, 56), el("span", { class: "t", style: "font-size:1.2rem" }, "@" + r.fromName)),
+      el("div", { class: "row", style: "gap:10px;flex-wrap:nowrap" },
+        el("button", { class: "btn", type: "button", style: "flex:1;font-size:1.1rem;padding:14px", onclick: () => followUser(r.from, r.fromName) }, "Follow back"),
+        el("button", { class: "btn ghost", type: "button", style: "flex:1;font-size:1.1rem;padding:14px", onclick: () => deleteDoc(doc(db, "requests", r.id)).catch((e) => toast(errText(e))) }, "Decline")))))));  p.append(el("div", { class: "stack" }, el("h2", null, "Your friends"),
     S.friendships.length ? el("div", { class: "list" }, S.friendships.map((fs) => {
       const fr = friendOf(fs);
       return el("button", { class: "item", type: "button", onclick: () => openChat(fs) },
@@ -4387,7 +4704,7 @@ function openChat(fs) {
   const form = el("form", { class: "composer" }, input, el("button", { class: "btn small", type: "submit" }, "Send"));
   const close = () => { un(); bg.remove(); S.chatOpen = null; markRead(fs.id); };
   S.chatOpen = fs.id; markRead(fs.id);
-  const send = (text) => addDoc(collection(db, "friendships", fs.id, "messages"), { uid: S.user.uid, text, createdAt: serverTimestamp() });
+  const send = (text) => addDoc(collection(db, "friendships", fs.id, "messages"), { uid: S.user.uid, text, createdAt: serverTimestamp() }).then((r) => { pushOne(fr.uid, "msg"); return r; });
   const callRow = el("div", { class: "callrow" },
     el("button", { class: "btn ghost small", type: "button", id: "m-call", onclick: () => openMeetSheet(send, fr.name) }, "📹 Google Meet call"),
     el("button", { class: "link small", type: "button", id: "m-jitsi", onclick: () => {
@@ -4402,7 +4719,7 @@ function openChat(fs) {
     const text = input.value.trim(); if (!text) return;
     if (badText(text)) { toast(NO_SLURS); return; }
     input.value = "";
-    try { await addDoc(collection(db, "friendships", fs.id, "messages"), { uid: S.user.uid, text, createdAt: serverTimestamp() }); }
+    try { await addDoc(collection(db, "friendships", fs.id, "messages"), { uid: S.user.uid, text, createdAt: serverTimestamp() }); pushOne(friendOf(fs).uid, "msg"); }
     catch (err) { toast(errText(err)); input.value = text; }
   });
   const bg = el("div", { class: "sheet-bg" }, el("div", { class: "sheet full", role: "dialog", "aria-label": `Chat with ${fr.name}` },
@@ -5292,7 +5609,9 @@ function schTouch() {      // keeps your day streak
   if (s.streak.last === d) return;
   s.streak = { last: d, n: s.streak.last === d - 1 ? s.streak.n + 1 : 1 };
 }
-function schAward(n) { const s = sch(), before = schRank(s.xp).i; schTouch(); s.xp += Math.max(0, Math.round(n)); schSave(); const after = schRank(s.xp); return after.i > before ? after : null; }
+const SCH_GOALS = [[20, "Casual", "A quick quiz a day"], [50, "Regular", "About two lessons a day"], [100, "Serious", "A real study plan"]];
+const schToday = () => { const s = sch(), d = schDayNum(); return s.day && s.day.d === d ? s.day.xp : 0; };
+function schAward(n) { const s = sch(), before = schRank(s.xp).i; schTouch(); const add = Math.max(0, Math.round(n)); s.day = { d: schDayNum(), xp: schToday() + add }; s.xp += add; schSave(); const after = schRank(s.xp); return after.i > before ? after : null; }
 const schShuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const schPrep = (q) => { const o = schShuffle([q.right, ...q.wrong]); return { q: q.q, opts: o, c: o.indexOf(q.right), why: q.why, hard: !!q.hard }; };
 /* Draws n questions. Ones you haven't seen come first, and harder ones are favored, so every quiz is a new mix. */
@@ -5374,6 +5693,9 @@ const SCH_LQ = 8;                                              // questions in a
 const schWait = (rec) => !!rec && rec.last === schDayNum();    // you took this quiz today, so it opens again tomorrow
 const schLockMsg = () => toast("You already took this one today. It opens again tomorrow with new questions.");
 const schAllQs = (lids) => lids.flatMap((id) => SCH_LESSONS[id].q);
+// Courses open one after another. You can't jump to the expert school until you finished the courses before it.
+const schCourseOpen = (c) => { const i = SCH_COURSES.indexOf(c); if (i <= 0) return true; const prev = SCH_COURSES[i - 1], ps = sch().courses[prev.id]; return !!(ps && ps.fin); };
+const schLessonOpen = (lid) => { const cs = SCH_COURSES.filter((c) => c.days.includes(lid)); return !cs.length || cs.some(schCourseOpen); };
 function schCourseState(c) {      // what is open in a course today
   const st = sch().courses[c.id]; if (!st) return null;
   const day = schDayNum() - st.start;
@@ -5393,8 +5715,8 @@ function schNext() {      // the next thing you can do in any course you started
 }
 /* ======================= CHARTERS: a hard test, the owner approves, then a badge and a spot in Tutor ======================= */
 const isCharter = (uid) => S.charters.has(uid);
-const charterBadge = () => el("span", { class: "pill live charter-pill", title: "Approved by the owner to teach" }, "🎖️ Charter");
-/* Keeps mashed-keyboard answers like "jebqhrfqhbfqh" out of the Charter application: it has to read like real sentences. */
+const charterBadge = () => el("span", { class: "pill live charter-pill", title: "Approved by the owner to teach" }, "🎖️ Expert");
+/* Keeps mashed-keyboard answers like "jebqhrfqhbfqh" out of the Expert application: it has to read like real sentences. */
 const COMMON_WORDS = new Set("i a an the and or but so to of in on at for with from my me we you your it is am are was be have has had do can will would want wanted like love because teach teaching teacher show help helping learn learned learning kids friends friend people others other fish fishing fisher lake pond river boat bass catch caught how what why when where who this that they them their there about know since years year little more some all out up not no yes if as by get got go make good great best very really also just then than too one two three".split(" "));
 function whyProblem(text) {
   const t = String(text || "").trim().toLowerCase(), words = t.split(/\s+/).filter(Boolean);
@@ -5426,7 +5748,7 @@ function openCharterTest(onDone, opts = {}) {   // opts.direct: skip the test (t
   const body = el("div", { class: "stack", style: "padding:16px" });
   const close = () => { bg.remove(); onDone?.(); };
   const bg = el("div", { class: "sheet-bg", id: "charter-test", onclick: (e) => { if (e.target === bg) close(); } },
-    el("div", { class: "sheet", role: "dialog", "aria-label": "Charter test", style: "height:auto;max-height:92vh;overflow:auto" },
+    el("div", { class: "sheet", role: "dialog", "aria-label": "Expert test", style: "height:auto;max-height:92vh;overflow:auto" },
       el("div", { class: "sheet-h" }, el("h2", null, "🎖️ Final Exam"), el("button", { class: "link", type: "button", onclick: close }, "Close")), body));
   document.body.append(bg);
   const today = schDayNum();
@@ -5434,7 +5756,7 @@ function openCharterTest(onDone, opts = {}) {   // opts.direct: skip the test (t
     if (opts.direct) { run(); return; }
     if (+getPref("charterDay", 0) === today) { body.replaceChildren(el("p", { id: "ct-wait", style: "margin:0;font-weight:700" }, "You already took the test today. You can try again tomorrow.")); return; }
     body.replaceChildren(
-      el("p", { style: "margin:0" }, "A Charter is an angler the owner picks to teach other people. To apply you take the hardest test in Weigh-In."),
+      el("p", { style: "margin:0" }, "An Expert is an angler the owner picks to teach other people. To apply you take the hardest test in Weigh-In."),
       el("ul", { class: "muted", style: "margin:0;padding-left:20px" }, el("li", null, "10 questions, one from each of 10 lessons across all the courses."), el("li", null, "No lessons, hints or answers are shown. You have to already know it."), el("li", null, "You need all 10 right."), el("li", null, "Then you tell the owner why you want to teach. The owner decides.")),
       el("p", { class: "hint", style: "margin:0" }, "You can take it once a day."),
       el("button", { class: "btn wide", type: "button", id: "ct-go", onclick: () => run() }, "Start the test"));
@@ -5475,15 +5797,15 @@ function openCharterTest(onDone, opts = {}) {   // opts.direct: skip the test (t
         try { await setDoc(doc(db, "charterApps", S.user.uid), { uid: S.user.uid, name: S.name, why, score: 10, total: 10, status: "pending", createdAt: serverTimestamp(), ...(photo ? { photo } : {}) });
           ta.dataset.saved = "1";
           if (S.owner) { await approveCharter({ id: S.user.uid, name: S.name, photo }); body.replaceChildren(el("div", { class: "sch-result", id: "ct-sent" }, el("b", null, "Final Exam passed! 🎖️"), el("span", null, "It's on the feed with your picture.")), el("button", { class: "btn wide", type: "button", onclick: close }, "Done")); return; }
-          body.replaceChildren(el("div", { class: "sch-result", id: "ct-sent" }, el("div", { class: "sch-big" }, "10 / 10"), el("b", null, "Sent! 🎉"), el("span", null, "The owner will read it. If you're approved, your profile gets a Charter badge and it shows on the feed.")), el("button", { class: "btn wide", type: "button", onclick: close }, "Done"));
-        } catch (err) { send.disabled = false; toast(`${errText(err)} (${err?.code || "error"}, step: ${S.owner && ta.dataset.saved ? "making you a Charter" : "sending the application"})`); }
+          body.replaceChildren(el("div", { class: "sch-result", id: "ct-sent" }, el("div", { class: "sch-big" }, "10 / 10"), el("b", null, "Sent! 🎉"), el("span", null, "The owner will read it. If you're approved, your profile gets an Expert badge and it shows on the feed.")), el("button", { class: "btn wide", type: "button", onclick: close }, "Done"));
+        } catch (err) { send.disabled = false; toast(`${errText(err)} (${err?.code || "error"}, step: ${S.owner && ta.dataset.saved ? "making you an Expert" : "sending the application"})`); }
       } }, "Send to the owner");
       if (opts.direct) getDoc(doc(db, "charterApps", S.user.uid)).then((d) => { if (d.exists() && !ta.value) { ta.value = d.data().why || ""; if (d.data().photo && !photo) { photo = d.data().photo; drawPrev(); } } }).catch(() => {});
       const again = el("button", { class: "btn ghost wide", type: "button", id: "ct-restart", onclick: async () => {
-        if (!confirm("Start over? This deletes your application" + (isCharter(S.user.uid) ? " and your Charter badge" : "") + ".")) return;
+        if (!confirm("Start over? This deletes your application" + (isCharter(S.user.uid) ? " and your Expert badge" : "") + ".")) return;
         try { await resetCharter(); close(); toast("Cleared. Start again whenever you like."); setTimeout(() => openCharterTest(onDone, { direct: S.owner }), 50); } catch (err) { toast(errText(err)); }
       } }, "Start over");
-      body.replaceChildren(el("div", { class: "sch-result" }, opts.direct ? el("b", null, S.owner ? "Make yourself a Charter 🎖️" : "Change your application 🎖️") : el("div", { class: "sch-big" }, "10 / 10"), opts.direct ? null : el("b", null, "Perfect score! 🎖️")), el("label", { class: "field" }, el("span", null, "One more thing: why do you want to teach?"), ta), el("div", { class: "stack", style: "gap:6px" }, el("b", null, "Your picture"), el("span", { class: "hint" }, "If you become a Charter, this picture shows on the feed. Use a picture of you fishing or your favorite catch. No faces of other people."), prev), send, opts.direct || S.owner ? again : null);
+      body.replaceChildren(el("div", { class: "sch-result" }, opts.direct ? el("b", null, S.owner ? "Make yourself an Expert 🎖️" : "Change your application 🎖️") : el("div", { class: "sch-big" }, "10 / 10"), opts.direct ? null : el("b", null, "Perfect score! 🎖️")), el("label", { class: "field" }, el("span", null, "One more thing: why do you want to teach?"), ta), el("div", { class: "stack", style: "gap:6px" }, el("b", null, "Your picture"), el("span", { class: "hint" }, "If you become an Expert, this picture shows on the feed. Use a picture of you fishing or your favorite catch. No faces of other people."), prev), send, opts.direct || S.owner ? again : null);
     };
     if (opts.direct) end(); else step();
   };
@@ -5495,15 +5817,15 @@ function paintTutors(given) {
   box.replaceChildren(...(rows.length ? rows.map((c) => {
     const t = S.tutors.get(c.id), mine = c.id === S.user.uid;
     return el("div", { class: "item", style: "cursor:default;flex-wrap:wrap;gap:8px", "data-tutor": c.id },
-      el("span", { class: "row", style: "gap:8px;flex-wrap:nowrap;min-width:0;flex:1" }, avatar(c.id, c.name, 36), el("span", { class: "stack", style: "gap:0;min-width:0" }, el("span", { class: "t" }, "@" + c.name), el("span", { class: "s" }, "🎖️ Charter"))),
+      el("span", { class: "row", style: "gap:8px;flex-wrap:nowrap;min-width:0;flex:1" }, avatar(c.id, c.name, 36), el("span", { class: "stack", style: "gap:0;min-width:0" }, el("span", { class: "t" }, "@" + c.name), el("span", { class: "s" }, "🎖️ Expert"))),
       el("button", { class: "btn ghost small", type: "button", onclick: () => openAngler(c.id, c.name) }, "See profile"),
       t ? el("div", { class: "tutor-info", style: "width:100%;display:grid;gap:3px" },
         el("span", null, "📍 ", el("b", null, t.where || "")), el("span", null, "💵 ", el("b", null, t.price || ""), " · cash only"), el("span", null, "⏱️ ", el("b", null, t.length || "")),
         t.about ? el("span", { class: "muted" }, t.about) : null) : el("span", { class: "hint", style: "width:100%" }, mine ? "You haven't added your listing yet." : "No details yet."),
       mine ? el("button", { class: "btn small", type: "button", id: "tutor-edit", style: "width:100%", onclick: () => openTutorForm(t) }, t ? "✏️ Edit my listing" : "➕ Add my listing") : null);
-  }) : [el("p", { class: "empty" }, "No Charters yet. Be the first: take the Charter test in your profile.")]));
+  }) : [el("p", { class: "empty" }, "No Experts yet. Be the first: take the Expert test in your profile.")]));
 }
-// A Charter says where they teach, what it costs and how long a lesson is. Cash only, and the safety note stays on the page.
+// An Expert says where they teach, what it costs and how long a lesson is. Cash only, and the safety note stays on the page.
 function openTutorForm(t) {
   const close = () => bg.remove();
   const f = (id, label, ph, max, val) => el("label", { class: "field" }, el("span", null, label), el("input", { id, maxlength: max, placeholder: ph, value: val || "" }));
@@ -5534,7 +5856,7 @@ function openTutorForm(t) {
 function schTutor(p) {
   const list = el("div", { class: "list", id: "tutor-list" });
   p.append(el("h1", null, "🎖️ Tutor"),
-    el("p", { class: "muted", style: "margin:0" }, "Tutors are Charters: anglers the owner picked after a really hard test. They list where they teach, what it costs and how long a lesson is."),
+    el("p", { class: "muted", style: "margin:0" }, "Tutors are Experts: anglers the owner picked after a really hard test. They list where they teach, what it costs and how long a lesson is."),
     el("div", { class: "card-note", id: "tutor-pay", style: "padding:12px 14px;border:2px solid var(--line, #c9d6de);border-radius:12px" },
       el("b", null, "💵 Payment: cash only"), el("p", { class: "hint", style: "margin:4px 0 0" }, "Pay your tutor in cash. Weigh-In never handles money.")),
     el("p", { class: "hint", style: "margin:0" }, "Safety first: always tell a parent or guardian, and never meet anyone alone. Meet in a public place with an adult you trust."),
@@ -5557,17 +5879,48 @@ function schRankCard() {
     el("div", { class: "sch-bar", role: "progressbar", "aria-valuenow": String(r.pct), "aria-valuemin": "0", "aria-valuemax": "100" }, el("i", { style: `width:${Math.max(3, r.pct)}%` })),
     el("span", { class: "hint" }, r.next ? `${r.next - s.xp} XP to ${r.nextTitle}` : "Top rank. You're a legend."));
 }
+// Duolingo-style: pick a daily plan, watch it fill, keep your streak.
+function schGoalCard(go2) {
+  const s = sch(), goal = +s.goal || 0, today = schToday(), streakOn = s.streak.last >= schDayNum() - 1 ? s.streak.n : 0, doneToday = s.streak.last === schDayNum();
+  if (!goal || s.editGoal) return el("div", { class: "fc-card stack", id: "sch-plan", style: "gap:8px" },
+    el("b", null, "🎯 Make your daily plan"), el("span", { class: "hint" }, "Pick how much you want to learn each day. Hit it every day to grow your streak."),
+    el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, SCH_GOALS.map(([xp, n, d]) => el("button", { class: "btn small" + (goal === xp ? "" : " ghost"), type: "button", "data-goal": xp, style: "flex:1;flex-direction:column;line-height:1.2", title: d,
+      onclick: () => { s.goal = xp; s.editGoal = false; schSave(); renderTab(); } }, el("b", null, n), el("span", { class: "small" }, xp + " XP")))));
+  const pct = Math.min(100, Math.round(today / goal * 100));
+  return el("div", { class: "fc-card stack", id: "sch-plan", style: "gap:6px" },
+    el("div", { class: "row spread" }, el("b", null, today >= goal ? "✅ Daily goal done!" : "🎯 Today's goal"), el("span", { class: "small" }, `${Math.min(today, goal)} / ${goal} XP`)),
+    el("div", { class: "sch-bar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" }, el("i", { style: `width:${Math.max(3, pct)}%` })),
+    el("div", { class: "row spread" }, el("span", { class: "hint" }, streakOn ? (doneToday ? `🔥 ${streakOn} day streak. See you tomorrow!` : `🔥 Do one today to keep your ${streakOn} day streak`) : "Start your streak today"),
+      el("button", { class: "link small", type: "button", id: "sch-change-plan", onclick: () => { s.editGoal = true; renderTab(); } }, "Change plan")));
+}
+// A reminder inside the app when your streak or daily goal is waiting. Evenings, at most once a day.
+function maybeSchoolAlert() {
+  try {
+    if (!S.user) return;
+    const s = sch(), d = schDayNum(), goal = +s.goal || 0, streakOn = s.streak.last >= d - 1 ? s.streak.n : 0;
+    if (!goal && !streakOn) return;
+    if ((goal ? schToday() >= goal : s.streak.last === d) || new Date().getHours() < 16) return;
+    if (+getPref("schalert", "0") === d || document.querySelector(".sheet-bg, .game-bg, .pb-alert")) return;
+    setPref("schalert", String(d));
+    // Also a phone notification when the app is in the background and notifications are allowed.
+    try { if (document.visibilityState === "hidden" && "Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) navigator.serviceWorker.ready.then((r) => r.showNotification(streakOn ? `🔥 Keep your ${streakOn} day streak!` : "🎣 Fishing school is waiting", { body: goal ? `You're at ${schToday()} of ${goal} XP today.` : "Do a quick quiz.", tag: "school", icon: "/icon-192.png" })).catch(() => {}); } catch { /* ok */ }
+    const a = el("button", { class: "pb-alert", type: "button", id: "school-alert", onclick: () => { a.remove(); S.meView = "school"; go("me"); } },
+      el("span", null, "🔥"), el("span", { class: "stack", style: "gap:0;text-align:left" }, el("b", null, streakOn ? `Keep your ${streakOn} day streak!` : "Fishing school is waiting"), el("span", null, goal ? `You're at ${schToday()} of ${goal} XP today. Tap to finish.` : "Do a quick quiz. Tap to start.")));
+    document.body.append(a); setTimeout(() => a.remove(), 12000);
+  } catch { /* ok */ }
+}
 function schHome(p, V, go2) {
   const s = sch(), nxt = schNext();
   getUser(S.user.uid).then((u) => { if (+u.lx > s.xp) { s.xp = +u.lx; schSave(); if (S.tab === "me" && S.meView === "school" && V.v === "home") renderTab(); } });   // new phone: pick up your score
-  p.append(el("h1", null, "Fishing school"), schRankCard());
+  p.append(el("h1", null, "Fishing school"), schRankCard(), schGoalCard(go2));
   if (nxt) p.append(el("button", { class: "btn wide", type: "button", id: "sch-continue", onclick: () => go2("course", { cid: nxt.c.id }) }, "▶ " + nxt.text));
   p.append(el("h2", null, "Courses"),
-    el("div", { class: "stack", id: "sch-courses" }, SCH_COURSES.map((c) => {
-      const cs = schCourseState(c);
-      const status = !cs ? "Not started" : cs.st.fin ? "✅ Finished" : `${cs.st.done.length} of ${c.days.length} days done`;
-      return el("button", { class: "sch-course", type: "button", "data-course": c.id, onclick: () => go2("course", { cid: c.id }) },
-        el("span", { class: "sch-ico" }, c.icon), el("span", { class: "stack", style: "gap:2px;text-align:left;min-width:0" }, el("b", null, c.n), el("span", { class: "hint" }, c.d), el("span", { class: "pill" + (cs ? " live" : "") }, status)));
+    el("div", { class: "stack", id: "sch-courses", style: "gap:6px" }, SCH_COURSES.map((c, i) => {
+      const cs = schCourseState(c), open = schCourseOpen(c);
+      const status = !open ? "🔒" : !cs ? "Start" : cs.st.fin ? "✅ Done" : `${cs.st.done.length}/${c.days.length}`;
+      return el("button", { class: "sch-course", type: "button", "data-course": c.id, title: c.d, disabled: open ? null : "", style: "padding:10px 12px;align-items:center" + (open ? "" : ";opacity:.6"),
+        onclick: () => { if (!open) { toast(`Finish "${SCH_COURSES[i - 1].n}" first to unlock this.`); return; } go2("course", { cid: c.id }); } },
+        el("span", { class: "sch-ico" }, c.icon), el("span", { class: "stack", style: "gap:0;text-align:left;min-width:0;flex:1" }, el("b", null, c.n), el("span", { class: "hint" }, open ? c.d.split(".")[0] : `Finish ${SCH_COURSES[i - 1].n} first`)), el("span", { class: "pill" + (open && cs ? " live" : "") }, status));
     })),
     el("h2", null, "Quiz yourself"),
     el("div", { class: "row", style: "gap:8px" },
@@ -5575,7 +5928,7 @@ function schHome(p, V, go2) {
       el("button", { class: "btn ghost", type: "button", id: "sch-guide", onclick: () => go2("guide") }, "📖 Beginner guide")),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-knots", onclick: () => go2("knots") }, "🪢 Knot book (step by step pictures)"),
     el("details", { class: "sch-lib" }, el("summary", null, "Lesson library"),
-      el("div", { class: "stack", style: "gap:6px;margin-top:8px" }, Object.entries(SCH_LESSONS).map(([id, L]) => el("button", { class: "item", type: "button", "data-lesson": id,
+      el("div", { class: "stack", style: "gap:6px;margin-top:8px" }, Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => el("button", { class: "item", type: "button", "data-lesson": id,
         onclick: () => { if (schWait(s.lessons[id])) return schLockMsg(); go2("play", { kind: "lesson", lid: id, cid: "", qs: schDraw(L.q, SCH_LQ, "l:" + id, SCH_GEN[id]), back: "home" }); } }, el("span", { class: "t" }, `${L.icon} ${L.n}`), el("span", { class: "label" }, schWait(s.lessons[id]) ? "Tomorrow" : s.lessons[id]?.done ? `Best ${s.lessons[id].best}/${SCH_LQ}` : "›"))))),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-board", onclick: () => go2("board") }, "🏅 Top anglers"),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-tutor", onclick: () => go2("tutor") }, "🎖️ Tutor"),
@@ -5661,9 +6014,9 @@ function schQuizPick(p, V, go2) {
   const q = V.pick || (V.pick = { topic: "all", n: 10 });
   const paint = () => { const box = document.getElementById("sch-pick"); if (!box) return renderTab(); renderTab(); };
   p.append(el("h1", null, "Regular quiz"), el("p", { class: "muted" }, "Pick a topic and how many questions. Your best scores earn rank points, up to 100 XP a day."),
-    el("b", null, "Topic"), el("div", { class: "chips", id: "sch-topics" }, [["all", "Everything"], ["math", "🧮 Fishing math"], ...Object.entries(SCH_LESSONS).map(([id, L]) => [id, L.n])].map(([id, n]) => el("button", { class: "chip", type: "button", "data-topic": id, "aria-pressed": String(q.topic === id), onclick: () => { q.topic = id; paint(); } }, n))),
+    el("b", null, "Topic"), el("div", { class: "chips", id: "sch-topics" }, [["all", "Everything"], ["math", "🧮 Fishing math"], ...Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => [id, L.n])].map(([id, n]) => el("button", { class: "chip", type: "button", "data-topic": id, "aria-pressed": String(q.topic === id), onclick: () => { q.topic = id; paint(); } }, n))),
     el("b", null, "Questions"), el("div", { class: "chips", id: "sch-count" }, [5, 10, 15].map((n) => el("button", { class: "chip", type: "button", "data-n": n, "aria-pressed": String(q.n === n), onclick: () => { q.n = n; paint(); } }, String(n)))),
-    el("button", { class: "btn wide", type: "button", id: "sch-quiz-go", onclick: () => { if (sch().freeLast[q.topic] === schDayNum()) return schLockMsg(); const pool = q.topic === "all" ? schAllQs(Object.keys(SCH_LESSONS)) : q.topic === "math" ? [] : SCH_LESSONS[q.topic].q, gens = q.topic === "all" ? SCH_GEN_ALL : q.topic === "math" ? SCH_MATH : SCH_GEN[q.topic]; go2("play", { kind: "free", cid: "", topic: q.topic, qs: schDraw(pool, q.n, "q:" + q.topic, gens), back: "quizpick" }); } }, "Start quiz"),
+    el("button", { class: "btn wide", type: "button", id: "sch-quiz-go", onclick: () => { if (sch().freeLast[q.topic] === schDayNum()) return schLockMsg(); const pool = q.topic === "all" ? schAllQs(Object.keys(SCH_LESSONS).filter(schLessonOpen)) : q.topic === "math" ? [] : SCH_LESSONS[q.topic].q, gens = q.topic === "all" ? SCH_GEN_ALL : q.topic === "math" ? SCH_MATH : SCH_GEN[q.topic]; go2("play", { kind: "free", cid: "", topic: q.topic, qs: schDraw(pool, q.n, "q:" + q.topic, gens), back: "quizpick" }); } }, "Start quiz"),
     el("p", { class: "hint" }, "Each quiz is a new mix of questions. Once you take a quiz, you can take it again tomorrow."));
 }
 function schPlay(p, V, go2) {
@@ -5826,6 +6179,7 @@ function viewMe(p) {
   if (S.meView === "school") return viewSchool(p);
   if (S.meView === "settings") return viewSettings(p);
   if (S.meView === "owner" && isStaff()) return viewOwner(p);
+  if (S.meView === "promote" && S.owner) return viewPromote(p);
   if (S.meView === "profile") return viewProfile(p);
   const mine = [...S.mine].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
   const biggest = Math.max(0, ...mine.map((x) => x.lb || 0));
@@ -5845,7 +6199,7 @@ function viewMe(p) {
     el("span", { class: "me-hero-txt" },
       el("span", { class: "me-hero-av" }, heroAv),
       el("h1", { class: "me-hero-name", id: "me-profile-name" }, "@" + S.name),
-      isCharter(S.user.uid) ? el("span", { class: "me-hero-sub" }, "🎖️ Charter") : null,
+      isCharter(S.user.uid) ? el("span", { class: "me-hero-sub" }, "🎖️ Expert") : null,
       el("span", { class: "me-hero-sub", id: "me-profile" }, "View and edit profile ›")));
   getUser(S.user.uid).then((u) => { if (u?.photo) { hero.querySelector(".me-hero-blur").style.backgroundImage = `url("${u.photo}")`; hero.classList.add("has-photo"); } });
   const unread = S.reqIn.length + S.unread.size;
@@ -5857,6 +6211,7 @@ function viewMe(p) {
       el("div", null, el("b", null, String(mine.reduce((n, x) => n + likeCount(x), 0))), el("span", null, "Likes")),
       el("div", null, el("b", null, biggest ? fmtLb(biggest) : "–"), el("span", null, "Biggest")),
       el("div", null, el("b", null, String(pins)), el("span", null, "Map pins"))),
+    pbSpeciesBox(mine, true),
     isInstalled()
       ? el("button", { class: "btn wide share-btn", type: "button", id: "me-share", onclick: shareApp }, "📤 Share Weigh-In with friends")
       : el("div", { class: "share-row" },
@@ -5994,6 +6349,32 @@ function openYears() {
   document.body.append(bg);
 }
 
+// Your permits (trout permit, state licence...). Kept only on this device, with the date each one runs out. One tap on Expand opens it right in place.
+const PERMIT_KINDS = ["Trout permit", "State fishing licence", "Saltwater permit", "Other permit"];
+const permitsGet = () => { try { const a = JSON.parse(getPref("permits", "[]")); return Array.isArray(a) ? a : []; } catch { return []; } };
+function permitsBox() {
+  let open = getPref("permitsopen", "0") === "1";
+  const box = el("section", { class: "stack", id: "permits-box", style: "gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px 12px" });
+  const paint = () => {
+    const list = permitsGet(), now = Date.now();
+    const state = (x) => { const e = x.exp ? new Date(x.exp + "T23:59:59").getTime() : 0; return !e ? ["", ""] : e < now ? ["Expired", "final"] : e - now < 30 * 864e5 ? ["Ends soon", "soon"] : ["Good", "live"]; };
+    const save = (a) => { setPref("permits", JSON.stringify(a)); paint(); };
+    box.replaceChildren(
+      el("div", { class: "row spread", style: "flex-wrap:nowrap" },
+        el("b", null, "🪪 Permits" + (list.length ? ` (${list.length})` : "")),
+        el("button", { class: "btn ghost small", type: "button", id: "permits-toggle", "aria-expanded": String(open), onclick: () => { open = !open; setPref("permitsopen", open ? "1" : "0"); paint(); } }, open ? "Close ▴" : "Expand ▾")),
+      !open ? el("span", { class: "hint" }, list.length ? list.map((x) => x.k).join(" · ") : "Keep your trout permit and licence dates here.") : null,
+      open ? el("div", { class: "stack", style: "gap:6px" },
+        list.map((x, i) => { const [t, c] = state(x); return el("div", { class: "row spread", style: "flex-wrap:nowrap;gap:8px" },
+          el("span", { style: "min-width:0;overflow-wrap:anywhere" }, el("b", null, x.k), x.exp ? el("span", { class: "hint" }, " · ends " + x.exp) : null),
+          el("span", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, t ? el("span", { class: "pill " + c }, t) : null, el("button", { class: "link small", type: "button", "aria-label": "Remove " + x.k, onclick: () => save(list.filter((_, j) => j !== i)) }, "✕"))); }),
+        (() => { const sel = el("select", { id: "permit-kind", "aria-label": "Kind of permit", style: "flex:1;min-width:0;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" }, PERMIT_KINDS.map((k) => el("option", { value: k }, k)));
+          const d = el("input", { id: "permit-exp", type: "date", "aria-label": "Date it ends", style: "flex:1;min-width:0;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
+          return el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, sel, d, el("button", { class: "btn small", type: "button", id: "permit-add", onclick: () => { if (list.length >= 8) { toast("That's plenty. Remove one first."); return; } save([...list, { k: sel.value, exp: d.value || "" }]); } }, "Add")); })(),
+        el("span", { class: "hint" }, "Only on this device. Weigh-In never sends it anywhere.")) : null);
+  };
+  paint(); return box;
+}
 function viewProfile(p) {
   const mine = [...S.mine].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
   const biggest = Math.max(0, ...mine.map((x) => x.lb || 0));
@@ -6014,17 +6395,18 @@ function viewProfile(p) {
       wrapSeason() ? el("button", { class: "item", type: "button", id: "me-wrap", onclick: () => openWrapped(wrapYear()) }, el("span", { class: "t" }, `🎞️ ${wrapYear()} recap`), el("span", { class: "label" }, "›")) : null,
       PUSH_OK() ? el("button", { class: "item", type: "button", id: "me-notify", onclick: async () => { if (pushOn()) await disablePush(); else await enablePush(); renderTab(); } }, el("span", { class: "t" }, pushOn() ? "🔔 Notifications" : "🔕 Notifications"), el("span", { class: "label" }, pushOn() ? "On. Tap to turn off" : "Off. Tap to hear when friends post")) : null,
       (() => {
-        const lab = el("span", { class: "label" }, isCharter(S.user.uid) ? "You're a Charter" : "…");
+        const lab = el("span", { class: "label" }, isCharter(S.user.uid) ? "You're an Expert" : "…");
         const b = el("button", { class: "item", type: "button", id: "me-charter", onclick: async () => {
           const st = await charterState();
-          if (st === "charter") { if (confirm("You're a Charter! 🎖️\n\nStart over and apply again? This takes your badge away until you're approved again.")) { await resetCharter(); toast("Cleared. Tap again to apply."); renderTab(); } }
+          if (st === "charter") { if (confirm("You're an Expert! 🎖️\n\nStart over and apply again? This takes your badge away until you're approved again.")) { await resetCharter(); toast("Cleared. Tap again to apply."); renderTab(); } }
           else if (st === "pending") openCharterTest(renderTab, { direct: true });   // already passed: change your application
           else openCharterTest(renderTab, { direct: S.owner });                    // the owner skips the test
-        } }, el("span", { class: "t" }, "🎖️ Become a Charter"), lab);
-        charterState().then((st) => { lab.textContent = { charter: "You're a Charter", pending: S.owner ? "Not finished" : "Waiting. Tap to change it", declined: "Try again", none: "Take the test" }[st]; });
+        } }, el("span", { class: "t" }, "🎖️ Become an Expert"), lab);
+        charterState().then((st) => { lab.textContent = { charter: "You're an Expert", pending: S.owner ? "Not finished" : "Waiting. Tap to change it", declined: "Try again", none: "Take the test" }[st]; });
         return b;
       })(),
       el("button", { class: "item", type: "button", id: "me-name", onclick: () => openNameSheet(renderTab) }, el("span", { class: "t" }, "✏️ Change name"), el("span", { class: "label" }, "@" + S.name))),
+    permitsBox(),
     el("button", { class: "me-bar", type: "button", id: "me-catches", onclick: openMyCatches },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🎣"), el("span", { class: "me-bar-t" }, el("b", null, "My catches"), el("span", null, mine.length ? `${mine.length} posted` : "None yet")), el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")));
   viewSettings(p, true);   // settings live at the bottom of your profile now
@@ -6151,7 +6533,11 @@ function viewSettings(p, inline) {
   p.append(...(inline ? [el("h2", { id: "s-head" }, "Settings")] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
     isStaff() ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-owner", onclick: () => { S.meView = "owner"; renderTab(); } },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🛠️"),
-      el("span", { class: "me-bar-t" }, el("b", null, S.owner ? "Owner tools" : "Moderator tools"), el("span", null, S.editMode ? "Edit mode is ON" : "Reports, anglers, Charters and bans")),
+      el("span", { class: "me-bar-t" }, el("b", null, S.owner ? "Owner tools" : "Moderator tools"), el("span", null, S.editMode ? "Edit mode is ON" : "Reports, anglers, Experts and bans")),
+      el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")) : null,
+    S.owner ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-promote", onclick: () => { S.meView = "promote"; renderTab(); } },
+      el("span", { class: "me-bar-i", "aria-hidden": "true" }, "📣"),
+      el("span", { class: "me-bar-t" }, el("b", null, "Promote"), el("span", null, "Posters and a share message")),
       el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")) : null,
     el("section", { class: "stack" }, el("h2", null, "📍 Map pins"),
       el("label", { class: "field" }, el("span", null, "How exact should my pins be?"), prec,
@@ -6178,21 +6564,20 @@ function viewSettings(p, inline) {
       } }, "Email me a password reset link")),
     (() => {
       const row = el("div", { class: "chips", role: "group", "aria-label": "Water I fish" });
-      const target = el("input", { id: "s-target", list: "s-fishlist", placeholder: "Search fish, like Bluegill", autocomplete: "off", "aria-label": "Fish I want to catch", onchange: () => {
-        const v = target.value.trim(); if (!v) { setPref("target", ""); return; }
-        const hit = fishFor().find((n) => n.toLowerCase() === v.toLowerCase()) || fishFor().find((n) => n.toLowerCase().startsWith(v.toLowerCase())) || fishFor().find((n) => n.toLowerCase().includes(v.toLowerCase()));
-        if (!hit) { toast("Pick a fish from the list. Try another word."); target.value = getPref("target", ""); return; }
-        target.value = hit; setPref("target", hit); toast("Favorite fish: " + hit);
+      const target = el("select", { id: "s-target", "aria-label": "Fish I want to catch", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)", onchange: () => {
+        setPref("target", target.value); toast(target.value ? "Favorite fish: " + target.value : "Favorite fish cleared.");
       } });
-      const fishList = el("datalist", { id: "s-fishlist" });
+      const fishList = null;
       const paint = () => {
         row.replaceChildren(...[["both", "🌊 Both"], ["fresh", "🏞️ Freshwater"], ["salt", "🧂 Saltwater"]].map(([k, n]) => el("button", { class: "chip", type: "button", "data-water": k, "aria-pressed": String(waterPref() === k), onclick: () => { setPref("water", k); if (getPref("target", "") && !waterOk(getPref("target", ""))) setPref("target", ""); paint(); try { if (S.map) drawSpots?.(false); } catch { /* map not open */ } } }, n)));
-        fishList.replaceChildren(...fishFor().map((n) => el("option", { value: n })));
-        target.value = getPref("target", "");
+        const cur = getPref("target", ""), names = [...fishFor()].sort((x, y) => x.localeCompare(y));
+        if (cur && !names.includes(cur)) names.push(cur);
+        target.replaceChildren(el("option", { value: "" }, "Pick a fish (A to Z)"), ...names.map((n) => el("option", { value: n }, n)));
+        target.value = cur;
       };
       paint();
       return el("section", { class: "stack", id: "s-water" }, el("h2", null, "🎣 What I fish for"), row,
-        el("label", { class: "field" }, el("span", null, "Fish I want to catch"), target, fishList,
+        el("label", { class: "field" }, el("span", null, "Fish I want to catch"), target,
           el("span", { class: "hint" }, "The fish list, the map and your post form only show the type of water you pick. Your favorite fish fills in when you post.")));
     })(),
     el("section", { class: "stack" },
@@ -6330,7 +6715,7 @@ function fillLeaves(fx, kind) {
 }
 const seasonLabel = () => (getPref("season", "auto") === "auto" ? "Auto: " : "") + SEASONS[fcSeason()].icon + " " + SEASONS[fcSeason()].n;
 applySeason();
-const FC_ICE_NAMES = { spinner: "Jigging spoon", worm: "Wax worms", crank: "Tip-up minnow", jig: "Ice jig" };
+const FC_ICE_NAMES = { spinner: "Jigging spoon", worm: "Wax worms", crank: "Tip-up minnow", jig: "Ice jig", spoon: "Ice spoon", popper: "Tip-up shiner", swimbait: "Ice minnow", fly: "Ice fly" };
 const fcIce = (L) => fcSeason() === "winter" && !L.salt;               // freshwater is frozen in winter
 const FC_ICE_EXTRA = ["Yellow perch", "Whitefish", "Burbot"];          // fish you only meet through the ice
 const FC_SEASON_BOOST = {
@@ -6358,7 +6743,15 @@ const FC_LOCS = [
   { id: "reef", n: "Coral reef", lvl: 17, lic: 2, hard: 0.36, stars: 5, salt: true, like: "bay", sky: ["#8fd8ff", "#fdf3da"], water: ["#2ed0c8", "#0b6a86"], fish: ["Giant trevally", "Snook", "Redfish", "Mahi-mahi", "Wahoo", "Sailfish"] },
   { id: "gulf", n: "Gulf stream", lvl: 20, lic: 2, hard: 0.4, stars: 5, salt: true, like: "ocean", sky: ["#6fa8e8", "#c7e0fb"], water: ["#0f5fa8", "#031a3a"], fish: ["Wahoo", "Blue marlin", "Sailfish", "Yellowfin tuna", "Giant trevally", "Mahi-mahi"] },
   { id: "lagoon", n: "Legend's lagoon", lvl: 25, lic: 2, hard: 0.45, stars: 5, salt: true, like: "bay", sky: ["#ffb98a", "#ffe8c4"], water: ["#1fb0b8", "#06384f"], fish: ["Tarpon", "Blue marlin", "Sailfish", "Yellowfin tuna", "Giant trevally"] }];
-const FC_LURES = [["spinner", "Spinner"], ["worm", "Worm"], ["crank", "Crankbait"], ["jig", "Minnow jig"]];
+const FC_LURES = [["spinner", "Spinner"], ["worm", "Worm"], ["crank", "Crankbait"], ["jig", "Minnow jig"], ["spoon", "Gold spoon"], ["popper", "Topwater popper"], ["swimbait", "Swimbait"], ["fly", "Fly and bobber"]];
+// New lures fish and look like their closest older lure, so every lure draws the same way.
+const LURE_LIKE = { spoon: "spinner", popper: "crank", swimbait: "jig", fly: "worm" };
+// You start with one lure (the spinner). Every other lure is bought in the Tackle shop.
+const FC_LURE_BUY = { worm: 120, fly: 200, spoon: 150, jig: 220, crank: 300, popper: 400, swimbait: 600 };
+const FC_OLD_LURES = ["spinner", "worm", "crank", "jig"];
+const fcOwnLures = () => { let a = null; try { a = JSON.parse(getPref("fclown", "null")); } catch { a = null; }
+  if (!Array.isArray(a)) { const lv = fcLureLv(); a = FC_OLD_LURES.filter((id) => (lv[id] || 0) > 0); }   // everyone starts with the spinner. Lures you already upgraded stay yours.
+  return a.includes("spinner") ? a : ["spinner", ...a]; };
 /* Gear you buy, roughly in the order a real angler would: licence first, then
    basic tackle, then proper gear, then the expensive kit once you've put in the hours. */
 const FC_GEAR = [
@@ -6579,15 +6972,15 @@ function fcStep(F, down, dt, G, hooks) {
   const gain = { rest: 0.32, pull: 0.45 + 0.15 * s, run: 0.45 + 0.5 * s, thrash: 0.5 + 0.2 * s, jump: 0.45 }[ph];
   const fall = { run: 0.34, thrash: 0.5 }[ph] ?? 0.6;
   // the fish keeps loading the line even when you let go, so letting go only helps so much
-  F.t += { run: 0.17, thrash: 0.1, pull: 0.04, jump: 0.06, rest: 0 }[ph] * s * dt;
+  F.t += { run: 0.23, thrash: 0.1, pull: 0.04, jump: 0.06, rest: 0 }[ph] * s * dt;
   if (ph === "thrash" && (F.shake -= dt) <= 0) { F.shake = 0.14; F.t += (Math.random() - 0.4) * 0.16 * (0.5 + s); }
   if (ph === "jump" && F.phA > 0.15 && F.phA < 0.85 && down) F.t += 0.9 * dt;
   if (down) F.t += gain * gm * dt; else F.t -= fall * dt;
   F.t = Math.max(0, F.t);
   const green = F.t >= 0.3 * snapAt && F.t <= 0.72 * snapAt;
-  if (down) F.d -= (green ? 30 : F.t > 0.72 ? 10 : 5) * dt * (1.1 - 0.5 * s) * rm * (ph === "rest" ? 1.35 : ph === "run" ? 0.4 : 1);
-  if (ph === "run") F.d += (down ? 6 : 13) * (0.4 + 0.6 * s) * dt * dragM;
-  if (ph === "pull") F.d += (down ? 2.5 : 6) * s * dt * dragM;
+  if (down) F.d -= (green ? 36 : F.t > 0.72 ? 12 : 6) * dt * (1.1 - 0.5 * s) * rm * (ph === "rest" ? 1.35 : ph === "run" ? 0.4 : 1);
+  if (ph === "run") F.d += (down ? 11 : 24) * (0.4 + 0.6 * s) * dt * dragM;   // the fish peels line and runs much farther, and the line strains more while it does
+  if (ph === "pull") F.d += (down ? 4 : 9) * s * dt * dragM;
   if (ph === "thrash") F.d += 3 * s * dt * dragM;
   F.d = Math.min(100, F.d);
   F.slack = F.t < 0.1 ? F.slack + dt : Math.max(0, F.slack - dt);
@@ -6602,6 +6995,108 @@ function fcStep(F, down, dt, G, hooks) {
 
 const fcBag = () => { try { const b = JSON.parse(getPref("fcbag", "[]")); return Array.isArray(b) ? b : []; } catch { return []; } };
 const fcSaveBag = (b) => setPref("fcbag", JSON.stringify(b));
+/* ---- Your own pond: stock it with fish from your bag, feed them and clean it, and it pays coins. Everything lives on this device (and in your game save). ---- */
+const POND_UP = [
+  { id: "size", n: "Bigger pond", ic: "🏞️", d: (l) => `Holds ${3 + 2 * l} fish`, costs: [200, 600, 1500, 3500] },
+  { id: "filter", n: "Water filter", ic: "🧪", d: (l) => l ? `Stays clean ${Math.round(24 * (1 + 0.5 * l))} hours` : "Stays clean 24 hours", costs: [150, 500, 1200] },
+  { id: "plants", n: "Water plants", ic: "🌿", d: (l) => l ? `+${20 * l}% pond coins` : "No bonus yet", costs: [100, 400, 1000] },
+  { id: "bubbler", n: "Bubbler", ic: "🫧", d: (l) => l ? `Fish stay fed ${l * 15}% longer, +${l * 15}% coins` : "Keeps the water fresh", costs: [220, 700, 1800] },
+  { id: "feeder", n: "Auto feeder", ic: "🥣", d: (l) => `Hungry after ${12 + 6 * l} hours`, costs: [250, 800, 2000] },
+];
+const fcPond = () => { let p = null; try { p = JSON.parse(getPref("fcpond", "null")); } catch { p = null; }
+  if (!p || typeof p !== "object") p = { fish: [], up: {}, fed: Date.now(), clean: Date.now(), coll: Date.now() };
+  p.fish = Array.isArray(p.fish) ? p.fish : []; p.up = p.up || {}; return p; };
+const fcSavePond = (p) => setPref("fcpond", JSON.stringify(p));
+const pondUp = (p, id) => Math.min((POND_UP.find((x) => x.id === id)?.costs.length) || 0, p.up[id] || 0);
+const pondSlots = (p) => 3 + 2 * pondUp(p, "size");
+const pondFeedHrs = (p) => (12 + 6 * pondUp(p, "feeder")) * (1 + 0.15 * pondUp(p, "bubbler")), pondCleanHrs = (p) => 24 * (1 + 0.5 * pondUp(p, "filter"));
+const pondHungry = (p, now = Date.now()) => (now - p.fed) / 36e5 >= pondFeedHrs(p);
+const pondDirty = (p, now = Date.now()) => (now - p.clean) / 36e5 >= pondCleanHrs(p);
+// Coins waiting in the pond: a little every hour for each fish, up to a day. Half as much if the fish are hungry or the water is dirty.
+const pondEarned = (p, now = Date.now()) => { const hrs = Math.min(24, Math.max(0, (now - p.coll) / 36e5)); const val = p.fish.reduce((a, f) => a + fcValue(f.n, f.w), 0);
+  return Math.floor(val * 0.012 * hrs * (pondHungry(p, now) || pondDirty(p, now) ? 0.5 : 1) * (1 + 0.2 * pondUp(p, "plants")) * (1 + 0.15 * pondUp(p, "bubbler"))); };
+const pondNeeds = () => { const p = fcPond(); if (!p.fish.length) return null; return pondHungry(p) && pondDirty(p) ? "Your fish are hungry and the pond is dirty." : pondHungry(p) ? "Your fish are hungry. Feed them!" : pondDirty(p) ? "Your pond needs cleaning." : null; };
+/* ---- Your angler buddy: a little guy you make when you start. Dress him for the weather, feed him, and he gets happier when your pond is upgraded. ---- */
+const BUDDY_ITEMS = [
+  { id: "coat", n: "Winter jacket", ic: "🧥", cost: 150, slot: "top", color: "#c0392b", warm: 1 },
+  { id: "sunshirt", n: "Sun shirt", ic: "👕", cost: 100, slot: "top", color: "#f4d03f", sun: 1 },
+  { id: "slicker", n: "Rain slicker", ic: "🌧️", cost: 120, slot: "top", color: "#e6b800" },
+  { id: "beanie", n: "Beanie", ic: "🧢", cost: 60, slot: "hat", color: "#2e7d6b", warm: 1 },
+  { id: "sunhat", n: "Sun hat", ic: "👒", cost: 60, slot: "hat", color: "#d9b26a", sun: 1 },
+  { id: "shades", n: "Sunglasses", ic: "🕶️", cost: 80, slot: "face", color: "#222", sun: 1 },
+];
+const BUDDY_SKINS = ["#f3d2b3", "#e0ac84", "#b9825a", "#7d5236"];
+// The owner can turn the angler buddy off for everyone and give it to chosen people. Until the answer arrives (or if it can't be reached) it stays on.
+const buddyAllowed = () => S.buddyOK !== false;
+async function loadBuddyAccess() {
+  try {
+    if (S.owner) { S.buddyOK = true; return; }
+    const r = await pushApi({ action: "pubcfg" });
+    if (r.buddy !== "off") { S.buddyOK = true; return; }
+    let mine = false; try { mine = (await getDoc(doc(db, "pros", S.user.uid))).exists(); } catch { mine = false; }
+    S.buddyOK = mine;
+  } catch { S.buddyOK = true; }
+}
+const fcBuddy = () => { try { const b = JSON.parse(getPref("fcbuddy", "null")); return b && typeof b === "object" ? { owned: [], wear: {}, fed: 0, ...b } : null; } catch { return null; } };
+const fcSaveBuddy = (b) => setPref("fcbuddy", JSON.stringify(b));
+const buddyWears = (b) => Object.values(b.wear || {}).map((id) => BUDDY_ITEMS.find((x) => x.id === id)).filter(Boolean);
+const buddyNeed = (b) => { const se = fcSeason(), w = buddyWears(b); if (se === "winter") return w.some((x) => x.warm) ? null : "cold"; if (se === "summer") return w.some((x) => x.sun) ? null : "hot"; return null; };
+const pondLevels = () => { const p = fcPond(); return POND_UP.reduce((a, u) => a + pondUp(p, u.id), 0); };
+const buddyHungry = (b) => Date.now() - (b.fed || 0) > 12 * 36e5;
+const buddyMood = (b) => { let m = 55 + (buddyNeed(b) ? -25 : 15) + Math.min(30, 6 * pondLevels()) + (buddyHungry(b) ? ((Date.now() - (b.fed || 0)) > 24 * 36e5 ? -25 : -12) : 12); return Math.max(0, Math.min(100, m)); };
+const buddyFace = (m) => m >= 75 ? ["😄", "Happy"] : m >= 50 ? ["🙂", "Doing fine"] : m >= 30 ? ["😕", "Not great"] : ["😢", "Sad"];
+function buddySvg(b, size = 110) {
+  const w = buddyWears(b), top = w.find((x) => x.slot === "top"), hat = w.find((x) => x.slot === "hat"), face = w.find((x) => x.slot === "face"), skin = b.skin || BUDDY_SKINS[0];
+  const el2 = el("span", { style: `display:inline-block;width:${size}px;height:${size}px`, "aria-label": "Your angler" });
+  el2.innerHTML = `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><rect x="30" y="52" width="40" height="34" rx="8" fill="${top ? top.color : "#4a7fb5"}"/><rect x="34" y="84" width="12" height="14" rx="3" fill="#35506b"/><rect x="54" y="84" width="12" height="14" rx="3" fill="#35506b"/><circle cx="50" cy="36" r="17" fill="${skin}"/><circle cx="44" cy="35" r="2" fill="#222"/><circle cx="56" cy="35" r="2" fill="#222"/><path d="M44 43 Q50 48 56 43" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>${face ? '<rect x="38" y="31" width="24" height="8" rx="4" fill="#111"/>' : ""}${hat ? (hat.id === "sunhat" ? '<ellipse cx="50" cy="24" rx="26" ry="6" fill="' + hat.color + '"/><path d="M36 24 Q50 6 64 24z" fill="' + hat.color + '"/>' : '<path d="M33 28 Q50 4 67 28z" fill="' + hat.color + '"/><circle cx="50" cy="8" r="4" fill="#fff"/>') : ""}</svg>`;
+  return el2;
+}
+// First time: make your angler.
+function maybeBuddyPop() {
+  try {
+    if (!S.user || !buddyAllowed() || fcBuddy() || getPref("buddyskip", "0") === "1" || document.querySelector(".sheet-bg, .game-bg")) return;
+    let skin = BUDDY_SKINS[0];
+    const name = el("input", { id: "buddy-name", maxlength: 16, value: S.name || "", placeholder: "Name your angler", autocomplete: "off", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
+    const prev = el("div", { style: "display:flex;justify-content:center" });
+    const paintP = () => prev.replaceChildren(buddySvg({ skin, wear: {} }, 120));
+    const skins = el("div", { class: "row", style: "justify-content:center;gap:10px" }, BUDDY_SKINS.map((c) => el("button", { type: "button", "aria-label": "Skin tone", style: `width:36px;height:36px;border-radius:50%;border:3px solid var(--line);background:${c}`, onclick: () => { skin = c; paintP(); } })));
+    paintP();
+    const bg = el("div", { class: "sheet-bg", id: "buddy-pop" },
+      el("div", { class: "sheet", role: "dialog", "aria-label": "Make your angler", style: "height:auto;padding:22px 18px calc(20px + env(safe-area-inset-bottom));gap:12px;align-items:stretch" },
+        el("h2", { style: "margin:0;text-align:center" }, "Make your angler"), prev, skins, name,
+        el("p", { class: "muted small", style: "margin:0;text-align:center" }, "He fishes with you in the game. Buy him a jacket for winter or a sun shirt for summer, and keep him fed. He's happier when your pond is upgraded."),
+        el("button", { class: "btn wide", type: "button", id: "buddy-make", onclick: () => { fcSaveBuddy({ name: name.value.trim().slice(0, 16) || S.name || "Angler", skin, owned: [], wear: {}, fed: Date.now() }); bg.remove(); toast("Meet your angler! Find him in the game under My angler."); } }, "Create"),
+        el("button", { class: "link small", type: "button", style: "align-self:center", onclick: () => { setPref("buddyskip", "1"); bg.remove(); } }, "Maybe later")));
+    document.body.append(bg);
+  } catch { /* ok */ }
+}
+// In-app banner when your angler needs you (cold, too hot, or hungry). At most every 6 hours.
+function maybeBuddyAlert() {
+  try {
+    const b = fcBuddy(); if (!b || !S.user || !buddyAllowed()) return;
+    const need = buddyNeed(b) === "cold" ? `${b.name} is freezing! Buy him a warm jacket or beanie.` : buddyNeed(b) === "hot" ? `${b.name} is baking in the sun! He needs a sun shirt, hat or sunglasses.` : buddyHungry(b) ? `${b.name} is hungry. Give him a snack.` : null;
+    if (!need) return;
+    if (Date.now() - (+getPref("buddyalert", "0") || 0) < 6 * 36e5 || document.querySelector(".sheet-bg, .game-bg, .pb-alert")) return;
+    setPref("buddyalert", String(Date.now()));
+    // If the phone allows notifications and the app is just sitting in the background, ping it too. (A fully closed app can't be reached without a server timer.)
+    try { if (document.visibilityState === "hidden" && "Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) navigator.serviceWorker.ready.then((r) => r.showNotification(`🧍 ${b.name} needs you`, { body: need, tag: "buddy", icon: "/icon-192.png" })).catch(() => {}); } catch { /* ok */ }
+    const a = el("button", { class: "pb-alert", type: "button", id: "buddy-alert", onclick: () => { a.remove(); S.fcOpenTab = "buddy"; openFishGame(); } },
+      el("span", null, "🧍"), el("span", { class: "stack", style: "gap:0;text-align:left" }, el("b", null, `${b.name} needs you`), el("span", null, need)));
+    document.body.append(a); setTimeout(() => a.remove(), 12000);
+  } catch { /* ok */ }
+}
+// An in-app banner when the pond needs you (at most every 6 hours, never on top of something else).
+function maybePondAlert() {
+  try {
+    const need = pondNeeds(); if (!need || !S.user) return;
+    if (Date.now() - (+getPref("pondalert", "0") || 0) < 6 * 36e5) return;
+    if (document.querySelector(".sheet-bg, .game-bg, .pb-alert")) return;
+    setPref("pondalert", String(Date.now()));
+    const a = el("button", { class: "pb-alert", type: "button", id: "pond-alert", onclick: () => { a.remove(); S.fcOpenTab = "pond"; openFishGame(); } },
+      el("span", null, "🐟"), el("span", { class: "stack", style: "gap:0;text-align:left" }, el("b", null, "Your pond needs you"), el("span", null, need + " Tap to fix it.")));
+    document.body.append(a); setTimeout(() => a.remove(), 12000);
+  } catch { /* a missed banner is fine */ }
+}
 function fcAddToBag(n, w) {
   const b = fcBag(); if (b.length >= fcBagMax()) return false;
   b.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n, w, k: 0 }); fcSaveBag(b); return true;
@@ -6629,7 +7124,7 @@ Object.assign(FC_FISH, {
   "Yellow perch": { min: 0.2, max: 2.5, r: 16, asp: 0.5, top: "#8a8a3c", belly: "#f0d878", fin: "#e07a2f", pat: "bars", patc: "rgba(40,50,20,.4)", price: 34, w: { spinner: 1.5, worm: 3, crank: 0.8, jig: 3 } },
   "Whitefish": { min: 1, max: 8, r: 22, asp: 0.42, top: "#8f9f9e", belly: "#eef2ef", fin: "#a7b2ae", pat: "spots", patc: "rgba(90,110,110,.22)", price: 20, w: { spinner: 2, worm: 1.5, crank: 0.5, jig: 3 } },
   "Burbot": { min: 1.5, max: 12, r: 26, asp: 0.32, top: "#6b5a3a", belly: "#c9bc94", fin: "#5a4c30", pat: "spots", patc: "rgba(30,25,10,.45)", whisk: true, price: 24, w: { spinner: 0.4, worm: 2, crank: 0.5, jig: 2 } } });
-const FC_SAVE_KEYS = ["fcach", "fcbag", "fccoins", "fcdex", "fcents", "fcgear", "fcloc", "fclure", "fclv", "fclvpaid", "fcpaid", "fcrod", "fcxp", "fcstats"];
+const FC_SAVE_KEYS = ["fcach", "fcbag", "fccoins", "fcdex", "fcents", "fcgear", "fcloc", "fclure", "fclown", "fcpond", "fcbuddy", "fclv", "fclvpaid", "fcpaid", "fcrod", "fcxp", "fcstats"];
 let fcCloudLast = "", fcCloudAt = 0, fcCloudReady = false, fcCloudTimer = 0, fcWaitingNet = false;
 // No signal when we tried to sync the game: try again the moment it comes back, so a session
 // played at the lake uploads by itself instead of waiting for the next app start.
@@ -6731,7 +7226,8 @@ async function fcClaim() {
 function openFishGame() {
   let loc = getPref("fcloc", "pond"), lure = getPref("fclure", "spinner");
   if (!FC_LOCS.some((l) => l.id === loc && l.lvl <= fcLevel() && (l.lic || 0) <= fcUp("license"))) loc = "pond";
-  let duels = [], unsub = null, note = "", tab = "play", evCache = {}, openEv = "", rk = "xp", scope = "all", rankState = { key: "" };
+  let rivalOpen = false, rivalPick = "ai", duels = [], unsub = null, note = "", tab = S.fcOpenTab || "play", evCache = {}, openEv = "", rk = "xp", scope = "all", rankState = { key: "" };
+  S.fcOpenTab = null;
   const box = el("div", { class: "fc-menu-in" });
   const bg = el("div", { class: "game-bg fc-menu", role: "dialog", "aria-label": "Fishing game menu" }, box);
   document.body.append(bg);
@@ -6741,11 +7237,22 @@ function openFishGame() {
   } catch { /* ignore */ }
   const friends = () => S.friendships.map((f) => { const uid = f.members.find((m) => m !== S.user.uid); return { uid, name: (f.names && f.names[uid]) || "friend" }; });
   const sellValue = (e) => fcValue(e.n, e.w);
-  const sell = (ids) => { const bag = fcBag(), keep = [], gone = bag.filter((e) => ids.includes(e.id)); bag.forEach((e) => { if (!ids.includes(e.id)) keep.push(e); }); const total = gone.reduce((a, e) => a + sellValue(e), 0); fcSaveBag(keep); setPref("fccoins", String(fcCoins() + total)); fcStat("earned", total); note = gone.length ? `Sold ${gone.length} fish for 🪙 ${total}.` : ""; draw(); };
+  const sell = (ids, mf, who) => { const bag = fcBag(), keep = [], gone = bag.filter((e) => ids.includes(e.id)); bag.forEach((e) => { if (!ids.includes(e.id)) keep.push(e); }); const total = gone.reduce((a, e) => a + Math.round(sellValue(e) * (mf ? mf(e) : 1)), 0); fcSaveBag(keep); setPref("fccoins", String(fcCoins() + total)); fcStat("earned", total); note = gone.length ? `Sold ${gone.length} fish${who ? " to " + who : ""} for 🪙 ${total}.` : ""; draw(); };
+  // Market vendors. Each one pays more for something different, and Lucky Lou changes every day.
+  const SALT_FISH = new Set(FC_LOCS.filter((l) => l.salt).flatMap((l) => l.fish)), ALL_FISH = Object.keys(FC_FISH).sort();
+  const luckyFish = ALL_FISH[Math.floor(Date.now() / 864e5) % ALL_FISH.length];
+  const VENDORS = [
+    { id: "stall", n: "Market stall", ic: "🛒", d: "Pays the normal price for anything.", m: () => 1 },
+    { id: "dock", n: "Dockside Dan", ic: "⚓", d: "Loves big fish. +30% on Big ones and Trophies, less for little ones.", m: (e) => fcTier(e.n, e.w)[2] >= 0.6 ? 1.3 : 0.9 },
+    { id: "fran", n: "Freshwater Fran", ic: "🐟", d: "+25% on fresh water fish. Doesn't want salt water fish.", m: (e) => SALT_FISH.has(e.n) ? 0.8 : 1.25 },
+    { id: "sue", n: "Salty Sue", ic: "🌊", d: "+35% on salt water fish. Doesn't want fresh water fish.", m: (e) => SALT_FISH.has(e.n) ? 1.35 : 0.8 },
+    { id: "lou", n: "Lucky Lou", ic: "🎲", d: `Today only: +70% on ${luckyFish}. Everything else 15% less.`, m: (e) => e.n === luckyFish ? 1.7 : 0.85 },
+  ];
   const challenge = async (fr) => {
     if (duels.some((d) => d.players.includes(fr.uid) && !(d.sa?.length && d.sb?.length))) { note = `You already have a duel going with @${fr.name}.`; draw(); return; }
     try {
       await addDoc(collection(db, "duels"), { players: [S.user.uid, fr.uid], a: S.user.uid, b: fr.uid, aName: S.name, bName: fr.name, loc, lure, seed: Math.floor(Math.random() * 1e9), sa: [], sb: [], createdAt: serverTimestamp() });
+      try { pushApi({ action: "notify", kind: "duel", to: [fr.uid], name: S.name }).catch(() => {}); } catch { /* the in-app pop-up still shows */ }
       note = `Challenge sent to @${fr.name}. You can play your 3 casts now.`; draw();
     } catch (e) { note = "Couldn't send the challenge. Check your internet and try again."; draw(); }
   };
@@ -6845,6 +7352,7 @@ function openFishGame() {
     const lvNotes = fcCheckLevel(); if (lvNotes.length) note = [note, ...lvNotes].filter(Boolean).join("  ·  ");
     const fresh = fcCheckAch();
     if (fresh.length) note = [note, fresh.map((a) => `🏅 ${a.n} — ${a.d}. +🪙 ${a.coins}`).join("  ·  ")].filter(Boolean).join("  ·  ");
+    if (!fcOwnLures().includes(lure)) { lure = fcOwnLures()[0]; setPref("fclure", lure); }
     const ST = fcStats();
     const lv = fcLevel(), xp = fcXp(), lo = 40 * (lv - 1) ** 2, hi = 40 * lv ** 2, dex = fcDex(), coins = fcCoins(), lvs = fcLureLv();
     const names = Object.keys(FC_FISH), bag = fcBag().sort((a, b) => (b.k - a.k) || (sellValue(b) - sellValue(a))), fr = friends();
@@ -6857,34 +7365,91 @@ function openFishGame() {
         el("span", { class: "muted small" }, xp + " / " + hi + " XP to level " + (lv + 1)),
         el("span", { class: "muted small" }, `${ST.catches} fish landed · ${ST.casts} casts · ${ST.trophies} trophies · 🪙 ${ST.earned} earned selling`)),
       note ? el("p", { class: "fc-note", role: "status" }, note) : null,
-      el("div", { class: "chips fc-tabs", role: "group", "aria-label": "Game sections" }, [["play", "Fish"], ["events", "Tournaments"], ["rank", "Leaderboard"], ["shop", "Bag and shop"], ["me", "Progress"]].map(([id, n]) => el("button", { class: "chip", type: "button", "data-tab": id, "aria-pressed": String(tab === id), onclick: () => setTab(id) }, n))),
+      el("div", { class: "chips fc-tabs", role: "group", "aria-label": "Game sections" }, [["play", "Fish"], ["events", "Tournaments"], ["rank", "Leaderboard"], ...(buddyAllowed() ? [["buddy", "My angler"]] : []), ["pond", "My pond"], ["market", "Market"], ["shop", "Tackle shop"], ["me", "Progress"]].map(([id, n]) => el("button", { class: "chip", type: "button", "data-tab": id, "aria-pressed": String(tab === id), onclick: () => setTab(id) }, n))),
       tab === "play" && [
       (() => { const owned = FC_GEAR.filter((it) => fcUp(it.id)); return owned.length ? el("p", { class: "muted small" }, "Your gear: " + owned.map((it) => it.icon + " " + fcGearName(it)).join(" · ")) : null; })(),
       el("div", { class: "fc-card season-note" }, el("b", null, SEASONS[se].icon + " " + SEASONS[se].hi), el("span", { class: "muted small" }, SEASONS[se].msg + (se === "winter" ? " On frozen water you fish through a hole with ice lures, and you can catch perch, whitefish and burbot." : ""))),
-      el("h2", null, "Where"),
-      el("div", { class: "loc-grid" }, FC_LOCS.map((l) => { const needLic = (l.lic || 0) > fcUp("license"), shut = needLic || l.lvl > lv;
-        return el("button", { class: "loc-card", type: "button", "data-loc": l.id, disabled: shut ? "" : null, "aria-pressed": String(loc === l.id),
-          style: `background:linear-gradient(180deg,${l.sky[0]} 0%,${l.sky[1]} 32%,${l.water[0]} 34%,${l.water[1]} 100%)`,
-          onclick: () => { loc = l.id; setPref("fcloc", loc); note = ""; draw(); } },
-          el("b", null, l.n), el("span", { class: "loc-s" }, "★".repeat(l.stars) + (l.salt ? " · salt" : "") + (fcIce(l) ? " · frozen ❄️" : "")),
-          shut ? el("span", { class: "loc-lock" }, l.lvl > lv ? "🔒 Lv " + l.lvl : l.lic === 2 ? "🔒 Saltwater permit" : "🔒 Licence") : null); })),
+      el("h2", null, "Water"),
+      el("select", { id: "fc-water", "aria-label": "Pick the water to fish", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)", onchange: (e) => { loc = e.target.value; setPref("fcloc", loc); note = ""; draw(); } },
+        FC_LOCS.map((l) => { const needLic = (l.lic || 0) > fcUp("license"), shut = needLic || l.lvl > lv;
+          return el("option", { value: l.id, disabled: shut ? "" : null, selected: loc === l.id ? "" : null }, `${l.n}  ${"★".repeat(l.stars)}${l.salt ? " · salt" : ""}${fcIce(l) ? " · frozen" : ""}${shut ? (l.lvl > lv ? "  🔒 Lv " + l.lvl : l.lic === 2 ? "  🔒 Saltwater permit" : "  🔒 Licence") : ""}`); })),
       el("p", { class: "muted small" }, `${L0.salt ? "Salt water. " : ice ? "Frozen water. You are ice fishing. " : "Fresh water. "}Fight: ${"★".repeat(L0.stars)}${"☆".repeat(5 - L0.stars)}. Fish here: ${poolL0.map((n) => (dex[n] ? n : "???")).join(", ")}.`),
       el("h2", null, ice ? "Ice lure" : "Lure"),
-      el("div", { class: "chips" }, FC_LURES.map(([id]) => [id, fcLureName(id, ice)]).map(([id, n]) => el("button", { class: "chip", type: "button", "aria-pressed": String(lure === id), onclick: () => { lure = id; setPref("fclure", id); draw(); } }, n + FC_LURE_TAG[lvs[id] || 0]))),
-      el("button", { class: "btn wide", type: "button", id: "fc-duel", onclick: () => playClash("duel", loc, lure, draw) }, "Duel a rival (3 casts)"),
-      el("button", { class: "btn ghost wide", type: "button", id: "fc-free", onclick: () => playClash("free", loc, lure, draw) }, "Free fishing"),
-      el("button", { class: "btn ghost wide", type: "button", id: "fc-rush", onclick: openReelRush }, "Quick game: Reel Rush"),
-      el("h2", null, "Play with friends"),
+      el("p", { class: "muted small" }, fcOwnLures().length < FC_LURES.length ? "You only have the lures you've bought. Buy more in the Tackle shop." : "You own every lure."),
+      el("div", { class: "chips" }, FC_LURES.filter(([id]) => fcOwnLures().includes(id)).map(([id]) => [id, fcLureName(id, ice)]).map(([id, n]) => el("button", { class: "chip", type: "button", "aria-pressed": String(lure === id), onclick: () => { lure = id; setPref("fclure", id); draw(); } }, n + FC_LURE_TAG[lvs[id] || 0]))),
+      el("button", { class: "btn wide", type: "button", id: "fc-free", onclick: () => playClash("free", loc, lure, draw) }, "Go fishing"),
+      el("button", { class: "btn ghost wide", type: "button", id: "fc-rival", "aria-expanded": String(rivalOpen), onclick: () => { rivalOpen = !rivalOpen; draw(); } }, "⚔️ Rival" + (rivalOpen ? " ▴" : " ▾")),
+      rivalOpen ? el("div", { class: "fc-card stack", id: "fc-rival-box", style: "gap:10px" },
+        el("span", { class: "small" }, "Who do you want to fish against? You each get 3 casts."),
+        el("select", { id: "fc-rival-pick", "aria-label": "Pick your rival", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)", onchange: (e) => { rivalPick = e.target.value; } },
+          el("option", { value: "ai", selected: rivalPick === "ai" ? "" : null }, "🤖 Computer rival"),
+          fr.map((f) => el("option", { value: f.uid, selected: rivalPick === f.uid ? "" : null }, "@" + f.name))),
+        el("button", { class: "btn wide", type: "button", id: "fc-rival-go", onclick: () => { const f = fr.find((x) => x.uid === rivalPick); if (f) challenge(f); else playClash("duel", loc, lure, draw); } }, "Fish!"),
+        fr.length ? el("span", { class: "hint" }, `A friend challenge uses your picked water (${L0.n}) and lure.`) : el("span", { class: "hint" }, "Add friends in Me, then Friends, to challenge them here.")) : null,
+      duels.length ? el("h3", null, "Your rival duels") : null,
       duels.length ? el("div", { class: "list", id: "fc-duels" }, duels.map(duelRow)) : null,
-      fr.length ? el("div", { class: "list" }, fr.map((f) => el("div", { class: "item", style: "cursor:default" }, el("span", { class: "t" }, "@" + f.name),
-        el("button", { class: "btn small ghost", type: "button", "data-challenge": f.uid, onclick: () => challenge(f) }, "Challenge")))) :
-        el("p", { class: "muted small" }, "Add friends in Me, then Friends and chat. Then you can challenge them here. You each fish 3 casts in the same place when it suits you, and the biggest total wins."),
-      fr.length ? el("p", { class: "muted small" }, `A challenge uses your picked place (${L0.n}) and lure.`) : null,
-      el("h2", null, "Start over"),
-      el("p", { class: "muted small" }, "Erases your fish, coins, gear, level and records in the fishing game and starts from zero. Your Fishing school and your posted catches stay."),
-      el("button", { class: "btn ghost wide", type: "button", id: "fc-reset", style: "color:#c62828;border-color:#c62828", onclick: () => resetFcProgress(draw) }, "Restart my game progress"),
+      el("details", { class: "adv-obs" }, el("summary", null, "Start over"),
+        el("div", { class: "stack", style: "padding-top:8px" },
+          el("p", { class: "muted small" }, "Erases your fish, coins, gear, level and records in the fishing game and starts from zero. Your Fishing school and your posted catches stay."),
+          el("button", { class: "btn ghost wide", type: "button", id: "fc-reset", style: "color:#c62828;border-color:#c62828", onclick: () => resetFcProgress(draw) }, "Restart my game progress"))),
       ],
-      tab === "shop" && [
+      tab === "buddy" && (() => { let B = fcBuddy();
+        if (!B) return [el("h2", null, "🧍 My angler"), el("p", { class: "muted small" }, "You haven't made your angler yet."), el("button", { class: "btn wide", type: "button", id: "buddy-start", onclick: () => { setPref("buddyskip", "0"); close(); setTimeout(maybeBuddyPop, 200); } }, "Make my angler")];
+        const m = buddyMood(B), [face, word] = buddyFace(m), need = buddyNeed(B), se = fcSeason();
+        const save = (msg) => { fcSaveBuddy(B); if (msg) note = msg; draw(); };
+        return [
+          el("h2", null, "🧍 " + B.name),
+          el("div", { class: "fc-card stack", style: "align-items:center;gap:6px" }, buddySvg(B, 120),
+            el("b", { style: "font-size:1.2rem" }, `${face} ${word}`),
+            el("div", { class: "meter", style: "width:100%" }, el("i", { style: `width:${Math.max(4, m)}%` })),
+            el("span", { class: "muted small" }, need === "cold" ? "🥶 He's cold! Winter needs a jacket or beanie." : need === "hot" ? "🥵 He's too hot! Summer needs a sun shirt, hat or sunglasses." : `Dressed right for ${SEASONS[se].n.toLowerCase()}.`),
+            el("span", { class: "muted small" }, pondLevels() ? `🏞️ Your pond upgrades make him happier (+${Math.min(30, 6 * pondLevels())}).` : "🏞️ Upgrade your pond and he gets happier."),
+            el("button", { class: "btn small", type: "button", id: "buddy-feed", disabled: buddyHungry(B) ? null : "", onclick: () => { B.fed = Date.now(); save(`${B.name} ate a snack. Yum!`); } }, buddyHungry(B) ? "🍪 Give a snack" : "🍪 Full for now")),
+          el("h3", null, "Clothes shop"),
+          el("div", { class: "list" }, BUDDY_ITEMS.map((it) => { const own = B.owned.includes(it.id), on = B.wear[it.slot] === it.id;
+            return el("div", { class: "item", style: "cursor:default;gap:8px", "data-buddy-item": it.id },
+              el("span", { style: "font-size:1.5rem", "aria-hidden": "true" }, it.ic), el("div", { class: "stack", style: "gap:1px;flex:1;min-width:0" }, el("span", { class: "t" }, it.n), el("span", { class: "s" }, it.warm ? "Keeps him warm" : it.sun ? "Sun protection" : "Dry in the rain")),
+              own ? el("button", { class: "btn small" + (on ? "" : " ghost"), type: "button", onclick: () => { if (on) delete B.wear[it.slot]; else B.wear[it.slot] = it.id; save(); } }, on ? "Wearing" : "Wear")
+                  : el("button", { class: "btn small", type: "button", disabled: coins < it.cost ? "" : null, onclick: () => { if (fcCoins() >= it.cost) { setPref("fccoins", String(fcCoins() - it.cost)); B.owned.push(it.id); B.wear[it.slot] = it.id; save(`Bought the ${it.n}.`); } } }, "🪙 " + it.cost)); }))];
+      })(),
+      tab === "pond" && (() => { const P = fcPond(), now = Date.now(), hungry = pondHungry(P, now), dirty = pondDirty(P, now), slots = pondSlots(P), earned = pondEarned(P, now);
+        const save = (m) => { fcSavePond(P); if (m) note = m; draw(); };
+        const inBag = bag.filter((e) => !e.k);
+        const bar = (label, pct, bad) => el("div", { class: "stack", style: "gap:3px" }, el("span", { class: "small" }, label), el("div", { class: "meter" }, el("i", { style: `width:${Math.max(4, Math.round(pct * 100))}%;${bad ? "background:#c62828" : ""}` })));
+        return [
+        el("h2", null, "🏞️ My pond"),
+        el("p", { class: "muted small" }, "Put fish from your bag in your own pond. Feed them and keep the water clean and they earn you coins every hour. Come back every day!"),
+        el("div", { class: "fc-card" },
+          el("div", { class: "pond-scene", "aria-hidden": "true", style: "height:96px;border-radius:12px;background:linear-gradient(180deg,#cfe9f3 0%,#8fd0e0 30%,#2f8aa8 31%,#1d6577 100%);position:relative;overflow:hidden;font-size:1.6rem" },
+            P.fish.slice(0, 9).map((f, i) => el("span", { style: `position:absolute;left:${6 + (i * 37) % 80}%;top:${42 + (i * 23) % 40}%` }, "🐟")),
+            dirty ? el("span", { style: "position:absolute;inset:0;background:rgba(90,110,40,.35)" }) : null,
+            Array.from({ length: pondUp(P, "bubbler") * 2 }, (_, i) => el("span", { style: `position:absolute;left:${12 + i * 14}%;bottom:${8 + (i % 3) * 14}%;font-size:1rem;opacity:.85` }, "🫧"))),
+          bar(hungry ? "😋 Hungry!" : "🥣 Fed", Math.max(0, 1 - (now - P.fed) / 36e5 / pondFeedHrs(P)), hungry),
+          bar(dirty ? "🫧 Dirty water" : "💧 Clean water", Math.max(0, 1 - (now - P.clean) / 36e5 / pondCleanHrs(P)), dirty),
+          el("div", { class: "row", style: "gap:8px" },
+            el("button", { class: "btn small", type: "button", id: "pond-feed", disabled: P.fish.length && hungry ? null : "", onclick: () => { P.fish.forEach((f) => { const mx = FC_FISH[f.n]?.max || f.w; f.w = Math.min(mx, +(f.w * 1.04).toFixed(2)); }); P.fed = Date.now(); save("Fed your fish. They grew a little!"); } }, "Feed fish"),
+            el("button", { class: "btn small", type: "button", id: "pond-clean", disabled: P.fish.length && dirty ? null : "", onclick: () => { P.clean = Date.now(); save("Pond cleaned. The water is sparkling."); } }, "Clean pond"),
+            el("button", { class: "btn small", type: "button", id: "pond-collect", disabled: earned > 0 ? null : "", onclick: () => { setPref("fccoins", String(fcCoins() + earned)); fcStat("earned", earned); P.coll = Date.now(); save(`Collected 🪙 ${earned} from your pond.`); } }, earned > 0 ? "Collect 🪙 " + earned : "No coins yet"))),
+        el("h3", null, `Fish in your pond (${P.fish.length}/${slots})`),
+        P.fish.length ? el("div", { class: "list" }, P.fish.map((f) => el("div", { class: "item", style: "cursor:default;gap:8px" },
+          el("div", { class: "stack", style: "gap:2px;min-width:0;flex:1" }, el("span", { class: "t" }, f.n), el("span", { class: "s" }, `${lbText(f.w)} · worth 🪙 ${fcValue(f.n, f.w)}`)),
+          el("button", { class: "btn small ghost", type: "button", onclick: () => { if (fcBag().length >= fcBagMax()) { note = "Your bag is full."; draw(); return; } const b = fcBag(); b.push({ id: f.id, n: f.n, w: f.w, k: 0 }); fcSaveBag(b); P.fish = P.fish.filter((x) => x.id !== f.id); save("Moved back to your bag."); } }, "Take out")))) : el("p", { class: "muted small" }, "Empty. Move a fish from your bag below."),
+        inBag.length && P.fish.length < slots ? el("h3", null, "Add a fish from your bag") : null,
+        inBag.length && P.fish.length < slots ? el("div", { class: "list" }, inBag.slice(0, 12).map((e) => el("div", { class: "item", style: "cursor:default;gap:8px" },
+          el("div", { class: "stack", style: "gap:2px;min-width:0;flex:1" }, el("span", { class: "t" }, e.n), el("span", { class: "s" }, lbText(e.w))),
+          el("button", { class: "btn small", type: "button", "data-pond-add": e.id, onclick: () => { fcSaveBag(fcBag().filter((x) => x.id !== e.id)); if (!P.fish.length) { P.fed = Date.now(); P.clean = Date.now(); P.coll = Date.now(); } P.fish.push({ id: e.id, n: e.n, w: e.w }); save(`${e.n} moved into your pond.`); } }, "Add")))) : null,
+        !inBag.length && P.fish.length < slots ? el("p", { class: "muted small" }, "Catch fish in the game and they show up here to put in your pond.") : null,
+        el("h3", null, "Upgrade your pond"),
+        el("div", { class: "gear-grid" }, POND_UP.map((u) => { const l = pondUp(P, u.id), maxed = l >= u.costs.length, cost = maxed ? 0 : u.costs[l];
+          return el("div", { class: "gear" + (maxed ? " maxed" : ""), "data-pond-up": u.id },
+            el("div", { class: "row", style: "gap:8px;align-items:center" }, el("span", { class: "gear-i", "aria-hidden": "true" }, u.ic), el("b", null, u.n)),
+            el("div", { class: "pips", role: "img", "aria-label": `Level ${l} of ${u.costs.length}` }, u.costs.map((_, i) => el("i", { class: i < l ? "on" : "" }))),
+            el("span", { class: "gear-eff" }, u.d(l)),
+            maxed ? el("span", { class: "pill live" }, "Fully upgraded") : el("button", { class: "btn small", type: "button", disabled: coins < cost ? "" : null, onclick: () => { if (fcCoins() >= cost) { setPref("fccoins", String(fcCoins() - cost)); P.up[u.id] = l + 1; save(`${u.n} upgraded.`); } } }, `Upgrade 🪙 ${cost}`)); })),
+        ]; })(),
+      tab === "market" && [
+      el("h2", null, "🛒 The market"),
+      el("p", { class: "muted small" }, "Go to the market and sell your fish. Every seller pays more for something different, so shop around for the best price."),
       el("h2", { id: "fc-bag-h" }, `My bag (${bag.length}/${fcBagMax()})`),
       bag.length ? el("div", { class: "row spread" }, el("span", { class: "muted small" }, `Worth 🪙 ${sellable.reduce((a, e) => a + sellValue(e), 0)} (not counting ★ fish)`),
         el("button", { class: "btn small", type: "button", id: "fc-sellall", disabled: sellable.length ? null : "", onclick: () => sell(sellable.map((e) => e.id)) }, "Sell all")) : el("p", { class: "muted small" }, "Empty. Fish you catch go in your bag. You only get coins when you sell them."),
@@ -6893,6 +7458,13 @@ function openFishGame() {
         el("div", { class: "stack", style: "gap:2px;min-width:0;flex:1" }, el("span", { class: "t" }, e.n), el("span", { class: "s" }, `${lbText(e.w)} · ${fcTier(e.n, e.w)[0]}${e.k ? " · in your collection" : ""}`)),
         el("button", { class: "btn small ghost", type: "button", "data-sell": e.id, onclick: () => sell([e.id]) }, "Sell 🪙 " + sellValue(e))))) : null,
       el("p", { class: "muted small" }, "Tap the star to keep a fish in your collection. Kept fish are never sold by Sell all."),
+      el("h2", null, "Sellers"),
+      el("div", { class: "list", id: "fc-vendors" }, VENDORS.map((v) => { const offer = sellable.reduce((a, e) => a + Math.round(sellValue(e) * v.m(e)), 0);
+        return el("div", { class: "item", style: "cursor:default;gap:10px", "data-vendor": v.id }, el("span", { style: "font-size:1.6rem", "aria-hidden": "true" }, v.ic),
+          el("div", { class: "stack", style: "gap:2px;min-width:0;flex:1" }, el("span", { class: "t" }, v.n), el("span", { class: "s" }, v.d)),
+          el("button", { class: "btn small", type: "button", disabled: sellable.length ? null : "", onclick: () => sell(sellable.map((e) => e.id), v.m, v.n) }, sellable.length ? "Sell all 🪙 " + offer : "No fish")); })),
+      ],
+      tab === "shop" && [
       el("h2", null, "Tackle shop"),
       el("p", { class: "muted small" }, "Buy your licence first, then build up your kit. The bigger gear only comes within reach once you have put the hours in."),
       FC_GROUPS.map((grp) => {
@@ -6913,8 +7485,10 @@ function openFishGame() {
           })));
       }),
       el("h2", null, "Lures"),
-      el("div", { class: "list" }, FC_LURES.map(([id, n]) => { const l = lvs[id] || 0, cost = FC_LURE_COST[l];
-        return el("div", { class: "item", style: "cursor:default" }, el("div", { class: "stack", style: "gap:2px" }, el("span", { class: "t" }, n + (fcSeason() === "winter" ? " / " + FC_ICE_NAMES[id] : "") + FC_LURE_TAG[l]), el("span", { class: "s" }, l ? "Attracts bigger fish" : "Basic")),
+      el("p", { class: "muted small" }, "You start with the spinner. Every other lure is bought here, then you can pick it before you fish. Lures can be upgraded after you own them."),
+      el("div", { class: "list" }, FC_LURES.map(([id, n]) => { const l = lvs[id] || 0, cost = FC_LURE_COST[l], own = fcOwnLures().includes(id), price = FC_LURE_BUY[id] || 0;
+        return el("div", { class: "item", style: "cursor:default" }, el("div", { class: "stack", style: "gap:2px" }, el("span", { class: "t" }, n + (fcSeason() === "winter" ? " / " + FC_ICE_NAMES[id] : "") + (own ? FC_LURE_TAG[l] : "")), el("span", { class: "s" }, !own ? "Not owned yet" : l ? "Attracts bigger fish" : "Basic")),
+          !own ? el("button", { class: "btn small", type: "button", "data-buylure": id, disabled: coins < price ? "" : null, onclick: () => { if (fcCoins() >= price) { setPref("fccoins", String(fcCoins() - price)); setPref("fclown", JSON.stringify([...fcOwnLures(), id])); note = `Bought the ${n}. Pick it on the Fish tab.`; draw(); } } }, "Buy 🪙 " + price) :
           cost ? el("button", { class: "btn small", type: "button", "data-buy": id, disabled: coins < cost ? "" : null, onclick: () => { if (fcCoins() >= cost) { setPref("fccoins", String(fcCoins() - cost)); lvs[id] = l + 1; setPref("fclv", JSON.stringify(lvs)); draw(); } } }, "Upgrade 🪙 " + cost) : el("span", { class: "pill live" }, "Maxed")); })),
       ],
       tab === "me" && [
@@ -6940,8 +7514,39 @@ function openFishGame() {
   fcFlush().then(fcClaim).then((notes) => { if (notes.length) { note = [note, ...notes].filter(Boolean).join("  ·  "); draw(); fcPublish(); } }).catch(() => { /* offline */ });
 }
 
+/* ---- Ice fishing: walk out onto the frozen lake and pick where to drill your hole. Near the shore is shallow (small fish), the middle is mixed, far out is deep (bigger fish, slower bites). ---- */
+const ICE_ZONES = { shallow: ["Shallows", "Lots of small panfish."], mid: ["Mid lake", "A mix of fish."], deep: ["Deep basin", "Fewer bites, but bigger fish."] };
 function playClash(mode, locId, lureIdIn, onExit, duel) {
-  const lureId = mode === "friend" && duel.lure ? duel.lure : lureIdIn;
+  const Lx = FC_LOCS.find((l) => l.id === locId);
+  S.iceZone = "";
+  if (Lx && fcIce(Lx) && (mode === "free" || mode === "duel")) { iceWalk(() => playClashGo(mode, locId, lureIdIn, onExit, duel)); return; }
+  playClashGo(mode, locId, lureIdIn, onExit, duel);
+}
+function iceWalk(go) {
+  let zone = "";
+  const close = () => bg.remove();
+  const guy = el("div", { style: "position:absolute;left:50%;bottom:6px;font-size:2rem;transform:translateX(-50%);transition:left 1.2s linear,bottom 1.2s linear;z-index:2" }, "🧍");
+  const hole = el("div", { style: "position:absolute;font-size:1.6rem;display:none;transform:translate(-50%,50%);z-index:1" }, "🕳️");
+  const msg = el("p", { class: "muted", style: "margin:0;text-align:center", role: "status" }, "Tap the ice to walk out and pick your spot.");
+  const goBtn = el("button", { class: "btn wide", type: "button", id: "ice-go", disabled: "", onclick: () => { S.iceZone = zone; close(); go(); } }, "Start fishing");
+  const lake = el("div", { id: "ice-lake", style: "position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(0deg,#cfe3f0 0%,#e8f3fa 45%,#f7fbff 100%);border:2px solid #9bb8cc;touch-action:manipulation",
+    onclick: (e) => {
+      const r = lake.getBoundingClientRect(), x = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width)), y = Math.max(0.05, Math.min(0.92, 1 - (e.clientY - r.top) / r.height));
+      zone = y < 0.33 ? "shallow" : y < 0.66 ? "mid" : "deep";
+      guy.style.left = (x * 100) + "%"; guy.style.bottom = (y * 100) + "%"; hole.style.display = "none"; goBtn.disabled = true; msg.textContent = "Walking out…";
+      setTimeout(() => { hole.style.left = (x * 100) + "%"; hole.style.bottom = (y * 100 - 4) + "%"; hole.style.display = "block"; msg.textContent = "Drilling…"; }, 1250);
+      setTimeout(() => { msg.replaceChildren(el("b", null, "🕳️ " + ICE_ZONES[zone][0] + ". "), ICE_ZONES[zone][1]); goBtn.disabled = false; }, 2300);
+    } },
+    el("div", { style: "position:absolute;left:0;right:0;top:33%;border-top:1px dashed rgba(90,130,160,.35)", "aria-hidden": "true" }), el("div", { style: "position:absolute;left:0;right:0;top:66%;border-top:1px dashed rgba(90,130,160,.35)", "aria-hidden": "true" }),
+    el("span", { style: "position:absolute;right:8px;top:6px;font-size:.75rem;color:#4a6a80" }, "Deep"), el("span", { style: "position:absolute;right:8px;top:36%;font-size:.75rem;color:#4a6a80" }, "Mid lake"), el("span", { style: "position:absolute;right:8px;bottom:6px;font-size:.75rem;color:#4a6a80" }, "Shallows · shore"),
+    hole, guy);
+  const bg = el("div", { class: "sheet-bg", id: "ice-walk", onclick: (e) => { if (e.target === bg) close(); } },
+    el("div", { class: "sheet", role: "dialog", "aria-label": "Walk out on the ice", style: "height:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));gap:12px" },
+      el("div", { class: "row spread" }, el("h2", { style: "margin:0" }, "❄️ Pick your hole"), el("button", { class: "link", type: "button", onclick: close }, "Cancel")), lake, msg, goBtn));
+  document.body.append(bg);
+}
+function playClashGo(mode, locId, lureIdIn, onExit, duel) {
+  const lureId = mode === "friend" && duel.lure ? duel.lure : lureIdIn, baseLure = LURE_LIKE[lureId] || lureId;
   const L = FC_LOCS.find((l) => l.id === locId) || FC_LOCS[0], K = L.like || L.id, HR = window.__hr ?? new Date().getHours(), TOD = HR >= 21 || HR < 5 ? "night" : HR >= 17 ? "dusk" : HR < 8 ? "dawn" : "day";
   const G = fcGear(), lureLv = fcLureLv()[lureId] || 0, ICE = fcIce(L), SEA = fcSeason();
   const upHook = fcUp("hook"), upNet = fcUp("net");
@@ -7117,7 +7722,7 @@ function playClash(mode, locId, lureIdIn, onExit, duel) {
   setSt("cast");
   const pickFish = (rand = Math.random) => {
     const pool = ICE ? [...L.fish, ...FC_ICE_EXTRA.filter((x) => !L.fish.includes(x))] : L.fish, bo = FC_SEASON_BOOST[SEA] || {};
-    const ws = pool.map((n) => FC_FISH[n].w[lureId] * (bo[n] || 1) * (FC_FISH[n].rare != null ? FC_FISH[n].rare * (1 + 0.08 * upBoat) : 1)); let r = rand() * ws.reduce((a, b) => a + b, 0), i = 0;
+    const ws = pool.map((n) => (FC_FISH[n].w[lureId] ?? FC_FISH[n].w[LURE_LIKE[lureId]] ?? 1) * (bo[n] || 1) * (ICE && S.iceZone === "shallow" ? (FC_FISH[n].max <= 4 ? 2 : 0.7) : ICE && S.iceZone === "deep" ? (FC_FISH[n].max >= 10 ? 1.8 : 0.6) : 1) * (FC_FISH[n].rare != null ? FC_FISH[n].rare * (1 + 0.08 * upBoat) : 1)); let r = rand() * ws.reduce((a, b) => a + b, 0), i = 0;
     for (; i < ws.length - 1; i++) { if ((r -= ws[i]) <= 0) break; }
     return pool[i];
   };
@@ -7358,7 +7963,7 @@ function playClash(mode, locId, lureIdIn, onExit, duel) {
     const vg = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.25, W / 2, H * 0.5, H * 0.8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, K === "ocean" ? "rgba(0,10,30,.45)" : "rgba(0,15,25,.3)"); ctx.fillStyle = vg; ctx.fillRect(0, y0, W, H - y0);
     // bank
     const by = H * 0.9; g = ctx.createLinearGradient(0, by, 0, H); g.addColorStop(0, ICE ? "#eef4f8" : L.salt ? "#e5d3a1" : "#7a6440"); g.addColorStop(1, ICE ? "#cfdce6" : L.salt ? "#c3ac75" : "#5a4a2e"); ctx.fillStyle = g; ctx.fillRect(0, by, W, H - by);
-    ctx.fillStyle = ICE ? "#f7fafc" : L.salt ? "#cdb97f" : "#4d7a35"; ctx.beginPath(); ctx.moveTo(0, by + 4); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, by - 2 + Math.sin(x * 0.2) * 3); ctx.lineTo(W, by + 8); ctx.lineTo(0, by + 8); ctx.fill();
+    ctx.fillStyle = ICE ? "#f7fafc" : L.salt ? "#cdb97f" : "#8a6a3c"; ctx.beginPath(); ctx.moveTo(0, by + 4); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, by - 2 + Math.sin(x * 0.2) * 3); ctx.lineTo(W, by + 8); ctx.lineTo(0, by + 8); ctx.fill();
     ctx.fillStyle = L.salt ? "#8c8272" : "#6b4a2a"; ctx.fillRect(0, by - 10, W * 0.2, 7); for (let i = 0; i < 5; i++) ctx.fillRect(i * W * 0.045, by - 2, 5, 22); ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0, by - 3, W * 0.2, 2);
     ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, by - 3 + Math.sin(x * 0.1 + t * 2) * 1.5); ctx.stroke();
     ctx.fillStyle = "rgba(0,0,0,.28)"; for (let i = 0; i < 6; i++) ctx.fillRect(W * 0.02 + i * W * 0.032, by - 10, 1.5, 7);
@@ -7430,22 +8035,22 @@ function playClash(mode, locId, lureIdIn, onExit, duel) {
     if (flying) {      // the lure flies out in an arc, then lands with a splash
       const k = (now - castAt) / 650, px = tip.x + (b.x - tip.x) * k, py = tip.y + (b.y - tip.y) * k - Math.sin(k * Math.PI) * H * 0.22;
       ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + px) / 2, (tip.y + py) / 2 + 12 * (1 - k), px, py); ctx.stroke();
-      if (lureId === "worm") drawBobber(px, py, 0.75); else drawLure(lureId, px, py, 0.7, now); landed = false;
+      if (baseLure === "worm") drawBobber(px, py, 0.75); else drawLure(baseLure, px, py, 0.7, now); landed = false;
     } else if ((st === "wait" || st === "bite") && !landed) { landed = true; for (let i = 0; i < 10; i++) drops.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 90, vy: -60 - Math.random() * 90, a: 1 }); rip.push({ x: b.x, y: b.y, a: 1 }); rip.push({ x: b.x, y: b.y, a: 0.7 }); tick(500, 0.2, 0.18, 1); }
     if (st !== "bite") eatFx = false;
     if ((st === "wait" || st === "bite") && !flying) {
       if (st === "wait" && performance.now() < nearUntil) text("👀 A fish is right under it!", W / 2, H * 0.18, 19, "#fff");
       const eaten = st === "bite" && biteAt >= 0.3, since = st === "bite" ? Math.max(0, biteAt - 0.3) : 0, rush = st === "bite" ? Math.min(1, biteAt / 0.3) : 0;
       const dip = st === "bite" ? 7 + Math.sin(now / 40) * 3 : Math.sin(now / 500) * 2 + Math.sin(now / 170 + 1) * 0.8;
-      const sink = Math.min(1, Math.max(0, (now - castAt - 650) / 1100)), dep = lureId === "worm" ? 0 : Math.max(64, H * 0.1) * (1 - (1 - sink) * (1 - sink));      // lures sink down into the water after they land
+      const sink = Math.min(1, Math.max(0, (now - castAt - 650) / 1100)), dep = baseLure === "worm" ? 0 : Math.max(64, H * 0.1) * (1 - (1 - sink) * (1 - sink));      // lures sink down into the water after they land
       const lx = b.x + (eaten ? 0 : Math.sin(now / 700) * 4), baitY = b.y + (dep || 24);
       if (!eaten) { ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + b.x) / 2, Math.max(tip.y, b.y) + 26 + Math.sin(now / 900) * 3, b.x, b.y + dip); ctx.stroke();
         ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(b.x + 3, b.y + dip + 9, 10, 3, 0, 0, 7); ctx.fill(); }
       if (!eaten) {
-        if (lureId === "worm") drawBobber(b.x, b.y + dip, 1);
+        if (baseLure === "worm") drawBobber(b.x, b.y + dip, 1);
         else { const ly = b.y + dip + dep;
           ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(b.x, b.y + dip); ctx.quadraticCurveTo(b.x + 8, b.y + dip + dep * 0.5, lx, ly - 8); ctx.stroke();      // the line goes down through the water
-          drawLureWet(lureId, lx, ly, 1, now);
+          drawLureWet(baseLure, lx, ly, 1, now);
           const hz = ctx.createRadialGradient(lx, ly, 4, lx, ly, 38); hz.addColorStop(0, "rgba(60,150,180,.18)"); hz.addColorStop(1, "rgba(40,120,150,0)"); ctx.fillStyle = hz; ctx.beginPath(); ctx.arc(lx, ly, 38, 0, 7); ctx.fill(); }
         ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(b.x, b.y + 10, 16 + Math.sin(now / 400) * 3, 5, 0, 0, 7); ctx.stroke();
       }
@@ -7459,7 +8064,7 @@ function playClash(mode, locId, lureIdIn, onExit, duel) {
           const sc = Math.min(1, since * 4); ctx.lineCap = "round";
           for (let arm = 0; arm < 3; arm++) { ctx.strokeStyle = `rgba(255,255,255,${0.42 * (1 - since * 0.5)})`; ctx.lineWidth = 2; ctx.beginPath(); for (let th = 0; th < 4.4; th += 0.3) { const rr = (3 + th * 8) * sc * (1 + since * 0.9), an = th + arm * 2.09 + now / 130; const x = lx + Math.cos(an) * rr, y = baitY + Math.sin(an) * rr * 0.42; th === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
           ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(b.x, b.y + 6, 14 + since * 70, 5 + since * 20, 0, 0, 7); ctx.stroke();
-          if (lureId === "worm" && since < 0.28) { ctx.globalAlpha = 1 - since / 0.28; drawBobber(b.x, b.y + dip + since * 90, 1); ctx.globalAlpha = 1; }
+          if (baseLure === "worm" && since < 0.28) { ctx.globalAlpha = 1 - since / 0.28; drawBobber(b.x, b.y + dip + since * 90, 1); ctx.globalAlpha = 1; }
           ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + b.x) / 2, Math.max(tip.y, b.y) + 12, b.x, b.y + 4); ctx.lineTo(fx, fy); ctx.stroke();      // the line is tight to the fish
         }
         drawReal(target.n, fx, fy, fr, dir, wob, false, true);
