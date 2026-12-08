@@ -46,6 +46,7 @@ try {
     details.fold > summary::after { content: "›"; font-size: 1.4rem; transition: transform .2s; }
     details.fold[open] > summary::after { transform: rotate(90deg); }
     details.fold > section { padding-top: 12px; }
+    .grp-h { margin: 18px 0 2px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; opacity: .65; font-weight: 700; }
   `));
 } catch { /* styling only */ }
 let toastTimer;
@@ -1557,10 +1558,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 160;
+const APP_VERSION = 161;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -6623,23 +6624,23 @@ function viewSettings(p, inline) {
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "📣"),
       el("span", { class: "me-bar-t" }, el("b", null, "Promote"), el("span", null, "Posters and a share message")),
       el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")) : null,
-    el("section", { class: "stack" }, el("h2", null, "📍 Map pins"),
+    el("section", { class: "stack", "data-grp": "Fishing" }, el("h2", null, "📍 Map pins"),
       el("label", { class: "field" }, el("span", null, "How exact should my pins be?"), prec,
         el("span", { class: "hint" }, "A pin only goes on the map when you tap “Add my location” on a post. Deleting a post removes its pin.")),
       el("span", { class: "hint" }, "Everyone using Weigh-In can see map pins. Skip the location for your home or a secret spot.")),
-    el("section", { class: "stack", id: "s-theme" }, el("h2", null, "🎨 Appearance"),
+    el("section", { class: "stack", id: "s-theme", "data-grp": "App" }, el("h2", null, "🎨 Appearance"),
       el("div", { class: "list" }, THEMES.map(([k, name, sub]) => el("button", { class: "item", type: "button", "data-theme": k, onclick: () => { setPref("theme", k); applyTheme(); renderTab(); } },
         el("span", { class: "stack", style: "gap:0;text-align:left;flex:1" }, el("span", { class: "t" }, ({ auto: "🌓 ", light: "☀️ ", night: "🌙 ", black: "⚫ " }[k] || "") + name), el("span", { class: "hint" }, sub)),
         el("span", { class: "label" }, (getPref("theme", "auto") === k ? "✓ On" : "")))))),
-    el("section", { class: "stack" }, el("h2", null, "📲 Install the app"),
+    el("section", { class: "stack", "data-grp": "App" }, el("h2", null, "📲 Install the app"),
       isInstalled() ? el("p", { class: "muted" }, "You're using the installed app.")
         : el("button", { class: "btn wide", type: "button", id: "s-install", onclick: installApp }, "Install Weigh-In on this device"),
       isInstalled() ? null : el("span", { class: "hint" }, "Puts a Weigh-In icon on your home screen or desktop so it opens like a normal app.")),
-    el("section", { class: "stack" }, el("h2", null, "🖼️ Profile picture"),
+    el("section", { class: "stack", "data-grp": "You" }, el("h2", null, "🖼️ Profile picture"),
       el("div", { class: "row", style: "gap:14px" }, avatar(S.user.uid, S.name, 64),
         el("label", { class: "btn ghost small", style: "position:relative;overflow:hidden" }, "Change picture", photoInput("set-photo", "Change profile picture")),
         el("button", { class: "link", type: "button", onclick: clearMyPhoto }, "Remove"))),
-    el("section", { class: "stack" }, el("h2", null, "👤 Account"),
+    el("section", { class: "stack", "data-grp": "You" }, el("h2", null, "👤 Account"),
       el("div", { class: "kv" }, el("span", null, "Angler name"), el("b", null, "@" + S.name)),
       el("div", { class: "kv" }, el("span", null, "Email"), el("b", null, auth.currentUser?.email || "")),
       el("span", { class: "hint" }, "Change your name in your profile (tap your picture in Me)."),
@@ -6660,7 +6661,7 @@ function viewSettings(p, inline) {
         target.value = cur;
       };
       paint();
-      return el("section", { class: "stack", id: "s-water" }, el("h2", null, "🎣 What I fish for"), row,
+      return el("section", { class: "stack", id: "s-water", "data-grp": "Fishing" }, el("h2", null, "🎣 What I fish for"), row,
         el("label", { class: "field" }, el("span", null, "Fish I want to catch"), target,
           el("span", { class: "hint" }, "The fish list, the map and your post form only show the type of water you pick. Your favorite fish fills in when you post.")));
     })(),
@@ -6676,8 +6677,26 @@ function viewSettings(p, inline) {
   if (inline) [...p.querySelectorAll(":scope > section.stack")].forEach((sec) => {
     const h = sec.querySelector(":scope > h2"); if (!h) return;
     const d = el("details", { class: "fold" }), sm = el("summary", null, h.textContent);
-    h.remove(); sec.replaceWith(d); d.append(sm, sec);
+    h.remove(); d.dataset.grp = sec.dataset.grp || ""; sec.replaceWith(d); d.append(sm, sec);
   });
+  // Sort the folds into labelled groups: You, Fishing, App.
+  if (inline) {
+    const folds = [...p.querySelectorAll(":scope > details.fold")];
+    const anchor = folds[0]; if (anchor) {
+      const at = document.createComment("grp"); anchor.before(at);
+      let last = at;
+      for (const g of ["You", "Fishing", "App"]) {
+        const list = folds.filter((d) => d.dataset.grp === g); if (!list.length) continue;
+        const hd = el("h3", { class: "grp-h" }, g === "You" ? "You" : g === "Fishing" ? "Fishing" : "App");
+        last.after(hd); last = hd;
+        for (const d of list) { last.after(d); last = d; }
+      }
+      for (const d of folds) if (!d.dataset.grp) { last.after(d); last = d; }
+      at.remove();
+    }
+    const first = p.querySelector(":scope > .me-bar.owner-bar");
+    if (first) first.before(el("h3", { class: "grp-h" }, "Owner"));
+  }
 }
 
 
