@@ -1530,10 +1530,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 154;
+const APP_VERSION = 155;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -7024,8 +7024,20 @@ const BUDDY_ITEMS = [
   { id: "beanie", n: "Beanie", ic: "🧢", cost: 60, slot: "hat", color: "#2e7d6b", warm: 1 },
   { id: "sunhat", n: "Sun hat", ic: "👒", cost: 60, slot: "hat", color: "#d9b26a", sun: 1 },
   { id: "shades", n: "Sunglasses", ic: "🕶️", cost: 80, slot: "face", color: "#222", sun: 1 },
+  { id: "cap", n: "Fishing cap", ic: "🧢", cost: 40, slot: "hat", color: "#1f5fa8" },
+  { id: "bucket", n: "Bucket hat", ic: "🎩", cost: 70, slot: "hat", color: "#6b8e4e", sun: 1 },
+  { id: "vest", n: "Fishing vest", ic: "🦺", cost: 90, slot: "top", color: "#7a8f3a" },
+  { id: "hoodie", n: "Hoodie", ic: "🧥", cost: 110, slot: "top", color: "#6a4fa3", warm: 1 },
+  { id: "scarf", n: "Scarf", ic: "🧣", cost: 50, slot: "neck", color: "#d35400", warm: 1 },
+  { id: "glasses", n: "Round glasses", ic: "👓", cost: 45, slot: "face", color: "#333" },
 ];
-const BUDDY_SKINS = ["#f3d2b3", "#e0ac84", "#b9825a", "#7d5236"];
+const BUDDY_SKINS = ["#fde3cf", "#f3d2b3", "#e0ac84", "#c68e63", "#b9825a", "#8d5e3c", "#7d5236", "#4e3224"];
+const BUDDY_HAIR = [["short", "Short"], ["long", "Long"], ["spiky", "Spiky"], ["pony", "Ponytail"], ["curly", "Curly"], ["bald", "Bald"]];
+const BUDDY_HAIRC = ["#1c1410", "#4a2c17", "#8b5a2b", "#d9a441", "#e8d28a", "#b5361f", "#8a8f98", "#2d6cdf", "#d6479b", "#3aa36b"];
+const BUDDY_SHIRTC = ["#4a7fb5", "#c0392b", "#2e7d6b", "#8e44ad", "#e67e22", "#2c3e50", "#e84393", "#f1c40f", "#7f8c8d", "#ffffff"];
+const BUDDY_PANTSC = ["#35506b", "#2c2c2c", "#6b4f2c", "#556b2f", "#7a1f2b", "#8a9aa8", "#1f3d7a", "#3b3b6b"];
+const BUDDY_EYES = [["dot", "Dots"], ["happy", "Happy"], ["wink", "Wink"], ["big", "Big"]];
+const BUDDY_MOUTH = [["smile", "Smile"], ["grin", "Grin"], ["flat", "Chill"], ["open", "Open"]];
 // The owner can turn the angler buddy off for everyone and give it to chosen people. Until the answer arrives (or if it can't be reached) it stays on.
 const buddyAllowed = () => S.buddyOK !== false;
 async function loadBuddyAccess() {
@@ -7046,26 +7058,42 @@ const buddyHungry = (b) => Date.now() - (b.fed || 0) > 12 * 36e5;
 const buddyMood = (b) => { let m = 55 + (buddyNeed(b) ? -25 : 15) + Math.min(30, 6 * pondLevels()) + (buddyHungry(b) ? ((Date.now() - (b.fed || 0)) > 24 * 36e5 ? -25 : -12) : 12); return Math.max(0, Math.min(100, m)); };
 const buddyFace = (m) => m >= 75 ? ["😄", "Happy"] : m >= 50 ? ["🙂", "Doing fine"] : m >= 30 ? ["😕", "Not great"] : ["😢", "Sad"];
 function buddySvg(b, size = 110) {
-  const w = buddyWears(b), top = w.find((x) => x.slot === "top"), hat = w.find((x) => x.slot === "hat"), face = w.find((x) => x.slot === "face"), skin = b.skin || BUDDY_SKINS[0];
+  const w = buddyWears(b), top = w.find((x) => x.slot === "top"), hat = w.find((x) => x.slot === "hat"), face = w.find((x) => x.slot === "face"), neck = w.find((x) => x.slot === "neck"), skin = b.skin || BUDDY_SKINS[1];
+  const hc = b.hairc || BUDDY_HAIRC[1], hs = b.hair || "short", shirt = top ? top.color : (b.shirt || BUDDY_SHIRTC[0]), pants = b.pants || BUDDY_PANTSC[0], ey = b.eyes || "dot", mo = b.mouth || "smile";
   const el2 = el("span", { style: `display:inline-block;width:${size}px;height:${size}px`, "aria-label": "Your angler" });
-  el2.innerHTML = `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><rect x="30" y="52" width="40" height="34" rx="8" fill="${top ? top.color : "#4a7fb5"}"/><rect x="34" y="84" width="12" height="14" rx="3" fill="#35506b"/><rect x="54" y="84" width="12" height="14" rx="3" fill="#35506b"/><circle cx="50" cy="36" r="17" fill="${skin}"/><circle cx="44" cy="35" r="2" fill="#222"/><circle cx="56" cy="35" r="2" fill="#222"/><path d="M44 43 Q50 48 56 43" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>${face ? '<rect x="38" y="31" width="24" height="8" rx="4" fill="#111"/>' : ""}${hat ? (hat.id === "sunhat" ? '<ellipse cx="50" cy="24" rx="26" ry="6" fill="' + hat.color + '"/><path d="M36 24 Q50 6 64 24z" fill="' + hat.color + '"/>' : '<path d="M33 28 Q50 4 67 28z" fill="' + hat.color + '"/><circle cx="50" cy="8" r="4" fill="#fff"/>') : ""}</svg>`;
+  const back = hs === "long" ? `<rect x="31" y="28" width="38" height="32" rx="14" fill="${hc}"/>` : hs === "pony" ? `<ellipse cx="71" cy="42" rx="5" ry="11" fill="${hc}"/>` : "";
+  const front = { short: `<path d="M33 35 Q32 17 50 17 Q68 17 67 35 Q60 26 50 26 Q40 26 33 35z" fill="${hc}"/>`, long: `<path d="M33 35 Q32 17 50 17 Q68 17 67 35 Q60 26 50 26 Q40 26 33 35z" fill="${hc}"/>`, pony: `<path d="M33 35 Q32 17 50 17 Q68 17 67 35 Q60 26 50 26 Q40 26 33 35z" fill="${hc}"/>`,
+    spiky: `<path d="M33 34 L35 14 L42 24 L48 10 L54 24 L62 12 L67 34 Q60 25 50 25 Q40 25 33 34z" fill="${hc}"/>`, curly: [36, 43, 50, 57, 64].map((x, k) => `<circle cx="${x}" cy="${k % 2 ? 21 : 24}" r="7" fill="${hc}"/>`).join(""), bald: "" }[hs] || "";
+  const eyes = ey === "happy" ? '<path d="M41 36 Q44 32 47 36 M53 36 Q56 32 59 36" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>' : ey === "wink" ? '<circle cx="44" cy="35" r="2" fill="#222"/><path d="M53 35 H59" stroke="#222" stroke-width="2" stroke-linecap="round"/>' : ey === "big" ? '<circle cx="44" cy="35" r="3.4" fill="#fff" stroke="#222"/><circle cx="56" cy="35" r="3.4" fill="#fff" stroke="#222"/><circle cx="44" cy="35" r="1.6" fill="#222"/><circle cx="56" cy="35" r="1.6" fill="#222"/>' : '<circle cx="44" cy="35" r="2" fill="#222"/><circle cx="56" cy="35" r="2" fill="#222"/>';
+  const mouth = mo === "grin" ? '<path d="M43 42 Q50 52 57 42z" fill="#fff" stroke="#222" stroke-width="1.6"/>' : mo === "flat" ? '<path d="M45 45 H55" stroke="#222" stroke-width="2" stroke-linecap="round"/>' : mo === "open" ? '<ellipse cx="50" cy="45" rx="4" ry="3.4" fill="#7a1f2b"/>' : '<path d="M44 43 Q50 48 56 43" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  const glasses = face ? (face.id === "glasses" ? '<circle cx="44" cy="35" r="6" fill="none" stroke="#333" stroke-width="1.8"/><circle cx="56" cy="35" r="6" fill="none" stroke="#333" stroke-width="1.8"/><path d="M50 35 h0" stroke="#333"/>' : '<rect x="38" y="31" width="24" height="8" rx="4" fill="#111"/>') : "";
+  const hatSvg = hat ? (hat.id === "sunhat" || hat.id === "bucket" ? '<ellipse cx="50" cy="24" rx="26" ry="6" fill="' + hat.color + '"/><path d="M36 24 Q50 6 64 24z" fill="' + hat.color + '"/>' : hat.id === "cap" ? '<path d="M33 27 Q50 6 67 27z" fill="' + hat.color + '"/><rect x="50" y="24" width="24" height="5" rx="2.5" fill="' + hat.color + '"/>' : '<path d="M33 28 Q50 4 67 28z" fill="' + hat.color + '"/><circle cx="50" cy="8" r="4" fill="#fff"/>') : "";
+  const scarf = neck ? `<rect x="36" y="50" width="28" height="7" rx="3" fill="${neck.color}"/><rect x="58" y="54" width="7" height="14" rx="3" fill="${neck.color}"/>` : "";
+  el2.innerHTML = `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${back}<rect x="30" y="52" width="40" height="34" rx="8" fill="${shirt}"/><rect x="34" y="84" width="12" height="14" rx="3" fill="${pants}"/><rect x="54" y="84" width="12" height="14" rx="3" fill="${pants}"/><circle cx="50" cy="36" r="17" fill="${skin}"/>${front}${eyes}${mouth}${glasses}${scarf}${hatSvg}</svg>`;
   return el2;
+}
+// Swatches and pickers to make your angler look how you want. B is the angler (skin, hair, colors, face); onChange runs after each tap.
+function buddyCustomizer(B, onChange) {
+  const sw = (list, key, label) => el("div", { class: "stack", style: "gap:4px" }, el("span", { class: "small" }, label), el("div", { class: "row", style: "gap:8px;flex-wrap:wrap" }, list.map((c) => el("button", { type: "button", "aria-label": label, "aria-pressed": String((B[key] || "") === c), style: `width:34px;height:34px;border-radius:50%;border:3px solid ${(B[key] || "") === c ? "var(--ink, #000)" : "var(--line)"};background:${c}`, onclick: () => { B[key] = c; onChange(); } }))));
+  const pk = (list, key, label, def) => el("div", { class: "stack", style: "gap:4px" }, el("span", { class: "small" }, label), el("div", { class: "chips", role: "group" }, list.map(([id, n]) => el("button", { class: "chip", type: "button", "aria-pressed": String((B[key] || def) === id), onclick: () => { B[key] = id; onChange(); } }, n))));
+  return el("div", { class: "stack", style: "gap:12px", id: "buddy-custom" }, sw(BUDDY_SKINS, "skin", "Skin"), pk(BUDDY_HAIR, "hair", "Hair style", "short"), sw(BUDDY_HAIRC, "hairc", "Hair color"), pk(BUDDY_EYES, "eyes", "Eyes", "dot"), pk(BUDDY_MOUTH, "mouth", "Mouth", "smile"), sw(BUDDY_SHIRTC, "shirt", "Shirt color (when no jacket)"), sw(BUDDY_PANTSC, "pants", "Pants"));
 }
 // First time: make your angler.
 function maybeBuddyPop() {
   try {
     if (!S.user || !buddyAllowed() || fcBuddy() || getPref("buddyskip", "0") === "1" || document.querySelector(".sheet-bg, .game-bg")) return;
-    let skin = BUDDY_SKINS[0];
+    const draft = { skin: BUDDY_SKINS[1], wear: {} };
     const name = el("input", { id: "buddy-name", maxlength: 16, value: S.name || "", placeholder: "Name your angler", autocomplete: "off", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
     const prev = el("div", { style: "display:flex;justify-content:center" });
-    const paintP = () => prev.replaceChildren(buddySvg({ skin, wear: {} }, 120));
-    const skins = el("div", { class: "row", style: "justify-content:center;gap:10px" }, BUDDY_SKINS.map((c) => el("button", { type: "button", "aria-label": "Skin tone", style: `width:36px;height:36px;border-radius:50%;border:3px solid var(--line);background:${c}`, onclick: () => { skin = c; paintP(); } })));
+    const cust = el("div", { style: "max-height:42vh;overflow:auto" });
+    const paintP = () => { prev.replaceChildren(buddySvg(draft, 120)); cust.replaceChildren(buddyCustomizer(draft, paintP)); };
     paintP();
+    const skins = cust;
     const bg = el("div", { class: "sheet-bg", id: "buddy-pop" },
       el("div", { class: "sheet", role: "dialog", "aria-label": "Make your angler", style: "height:auto;padding:22px 18px calc(20px + env(safe-area-inset-bottom));gap:12px;align-items:stretch" },
-        el("h2", { style: "margin:0;text-align:center" }, "Make your angler"), prev, skins, name,
+        el("h2", { style: "margin:0;text-align:center" }, "Make your angler"), prev, name, skins,
         el("p", { class: "muted small", style: "margin:0;text-align:center" }, "He fishes with you in the game. Buy him a jacket for winter or a sun shirt for summer, and keep him fed. He's happier when your pond is upgraded."),
-        el("button", { class: "btn wide", type: "button", id: "buddy-make", onclick: () => { fcSaveBuddy({ name: name.value.trim().slice(0, 16) || S.name || "Angler", skin, owned: [], wear: {}, fed: Date.now() }); bg.remove(); toast("Meet your angler! Find him in the game under My angler."); } }, "Create"),
+        el("button", { class: "btn wide", type: "button", id: "buddy-make", onclick: () => { fcSaveBuddy({ ...draft, name: name.value.trim().slice(0, 16) || S.name || "Angler", owned: [], wear: {}, fed: Date.now() }); bg.remove(); toast("Meet your angler! Find him in the game under My angler."); } }, "Create"),
         el("button", { class: "link small", type: "button", style: "align-self:center", onclick: () => { setPref("buddyskip", "1"); bg.remove(); } }, "Maybe later")));
     document.body.append(bg);
   } catch { /* ok */ }
@@ -7405,10 +7433,14 @@ function openFishGame() {
             el("span", { class: "muted small" }, need === "cold" ? "🥶 He's cold! Winter needs a jacket or beanie." : need === "hot" ? "🥵 He's too hot! Summer needs a sun shirt, hat or sunglasses." : `Dressed right for ${SEASONS[se].n.toLowerCase()}.`),
             el("span", { class: "muted small" }, pondLevels() ? `🏞️ Your pond upgrades make him happier (+${Math.min(30, 6 * pondLevels())}).` : "🏞️ Upgrade your pond and he gets happier."),
             el("button", { class: "btn small", type: "button", id: "buddy-feed", disabled: buddyHungry(B) ? null : "", onclick: () => { B.fed = Date.now(); save(`${B.name} ate a snack. Yum!`); } }, buddyHungry(B) ? "🍪 Give a snack" : "🍪 Full for now")),
+          el("h3", null, "Look"),
+          el("div", { class: "fc-card stack", style: "gap:10px" },
+            el("input", { id: "buddy-rename", maxlength: 16, value: B.name || "", "aria-label": "Angler name", placeholder: "Name", style: "padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)", onchange: (e) => { B.name = e.target.value.trim().slice(0, 16) || B.name; fcSaveBuddy(B); } }),
+            buddyCustomizer(B, () => save())),
           el("h3", null, "Clothes shop"),
           el("div", { class: "list" }, BUDDY_ITEMS.map((it) => { const own = B.owned.includes(it.id), on = B.wear[it.slot] === it.id;
             return el("div", { class: "item", style: "cursor:default;gap:8px", "data-buddy-item": it.id },
-              el("span", { style: "font-size:1.5rem", "aria-hidden": "true" }, it.ic), el("div", { class: "stack", style: "gap:1px;flex:1;min-width:0" }, el("span", { class: "t" }, it.n), el("span", { class: "s" }, it.warm ? "Keeps him warm" : it.sun ? "Sun protection" : "Dry in the rain")),
+              el("span", { style: "font-size:1.5rem", "aria-hidden": "true" }, it.ic), el("div", { class: "stack", style: "gap:1px;flex:1;min-width:0" }, el("span", { class: "t" }, it.n), el("span", { class: "s" }, it.warm ? "Keeps him warm" : it.sun ? "Sun protection" : it.id === "slicker" ? "Dry in the rain" : "Just looks cool")),
               own ? el("button", { class: "btn small" + (on ? "" : " ghost"), type: "button", onclick: () => { if (on) delete B.wear[it.slot]; else B.wear[it.slot] = it.id; save(); } }, on ? "Wearing" : "Wear")
                   : el("button", { class: "btn small", type: "button", disabled: coins < it.cost ? "" : null, onclick: () => { if (fcCoins() >= it.cost) { setPref("fccoins", String(fcCoins() - it.cost)); B.owned.push(it.id); B.wear[it.slot] = it.id; save(`Bought the ${it.n}.`); } } }, "🪙 " + it.cost)); }))];
       })(),
