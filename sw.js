@@ -6,9 +6,9 @@
 //   Pictures, icons and fonts -> use the saved copy first, since they almost never change.
 //   Catch photos (/api/photo) -> saved copy first, since a photo never changes.
 //   Everything else (Firebase, maps) -> straight through, never saved.
-const CACHE = "weighin-shell-v3";
+const CACHE = "weighin-shell-v4";
 const PHOTOS = "weighin-photos-v1";   // catch photos you have looked at, so they show again with no signal
-const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./bobber-192.png", "./bobber-180.png", "./manifest.webmanifest"];
+const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./firebase-config.js", "./bobber-192.png", "./bobber-180.png", "./bobber-512.png", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./bite1.png", "./bite3.png", "./manifest.webmanifest"];
 // Firebase's own code. Saved on the first visit so the app can start with no signal from then on.
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const SDK = [FB + "firebase-app.js", FB + "firebase-auth.js", FB + "firebase-firestore.js"];
@@ -42,12 +42,17 @@ function key(url) {
 
 async function netFirst(req) {
   const k = key(req.url);
+  const saved = async () => (await caches.match(k)) || (await caches.match(req));
   try {
-    const fresh = await fetch(req);
-    if (fresh && fresh.ok) { const c = await caches.open(CACHE); c.put(k, fresh.clone()); }
-    return fresh;
+    // Slow or bad signal must not leave you staring at a blank screen: if the network has not answered in 3.5 seconds
+    // and there is a saved copy, use that now (the network answer still gets saved for next time).
+    const net = fetch(req).then((fresh) => { if (fresh && fresh.ok) { const c = caches.open(CACHE).then((c2) => c2.put(k, fresh.clone())); c.catch(() => {}); } return fresh; });
+    const hit = await saved();
+    if (!hit) return await net;
+    net.catch(() => {});
+    return await Promise.race([net, new Promise((res) => setTimeout(() => res(hit), 3500))]);
   } catch (err) {
-    const hit = await caches.match(k) || await caches.match(req);
+    const hit = await saved();
     if (hit) return hit;
     throw err;
   }
