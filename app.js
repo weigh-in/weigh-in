@@ -1557,10 +1557,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 156;
+const APP_VERSION = 157;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -6420,6 +6420,29 @@ function openYears() {
 // Your permits (trout permit, state licence...). Kept only on this device, with the date each one runs out. One tap on Expand opens it right in place.
 const PERMIT_KINDS = ["Trout permit", "State fishing licence", "Saltwater permit", "Other permit"];
 const permitsGet = () => { try { const a = JSON.parse(getPref("permits", "[]")); return Array.isArray(a) ? a : []; } catch { return []; } };
+// Permit pictures stay on this phone too (a smaller copy of the photo, saved under the permit's id).
+const permitPicGet = (id) => { try { return localStorage.getItem("weighin-permitpic-" + id) || ""; } catch { return ""; } };
+function permitPicSet(id, data) { try { if (data) localStorage.setItem("weighin-permitpic-" + id, data); else localStorage.removeItem("weighin-permitpic-" + id); return true; } catch { return false; } }
+async function permitPicMake(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    let max = 1100, q = 0.65, out = "";
+    for (let t = 0; t < 5; t++) {
+      const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      out = encodePic(c, q); if (out.length < 260000) return out; max = Math.round(max * 0.8); q = Math.max(0.45, q - 0.07);
+    }
+    return out.length < 400000 ? out : "";
+  } finally { URL.revokeObjectURL(url); }
+}
+function permitPicView(src, title) {
+  const bg = el("div", { class: "sheet-bg", id: "permit-view", onclick: (e) => { if (e.target === bg) bg.remove(); } },
+    el("div", { class: "sheet", role: "dialog", "aria-label": title, style: "height:auto;max-height:92vh;overflow:auto;gap:10px;align-items:stretch" },
+      el("div", { class: "row spread" }, el("b", null, title), el("button", { class: "link", type: "button", onclick: () => bg.remove() }, "Close")),
+      el("img", { src, alt: title, style: "width:100%;border-radius:12px" })));
+  document.body.append(bg);
+}
 function permitsBox() {
   let open = getPref("permitsopen", "0") === "1";
   const box = el("section", { class: "stack", id: "permits-box", style: "gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px 12px" });
@@ -6433,13 +6456,19 @@ function permitsBox() {
         el("button", { class: "btn ghost small", type: "button", id: "permits-toggle", "aria-expanded": String(open), onclick: () => { open = !open; setPref("permitsopen", open ? "1" : "0"); paint(); } }, open ? "Close ▴" : "Expand ▾")),
       !open ? el("span", { class: "hint" }, list.length ? list.map((x) => x.k).join(" · ") : "Keep your trout permit and licence dates here.") : null,
       open ? el("div", { class: "stack", style: "gap:6px" },
-        list.map((x, i) => { const [t, c] = state(x); return el("div", { class: "row spread", style: "flex-wrap:nowrap;gap:8px" },
-          el("span", { style: "min-width:0;overflow-wrap:anywhere" }, el("b", null, x.k), x.exp ? el("span", { class: "hint" }, " · ends " + x.exp) : null),
-          el("span", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, t ? el("span", { class: "pill " + c }, t) : null, el("button", { class: "link small", type: "button", "aria-label": "Remove " + x.k, onclick: () => save(list.filter((_, j) => j !== i)) }, "✕"))); }),
+        list.map((x, i) => { const [t, c] = state(x), pic = x.id ? permitPicGet(x.id) : "";
+          const fi = el("input", { type: "file", accept: "image/*", hidden: "", "aria-label": "Picture of " + x.k, onchange: async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const d = await permitPicMake(f); if (!d) { toast("That picture is too big. Try another."); return; } const id = x.id || (Date.now().toString(36) + i); if (!permitPicSet(id, d)) { toast("No room left on this phone for another picture."); return; } save(list.map((y, j) => j === i ? { ...y, id } : y)); toast("Picture saved."); } catch { toast("Couldn't read that picture."); } } });
+          return el("div", { class: "row spread", style: "flex-wrap:nowrap;gap:8px", "data-permit": x.k },
+          pic ? el("button", { type: "button", class: "permit-thumb", "aria-label": "Open picture of " + x.k, style: "all:unset;cursor:pointer;flex:none", onclick: () => permitPicView(pic, x.k) }, el("img", { src: pic, alt: "", style: "width:46px;height:46px;object-fit:cover;border-radius:8px;display:block" })) : null,
+          el("span", { style: "min-width:0;overflow-wrap:anywhere;flex:1" }, el("b", null, x.k), x.exp ? el("span", { class: "hint" }, " · ends " + x.exp) : null),
+          el("span", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, t ? el("span", { class: "pill " + c }, t) : null, fi, el("button", { class: "link small", type: "button", "aria-label": (pic ? "Change picture of " : "Add a picture of ") + x.k, onclick: () => fi.click() }, pic ? "📷✎" : "📷"), el("button", { class: "link small", type: "button", "aria-label": "Remove " + x.k, onclick: () => { if (x.id) permitPicSet(x.id, ""); save(list.filter((_, j) => j !== i)); } }, "✕"))); }),
         (() => { const sel = el("select", { id: "permit-kind", "aria-label": "Kind of permit", style: "flex:1;min-width:0;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" }, PERMIT_KINDS.map((k) => el("option", { value: k }, k)));
           const d = el("input", { id: "permit-exp", type: "date", "aria-label": "Date it ends", style: "flex:1;min-width:0;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
-          return el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, sel, d, el("button", { class: "btn small", type: "button", id: "permit-add", onclick: () => { if (list.length >= 8) { toast("That's plenty. Remove one first."); return; } save([...list, { k: sel.value, exp: d.value || "" }]); } }, "Add")); })(),
-        el("span", { class: "hint" }, "Only on this device. Weigh-In never sends it anywhere.")) : null);
+          let pending = "";
+          const pf = el("input", { id: "permit-pic", type: "file", accept: "image/*", hidden: "", onchange: async (e) => { const f = e.target.files?.[0]; if (!f) return; try { pending = await permitPicMake(f); pb.textContent = pending ? "📷 ✓" : "📷"; if (!pending) toast("That picture is too big. Try another."); } catch { toast("Couldn't read that picture."); } } });
+          const pb = el("button", { class: "btn ghost small", type: "button", id: "permit-pic-btn", "aria-label": "Add a picture of the permit", onclick: () => pf.click() }, "📷");
+          return el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, sel, d, pf, pb, el("button", { class: "btn small", type: "button", id: "permit-add", onclick: () => { if (list.length >= 8) { toast("That's plenty. Remove one first."); return; } const id = pending ? Date.now().toString(36) : ""; if (pending && !permitPicSet(id, pending)) { toast("No room left on this phone for the picture. Added without it."); save([...list, { k: sel.value, exp: d.value || "" }]); return; } save([...list, { k: sel.value, exp: d.value || "", ...(id ? { id } : {}) }]); } }, "Add")); })(),
+        el("span", { class: "hint" }, "Pictures and dates stay on this phone only. Weigh-In never sends them anywhere.")) : null);
   };
   paint(); return box;
 }
