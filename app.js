@@ -1558,10 +1558,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 161;
+const APP_VERSION = 162;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -6402,7 +6402,7 @@ function openYears() {
 }
 
 // Your permits (trout permit, state licence...). Kept only on this device, with the date each one runs out. One tap on Expand opens it right in place.
-const PERMIT_KINDS = ["Trout permit", "State fishing licence", "Saltwater permit", "Other permit"];
+const PERMIT_KINDS = ["State fishing licence", "Trout permit", "Saltwater permit", "Youth licence", "Senior licence", "Lifetime licence", "Boat licence", "Day pass", "Other (type a name)"];
 const permitsGet = () => { try { const a = JSON.parse(getPref("permits", "[]")); return Array.isArray(a) ? a : []; } catch { return []; } };
 // Permit pictures stay on this phone too (a smaller copy of the photo, saved under the permit's id).
 const permitPicGet = (id) => { try { return localStorage.getItem("weighin-permitpic-" + id) || ""; } catch { return ""; } };
@@ -6436,9 +6436,9 @@ function permitsBox() {
     const save = (a) => { setPref("permits", JSON.stringify(a)); paint(); };
     box.replaceChildren(
       el("div", { class: "row spread", style: "flex-wrap:nowrap" },
-        el("b", null, "🪪 Permits" + (list.length ? ` (${list.length})` : "")),
+        el("b", null, "🪪 Permits and licences" + (list.length ? ` (${list.length})` : "")),
         el("button", { class: "btn ghost small", type: "button", id: "permits-toggle", "aria-expanded": String(open), onclick: () => { open = !open; setPref("permitsopen", open ? "1" : "0"); paint(); } }, open ? "Close ▴" : "Expand ▾")),
-      !open ? el("span", { class: "hint" }, list.length ? list.map((x) => x.k).join(" · ") : "Keep your trout permit and licence dates here.") : null,
+      !open ? el("span", { class: "hint" }, list.length ? list.map((x) => x.k).join(" · ") : "Keep all your permits and licences here, with dates and pictures. Add as many as you need.") : null,
       open ? el("div", { class: "stack", style: "gap:6px" },
         list.map((x, i) => { const [t, c] = state(x), pic = x.id ? permitPicGet(x.id) : "";
           const fi = el("input", { type: "file", accept: "image/*", hidden: "", "aria-label": "Picture of " + x.k, onchange: async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const d = await permitPicMake(f); if (!d) { toast("That picture is too big. Try another."); return; } const id = x.id || (Date.now().toString(36) + i); if (!permitPicSet(id, d)) { toast("No room left on this phone for another picture."); return; } save(list.map((y, j) => j === i ? { ...y, id } : y)); toast("Picture saved."); } catch { toast("Couldn't read that picture."); } } });
@@ -6451,7 +6451,9 @@ function permitsBox() {
           let pending = "";
           const pf = el("input", { id: "permit-pic", type: "file", accept: "image/*", hidden: "", onchange: async (e) => { const f = e.target.files?.[0]; if (!f) return; try { pending = await permitPicMake(f); pb.textContent = pending ? "📷 ✓" : "📷"; if (!pending) toast("That picture is too big. Try another."); } catch { toast("Couldn't read that picture."); } } });
           const pb = el("button", { class: "btn ghost small", type: "button", id: "permit-pic-btn", "aria-label": "Add a picture of the permit", onclick: () => pf.click() }, "📷");
-          return el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, sel, d, pf, pb, el("button", { class: "btn small", type: "button", id: "permit-add", onclick: () => { if (list.length >= 8) { toast("That's plenty. Remove one first."); return; } const id = pending ? Date.now().toString(36) : ""; if (pending && !permitPicSet(id, pending)) { toast("No room left on this phone for the picture. Added without it."); save([...list, { k: sel.value, exp: d.value || "" }]); return; } save([...list, { k: sel.value, exp: d.value || "", ...(id ? { id } : {}) }]); } }, "Add")); })(),
+          const nm = el("input", { id: "permit-name", type: "text", maxlength: 40, placeholder: "Name of the permit", "aria-label": "Name of the permit", hidden: "", style: "flex:1;min-width:0;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
+          sel.onchange = () => { nm.hidden = !sel.value.startsWith("Other"); };
+          return el("div", { class: "stack", style: "gap:6px" }, nm, el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, sel, d, pf, pb, el("button", { class: "btn small", type: "button", id: "permit-add", onclick: () => { if (list.length >= 30) { toast("That's plenty. Remove one first."); return; } const kind = sel.value.startsWith("Other") ? (nm.value.trim().slice(0, 40) || "Other permit") : sel.value; const id = pending ? Date.now().toString(36) : ""; if (pending && !permitPicSet(id, pending)) { toast("No room left on this phone for the picture. Added without it."); save([...list, { k: kind, exp: d.value || "" }]); return; } save([...list, { k: kind, exp: d.value || "", ...(id ? { id } : {}) }]); } }, "Add"))); })(),
         el("span", { class: "hint" }, "Pictures and dates stay on this phone only. Weigh-In never sends them anywhere.")) : null);
   };
   paint(); return box;
@@ -6465,7 +6467,7 @@ function viewProfile(p) {
       el("div", { class: "av-edit" }, avatar(S.user.uid, S.name, 96), photoInput("me-photo", "Change profile picture")),
       el("div", { class: "stack", style: "gap:2px;min-width:0" }, el("h1", { style: "overflow-wrap:anywhere" }, "@" + S.name),
         isCharter(S.user.uid) ? charterBadge() : null,
-        el("span", { class: "hint" }, "Tap your picture to change it"))),
+        el("span", { class: "hint", style: "font-weight:700" }, "📷 Tap the picture to change it"))),
     el("div", { class: "stats four" },
       el("div", null, el("b", null, String(mine.length)), el("span", null, "Catches")),
       el("div", null, el("b", null, String(mine.reduce((n, x) => n + likeCount(x), 0))), el("span", null, "Likes")),
@@ -6615,7 +6617,8 @@ function viewSettings(p, inline) {
   const prec = el("select", { id: "s-prec", onchange: () => setPref("prec", prec.value) },
     el("option", { value: "approx" }, "Approximate area (about 1 km)"), el("option", { value: "exact" }, "Exact spot"));
   prec.value = getPref("prec", "approx");
-  p.append(...(inline ? [el("h2", { id: "s-head" }, "Settings")] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
+  const mark = p.lastChild;
+  p.append(...(inline ? [] : [backBtn("‹ Me"), el("h1", null, "Settings")]),
     isStaff() ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-owner", onclick: () => { S.meView = "owner"; renderTab(); } },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🛠️"),
       el("span", { class: "me-bar-t" }, el("b", null, S.owner ? "Owner tools" : "Moderator tools"), el("span", null, S.editMode ? "Edit mode is ON" : "Reports, anglers, Experts and bans")),
@@ -6636,14 +6639,10 @@ function viewSettings(p, inline) {
       isInstalled() ? el("p", { class: "muted" }, "You're using the installed app.")
         : el("button", { class: "btn wide", type: "button", id: "s-install", onclick: installApp }, "Install Weigh-In on this device"),
       isInstalled() ? null : el("span", { class: "hint" }, "Puts a Weigh-In icon on your home screen or desktop so it opens like a normal app.")),
-    el("section", { class: "stack", "data-grp": "You" }, el("h2", null, "🖼️ Profile picture"),
-      el("div", { class: "row", style: "gap:14px" }, avatar(S.user.uid, S.name, 64),
-        el("label", { class: "btn ghost small", style: "position:relative;overflow:hidden" }, "Change picture", photoInput("set-photo", "Change profile picture")),
-        el("button", { class: "link", type: "button", onclick: clearMyPhoto }, "Remove"))),
-    el("section", { class: "stack", "data-grp": "You" }, el("h2", null, "👤 Account"),
+    el("section", { class: "stack", id: "s-account", "data-grp": "App" }, el("h2", null, "👤 Account"),
       el("div", { class: "kv" }, el("span", null, "Angler name"), el("b", null, "@" + S.name)),
       el("div", { class: "kv" }, el("span", null, "Email"), el("b", null, auth.currentUser?.email || "")),
-      el("span", { class: "hint" }, "Change your name in your profile (tap your picture in Me)."),
+      el("span", { class: "hint" }, "Change your name or picture at the top of this page."),
       el("button", { class: "btn ghost small", type: "button", style: "align-self:flex-start", onclick: async () => {
         try { await sendPasswordResetEmail(auth, auth.currentUser.email); toast("Check your email for a reset link."); } catch (e) { toast(errText(e)); }
       } }, "Email me a password reset link")),
@@ -6665,7 +6664,7 @@ function viewSettings(p, inline) {
         el("label", { class: "field" }, el("span", null, "Fish I want to catch"), target,
           el("span", { class: "hint" }, "The fish list, the map and your post form only show the type of water you pick. Your favorite fish fills in when you post.")));
     })(),
-    el("section", { class: "stack" },
+    el("section", { class: "stack", id: "s-bottom" },
       el("button", { class: "btn ghost wide", type: "button", id: "s-about", onclick: openPrivacy }, "About and privacy"),
       el("button", { class: "btn ghost wide", type: "button", id: "s-fix", onclick: fixTheApp }, "Fix the app (reload a clean copy)"),
       S.owner ? el("button", { class: "btn ghost wide", type: "button", id: "s-movelikes", onclick: () => moveLikeCounts(true) }, "Owner: rebuild heart counts") : null,
@@ -6673,29 +6672,21 @@ function viewSettings(p, inline) {
       el("button", { class: "link danger small", type: "button", id: "s-delacct", style: "align-self:center", onclick: deleteMyAccount }, "Delete my account")),
     el("p", { class: "hint", id: "s-ver" }, `Weigh-In version ${relName(APP_VERSION)}`),
     el("p", { class: "hint" }, "Weigh-In is free. Don't post personal info like your address or school."));
-  // Inside your profile, each settings group folds closed so the page is short. Tap a title to open it.
-  if (inline) [...p.querySelectorAll(":scope > section.stack")].forEach((sec) => {
-    const h = sec.querySelector(":scope > h2"); if (!h) return;
-    const d = el("details", { class: "fold" }), sm = el("summary", null, h.textContent);
-    h.remove(); d.dataset.grp = sec.dataset.grp || ""; sec.replaceWith(d); d.append(sm, sec);
-  });
-  // Sort the folds into labelled groups: You, Fishing, App.
+  // Inside your profile: map pins and what I fish for sit with the profile; everything else goes into one Settings drop-down.
   if (inline) {
-    const folds = [...p.querySelectorAll(":scope > details.fold")];
-    const anchor = folds[0]; if (anchor) {
-      const at = document.createComment("grp"); anchor.before(at);
-      let last = at;
-      for (const g of ["You", "Fishing", "App"]) {
-        const list = folds.filter((d) => d.dataset.grp === g); if (!list.length) continue;
-        const hd = el("h3", { class: "grp-h" }, g === "You" ? "You" : g === "Fishing" ? "Fishing" : "App");
-        last.after(hd); last = hd;
-        for (const d of list) { last.after(d); last = d; }
-      }
-      for (const d of folds) if (!d.dataset.grp) { last.after(d); last = d; }
-      at.remove();
-    }
-    const first = p.querySelector(":scope > .me-bar.owner-bar");
-    if (first) first.before(el("h3", { class: "grp-h" }, "Owner"));
+    const acct = p.querySelector("#s-account"), bot = p.querySelector("#s-bottom");
+    if (acct && bot) { acct.append(...bot.children); bot.remove(); }
+    const fish = [...p.querySelectorAll(":scope > section[data-grp=Fishing]")];
+    const own = [...p.querySelectorAll(":scope > section[data-grp=App]")];
+    const sd = el("details", { class: "fold", id: "s-drop" }, el("summary", { id: "s-head" }, "⚙️ Settings"));
+    own.forEach((x) => sd.append(x));
+    const after = mark ? mark : null;
+    const ref = after ? after.nextSibling : p.firstChild;
+    fish.forEach((x) => p.insertBefore(x, ref));
+    const owner = p.querySelector(":scope > .me-bar.owner-bar");
+    if (owner) owner.before(el("h3", { class: "grp-h" }, "Owner"));
+    const ver = p.querySelector("#s-ver");
+    ver ? ver.before(sd) : p.append(sd);
   }
 }
 
