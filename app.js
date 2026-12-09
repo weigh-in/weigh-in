@@ -1558,10 +1558,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 166;
+const APP_VERSION = 167;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -2913,8 +2913,13 @@ function viewPromote(p) {
       el("div", { class: "row", style: "gap:8px" },
         el("button", { class: "btn", type: "button", id: "promo-share", onclick: async () => { try { if (navigator.share) await navigator.share({ text: PROMO_TEXT }); else await copyMsg(); } catch { /* cancelled */ } } }, "Share"),
         el("button", { class: "btn ghost", type: "button", onclick: copyMsg }, "Copy text"))),
-    el("section", { class: "stack" }, el("h2", null, "Posters"), ...PROMO_POSTERS.map(posterRow)),
-    el("section", { class: "stack" }, el("h2", null, "Pictures"), imgRow("bobber-512.png", "Weigh-In logo"), imgRow("bite1.png", "Bite screen 1"), imgRow("bite3.png", "Bite screen 3")));
+    // Every picture, in drop-down groups.
+    ...[
+      ["📣 Posters", `${PROMO_POSTERS.length} posters, story and square`, PROMO_POSTERS.map(posterRow)],
+      ["🔵 Logos", "Weigh-In bobber logo, 3 sizes", [imgRow("bobber-512.png", "Logo, large"), imgRow("bobber-192.png", "Logo, medium"), imgRow("bobber-180.png", "Logo, small")]],
+      ["📱 App icons", "For your home screen or a profile", [imgRow("icon-512.png", "App icon, large"), imgRow("icon-192.png", "App icon, small"), imgRow("apple-touch-icon.png", "iPhone icon")]],
+      ["🖼️ App screens", "Screens from the app", [imgRow("bite1.png", "Bite screen 1"), imgRow("bite3.png", "Bite screen 3")]]
+    ].map(([title, sub, rows]) => el("details", { class: "fold", "data-promo": title }, el("summary", null, title), el("section", { class: "stack" }, el("span", { class: "hint" }, sub), ...rows))));
   return p;
 }
 
