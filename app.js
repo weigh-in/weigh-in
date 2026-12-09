@@ -1177,34 +1177,210 @@ const ADV_LURES = {
   bigbait: { n: "Big bucktail or glide bait", t: [48, 80], light: "any", wind: 1, clar: [1, 1, 0.8], d: "mid depth", how: "Cast past weeds and finish with a big figure 8 at the boat or bank." }
 };
 // Where to get each kind of lure and about what it costs. Prices are typical ranges and change from store to store.
+Object.assign(ADV_LURES, {
+  lipless: { n: "Lipless crankbait (rattle bait)", t: [45, 80], light: "any", wind: 1, clar: [0.8, 1, 1], d: "shallow to mid depth", how: "Cast it out, let it sink, then rip it up off the bottom and let it fall.", kw: "rattletrap red eye shad" },
+  squarebill: { n: "Squarebill crankbait", t: [50, 78], light: "any", wind: 1, clar: [1, 1, 0.7], d: "1 to 4 ft", how: "Bounce it off wood and rock with a steady retrieve.", kw: "" },
+  buzzbait: { n: "Buzzbait", t: [65, 90], light: "low", wind: 1, clar: [0.7, 1, 1], d: "the surface", how: "Start reeling as soon as it lands, so the blade churns across the top.", kw: "" },
+  walkdog: { n: "Walking topwater (walk the dog)", t: [65, 90], light: "low", wind: 0, clar: [1, 0.8, 0.5], d: "the surface", how: "Twitch the rod tip down in a steady rhythm so it zigzags side to side.", kw: "spook zara" },
+  propbait: { n: "Prop bait (topwater)", t: [65, 90], light: "low", wind: 0, clar: [1, 0.8, 0.5], d: "the surface", how: "Twitch and pause. The little props splash and gurgle.", kw: "torpedo" },
+  frog: { n: "Hollow-body frog", t: [68, 92], light: "low", wind: 0, clar: [0.8, 1, 1], d: "over weeds and lily pads", how: "Walk it over thick weeds and pause over holes. Wait a second before you set the hook.", kw: "scum frog" },
+  swimjig: { n: "Swim jig", t: [55, 85], light: "any", wind: 1, clar: [0.8, 1, 1], d: "shallow to mid depth", how: "Swim it steady past weeds and wood. It comes through cover well.", kw: "" },
+  flipjig: { n: "Flipping jig", t: [45, 80], light: "bright", wind: 1, clar: [1, 1, 1], d: "heavy cover, any depth", how: "Pitch it into thick cover, let it fall, then hop it once or twice.", kw: "" },
+  creature: { n: "Creature or craw bait", t: [50, 85], light: "bright", wind: 1, clar: [1, 1, 0.9], d: "bottom, around rocks and wood", how: "Crawl and hop it on the bottom like a crayfish.", kw: "crawfish crayfish" },
+  stickbait: { n: "Stick bait (Senko, wacky rig)", t: [55, 90], light: "any", wind: 1, clar: [1, 1, 0.7], d: "any depth, falls slowly", how: "Hook it in the middle, cast, and let it sink with no movement.", kw: "wacky senko" },
+  ned: { n: "Ned rig", t: [40, 75], light: "bright", wind: 1, clar: [1, 0.8, 0.4], d: "on the bottom", how: "Drag it slowly and let it stand up. A small, subtle bait for picky fish.", kw: "" },
+  tube: { n: "Tube jig", t: [45, 80], light: "any", wind: 1, clar: [1, 1, 0.7], d: "bottom or mid depth", how: "Hop it along the bottom or swim it past rocks.", kw: "" },
+  carolina: { n: "Carolina rig", t: [50, 85], light: "bright", wind: 1, clar: [1, 1, 0.9], d: "bottom, flats and points", how: "Drag it slowly across the bottom with long sweeps of the rod.", kw: "" },
+  grub: { n: "Curly tail grub", t: [40, 80], light: "any", wind: 1, clar: [1, 1, 0.8], d: "shallow to mid depth", how: "Reel it slowly so the tail kicks. Put it on a small jig head.", kw: "twister" },
+  fluke: { n: "Soft jerkbait (Fluke)", t: [55, 88], light: "any", wind: 1, clar: [1, 1, 0.6], d: "the surface to 3 ft", how: "Twitch it like a hurt minnow with a rod-tip jerk and a pause.", kw: "" },
+  bladebait: { n: "Blade bait", t: [34, 55], light: "any", wind: 1, clar: [1, 1, 0.8], d: "deep, cold water", how: "Lift it off the bottom and let it drop. Fish bite as it falls.", kw: "silver buddy" },
+  jigspoon: { n: "Jigging spoon", t: [34, 70], light: "any", wind: 1, clar: [1, 1, 0.9], d: "deep water, 15 ft or more", how: "Drop it to the fish, lift it a foot or two, then let it flutter down.", kw: "" },
+  troutjig: { n: "Tiny jig for trout and panfish", t: [38, 68], light: "any", wind: 0, clar: [1, 1, 0.6], d: "under a float or drifted", how: "Drift it under a small float with a slow bounce.", kw: "trout magnet" },
+  harness: { n: "Crawler harness (spinner rig)", t: [50, 78], light: "any", wind: 1, clar: [1, 1, 0.9], d: "mid to deep, drifted or trolled", how: "Slowly troll or drift it just above the bottom.", kw: "spinner rig bottom bouncer" },
+  floatminnow: { n: "Floating minnow lure", t: [45, 75], light: "any", wind: 1, clar: [1, 1, 0.6], d: "the surface to 4 ft", how: "Cast it and reel steady, with a twitch and a pause.", kw: "rapala" },
+  troll: { n: "Trolling crankbait", t: [45, 70], light: "any", wind: 1, clar: [1, 1, 0.8], d: "5 to 25 ft", how: "Troll it slowly behind a boat. Check how deep your lure runs.", kw: "flatfish" },
+  beetlespin: { n: "Beetle spin", t: [45, 80], light: "any", wind: 0, clar: [1, 1, 0.8], d: "shallow to mid depth", how: "Reel slowly and steadily near brush and weeds, for panfish.", kw: "" },
+  hairjig: { n: "Marabou or hair jig", t: [38, 80], light: "any", wind: 0, clar: [1, 1, 0.8], d: "2 to 10 ft, near brush", how: "Hang it under a float or swim it slowly past brush, for crappie.", kw: "" },
+  slipbobber: { n: "Slip bobber rig", t: [34, 92], light: "any", wind: 0, clar: [1, 1, 1], d: "any depth you set", how: "Slide the stopper to the depth you want and let the bait hang. Great for deep fish.", kw: "float" },
+  waxworm: { n: "Wax worms or mealworms", t: [34, 85], light: "any", wind: 0, clar: [1, 1, 1], d: "just off the bottom or under a bobber", how: "Use a tiny hook and a small bobber, for bluegill and trout.", kw: "mealworm" },
+  leech: { n: "Leech", t: [50, 80], light: "any", wind: 1, clar: [1, 1, 1], d: "bottom or under a float", how: "Hook it near the sucker end and drift it for walleye or bass.", kw: "" },
+  liver: { n: "Chicken liver", t: [60, 95], light: "low", wind: 1, clar: [0.8, 1, 1], d: "on the bottom", how: "Put it on a treble hook or in a mesh sack and let it soak.", kw: "hot dog" },
+  dipbait: { n: "Dip bait or punch bait", t: [60, 95], light: "low", wind: 1, clar: [0.8, 1, 1], d: "on the bottom", how: "Dip a sponge worm into the paste and fish it on the bottom.", kw: "stink bait" },
+  boilie: { n: "Boilie or hair rig (carp)", t: [50, 85], light: "any", wind: 1, clar: [1, 1, 1], d: "on the bottom", how: "Use a hair rig and a feeder, and chum the spot first.", kw: "corn bread" },
+  popperfly: { n: "Popper fly (fly rod)", t: [60, 88], light: "low", wind: 0, clar: [1, 1, 0.7], d: "the surface", how: "Strip it with pauses over weeds, for bluegill and bass.", kw: "fly" },
+  woolly: { n: "Woolly bugger (fly rod)", t: [40, 80], light: "any", wind: 0, clar: [1, 1, 0.8], d: "mid depth", how: "Strip it with slow pulls. It works for trout, bass and panfish.", kw: "fly" },
+  dryfly: { n: "Dry fly (fly rod)", t: [45, 70], light: "bright", wind: 0, clar: [1, 1, 0.5], d: "the surface", how: "Cast upstream and drift it with no drag over rising trout.", kw: "fly" },
+  nymph: { n: "Nymph (fly rod)", t: [34, 65], light: "any", wind: 0, clar: [1, 1, 0.7], d: "near the bottom", how: "Dead drift it under a strike indicator close to the bottom.", kw: "fly" },
+  umbrella: { n: "Umbrella rig", t: [40, 65], light: "any", wind: 1, clar: [1, 1, 0.7], d: "mid depth, around schooling bass", how: "Cast it and slow roll it. Check your state rules for how many hooks you may use.", kw: "alabama" },
+  gulp: { n: "Soft shrimp (saltwater)", t: [55, 90], light: "any", wind: 1, clar: [1, 1, 0.8], d: "bottom or mid depth", how: "Fish it under a popping cork or bounce it along the bottom.", kw: "salt gulp" },
+  popcork: { n: "Popping cork rig (saltwater)", t: [60, 90], light: "any", wind: 0, clar: [1, 1, 0.7], d: "just above grass flats", how: "Pop the cork to make noise. The bait hangs below it.", kw: "salt redfish trout" },
+  metaljig: { n: "Metal casting jig (saltwater)", t: [50, 90], light: "any", wind: 1, clar: [1, 1, 0.9], d: "any depth, fast", how: "Cast far and reel fast, with a few jerks.", kw: "salt speck" },
+  liveshrimp: { n: "Live shrimp (saltwater)", t: [55, 92], light: "any", wind: 1, clar: [1, 1, 1], d: "bottom or under a cork", how: "Hook it under the horn and drift it with the tide.", kw: "salt" },
+  sabiki: { n: "Sabiki rig (for bait fish)", t: [55, 90], light: "any", wind: 1, clar: [1, 1, 1], d: "mid depth", how: "Jig it gently up and down to catch small bait fish.", kw: "salt" },
+  bucktailjig: { n: "Bucktail jig", t: [45, 85], light: "any", wind: 1, clar: [1, 1, 0.9], d: "bottom and mid depth", how: "Hop it along the bottom or swim it. Tip it with bait. It works in salt and fresh.", kw: "salt" },
+  cutsalt: { n: "Cut mullet or squid (saltwater)", t: [50, 90], light: "any", wind: 1, clar: [1, 1, 1], d: "on the bottom", how: "Soak chunks on a bottom rig and wait.", kw: "salt" },
+  fishfinder: { n: "Fish-finder bottom rig", t: [50, 90], light: "any", wind: 1, clar: [1, 1, 1], d: "on the bottom", how: "Cast it out and put the rod in a holder. A fish takes the bait and runs.", kw: "surf salt" },
+  icejig: { n: "Ice jig (tungsten or tiny)", t: [30, 40], light: "any", wind: 0, clar: [1, 1, 1], d: "just above the bottom, through ice", how: "Jig lightly with a wax worm or minnow head and watch the line.", kw: "ice" }
+});
 const ADV_SHOP = {
   topwater: ["$6 to $12", "topwater popper frog lure"], spinnerbait: ["$5 to $9", "spinnerbait"], chatterbait: ["$8 to $12", "bladed jig chatterbait"], crankShallow: ["$6 to $10", "shallow crankbait"],
   crankDeep: ["$7 to $12", "deep diving crankbait"], jig: ["$3 to $7", "bass jig with trailer"], worm: ["$4 to $6 a pack", "soft plastic worms"], dropshot: ["$4 to $7", "drop shot rig soft plastic"],
   jerkbait: ["$8 to $14", "suspending jerkbait"], swimbait: ["$6 to $15", "swimbait"], spoon: ["$3 to $6", "fishing spoon lure"], spinner: ["$3 to $6", "inline spinner mepps"],
   minnow: ["$3 to $5 a scoop", "live minnows bait shop"], crawler: ["$3 to $5 a tub", "nightcrawlers"], cutbait: ["$4 to $8", "catfish stink bait cut bait"], tinyjig: ["$3 to $5 a pack", "crappie jigs and bobbers"],
   dough: ["$3 to $5", "dough bait corn bait"], bigbait: ["$12 to $25", "musky bucktail glide bait"] };
+Object.assign(ADV_SHOP, {
+  lipless: ["$6 to $10", "lipless crankbait rattletrap"],
+  squarebill: ["$6 to $10", "squarebill crankbait"],
+  buzzbait: ["$5 to $8", "buzzbait"],
+  walkdog: ["$7 to $12", "walking topwater spook"],
+  propbait: ["$6 to $10", "topwater prop bait"],
+  frog: ["$6 to $10", "hollow body frog lure"],
+  swimjig: ["$4 to $8", "swim jig"],
+  flipjig: ["$4 to $8", "flipping jig"],
+  creature: ["$4 to $7", "creature bait soft plastic craw"],
+  stickbait: ["$4 to $6", "senko stick bait"],
+  ned: ["$4 to $6", "ned rig jig head"],
+  tube: ["$3 to $5", "tube jig"],
+  carolina: ["$4 to $7", "carolina rig kit"],
+  grub: ["$3 to $5", "curly tail grub"],
+  fluke: ["$4 to $7", "soft jerkbait fluke"],
+  bladebait: ["$6 to $10", "blade bait"],
+  jigspoon: ["$5 to $9", "jigging spoon"],
+  troutjig: ["$4 to $6", "trout magnet jig"],
+  harness: ["$3 to $6", "walleye crawler harness"],
+  floatminnow: ["$6 to $10", "rapala floating minnow lure"],
+  troll: ["$7 to $12", "trolling crankbait"],
+  beetlespin: ["$3 to $4", "beetle spin lure"],
+  hairjig: ["$2 to $4", "crappie marabou jig"],
+  slipbobber: ["$3 to $5", "slip bobber kit"],
+  waxworm: ["$2 to $4", "wax worms live bait"],
+  leech: ["$4 to $7", "live leeches bait"],
+  liver: ["$3 to $5", "catfish chicken liver bait"],
+  dipbait: ["$4 to $7", "catfish punch bait dip bait"],
+  boilie: ["$6 to $12", "carp boilies hair rig"],
+  popperfly: ["$2 to $4", "popper fly bluegill"],
+  woolly: ["$2 to $4", "woolly bugger fly"],
+  dryfly: ["$2 to $4", "dry flies trout assortment"],
+  nymph: ["$2 to $4", "nymph flies trout"],
+  umbrella: ["$10 to $20", "umbrella rig alabama rig"],
+  gulp: ["$6 to $10", "gulp shrimp soft bait saltwater"],
+  popcork: ["$4 to $7", "popping cork rig inshore"],
+  metaljig: ["$5 to $10", "saltwater casting jig metal"],
+  liveshrimp: ["$5 to $10 a dozen", "live shrimp bait"],
+  sabiki: ["$4 to $7", "sabiki rig"],
+  bucktailjig: ["$3 to $6", "bucktail jig"],
+  cutsalt: ["$4 to $8", "frozen squid cut bait saltwater"],
+  fishfinder: ["$4 to $7", "fish finder rig surf"],
+  icejig: ["$2 to $5", "ice fishing jigs tungsten"]
+});
 const advBuy = (k) => { const x = ADV_SHOP[k]; if (!x) return null; const q = encodeURIComponent(x[1]);
   const a = (name, url) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:underline" }, name);
   return el("span", { class: "muted small", "data-buy": k }, "💲 Usually ", el("b", null, x[0]), ". Buy at: ", a("Walmart", "https://www.walmart.com/search?q=" + q), " · ", a("Bass Pro", "https://www.basspro.com/shop/en/SearchDisplay?searchTerm=" + q), " · ", a("Amazon", "https://www.amazon.com/s?k=" + q), ". Or a local bait shop."); };
+// Stores near you. Put in a town or use your location, and see tackle shops, sporting goods and big stores. Weigh-In can't see what is on their shelves, so it gives you a way to call or look.
+const STORE_Q = (r, la, ln) => `(nwr["shop"~"^(fishing|outdoor|sports|hunting|marine)$"]["name"](around:${r},${la},${ln});nwr["shop"~"^(department_store|variety_store|supermarket|doityourself|farm)$"]["name"~"Walmart|Target|Meijer|Fleet Farm|Tractor Supply|Kmart|Menards|Academy|Dick|Cabela|Bass Pro|Gander|Scheels|Big 5"](around:${r},${la},${ln}););out center 300;`;
+async function storeNominatim(loc) {
+  const d = 0.3, vb = `${loc.lng - d},${loc.lat + d},${loc.lng + d},${loc.lat - d}`, seen = new Map();
+  for (const q of ["bait and tackle", "fishing tackle", "sporting goods", "Walmart", "Bass Pro Cabela"]) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&bounded=1&extratags=1&viewbox=${vb}&q=${encodeURIComponent(q)}`, { signal: ctl.signal, headers: { Accept: "application/json" } });
+      if (r.ok) for (const x of await r.json()) { if (!x.name) continue; seen.set(x.osm_type + "/" + x.osm_id, { lat: +x.lat, lng: +x.lon, name: x.name, id: x.osm_type + "/" + x.osm_id, tags: { ...(x.extratags || {}), name: x.name, [x.category]: x.type } }); }
+    } catch { /* skip */ } finally { clearTimeout(t); }
+    await wfSleep(1100);
+  }
+  return [...seen.values()].filter((e) => Number.isFinite(e.lat) && Number.isFinite(e.lng));
+}
+const storeKind = (r) => { const t = r.tags || {}; return t.shop === "fishing" || /bait|tackle|fish|angler|outfitter/i.test(r.name) ? 0 : /^(sports|outdoor|hunting|marine)$/.test(t.shop || "") || /sport|outdoor|cabela|bass pro|academy|dick|scheels|gander|big 5/i.test(r.name) ? 1 : 2; };
+const STORE_KIND = ["Bait and tackle shop", "Sporting goods", "Big store"];
+const STORE_LIVE = new Set(["minnow", "crawler", "leech", "waxworm", "liveshrimp", "cutbait", "cutsalt", "liver", "dipbait"]);
+function storesPanel() {
+  const T = { loc: null, name: "", lure: "", rows: null, busy: false, err: "", tok: 0 };
+  try { const l = JSON.parse(getPref("storeLoc", "null")); if (l && typeof l.lat === "number") { T.loc = l; T.name = l.name || ""; } } catch { /* none */ }
+  const box = el("details", { class: "fold", id: "lure-stores" }, el("summary", null, "🏪 Find stores near me"));
+  const body = el("div", { class: "stack", style: "gap:10px;padding-top:10px" }); box.append(body);
+  const inp = el("input", { id: "store-q", type: "search", placeholder: "Your town or ZIP code", autocomplete: "off", "aria-label": "Your town or ZIP code", value: T.name, style: "flex:1;min-width:0;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
+  const msg = el("p", { class: "hint", id: "store-msg" });
+  const out = el("div", { class: "stack", id: "store-results", style: "gap:8px" });
+  const lureName = () => T.lure ? (ADV_LURES[T.lure]?.n || T.lure) : "";
+  const paint = () => {
+    const live = STORE_LIVE.has(T.lure);
+    if (!T.loc) { msg.textContent = "Type your town or ZIP, or tap Use my location."; out.replaceChildren(); return; }
+    if (T.busy) { msg.textContent = "Looking for stores near " + (T.name || "you") + "… this can take a little while."; return; }
+    if (T.err) { msg.textContent = T.err; out.replaceChildren(el("button", { class: "btn small", type: "button", onclick: () => run() }, "Try again")); return; }
+    if (!T.rows) { msg.textContent = ""; return; }
+    let rows = T.rows.slice();
+    if (live) { const bait = rows.filter((r) => r.kind === 0); if (bait.length) rows = bait.concat(rows.filter((r) => r.kind !== 0).slice(0, 3)); }
+    msg.textContent = (T.lure ? `Stores near ${T.name || "you"} that may have ${lureName()}.` : `Stores near ${T.name || "you"}.`) + (live ? " Live bait is usually at bait shops, so those come first." : "") + " Weigh-In can't see what is on their shelves, so call ahead or tap the search button.";
+    if (!rows.length) { out.replaceChildren(el("p", { class: "muted" }, "No stores found nearby. Try a bigger town close by.")); return; }
+    out.replaceChildren(...rows.slice(0, 15).map((x) => {
+      const t = x.tags || {}, phone = t.phone || t["contact:phone"] || "", web = /^https?:\/\//i.test(t.website || t["contact:website"] || "") ? (t.website || t["contact:website"]) : "";
+      const what = T.lure ? (ADV_SHOP[T.lure]?.[1] || lureName()) : "fishing lures and bait";
+      return el("div", { class: "trip-place", "data-store": x.name },
+        el("div", { class: "row spread", style: "align-items:flex-start;flex-wrap:nowrap;gap:10px" }, el("b", { style: "overflow-wrap:anywhere" }, x.name), el("span", { class: "pill soon", style: "flex:none" }, tripMi(x.km))),
+        el("span", { class: "hint" }, STORE_KIND[x.kind]),
+        phone ? el("span", { class: "small", style: "user-select:text" }, "📞 " + phone) : null,
+        t.opening_hours ? el("span", { class: "muted small" }, "🕒 " + String(t.opening_hours).slice(0, 80)) : null,
+        el("div", { class: "row", style: "gap:8px" },
+          el("a", { class: "btn small ghost", href: `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}`, target: "_blank", rel: "noopener" }, "🧭 Directions"),
+          phone ? el("a", { class: "btn small ghost", href: "tel:" + phone.replace(/[^+\d]/g, ""), rel: "noopener" }, "📞 Call") : null,
+          web ? el("a", { class: "btn small ghost", href: web, target: "_blank", rel: "noopener" }, "🌐 Website") : null,
+          el("a", { class: "btn small ghost", href: "https://www.google.com/search?q=" + encodeURIComponent(`${what} ${x.name} ${T.name || ""}`.trim()), target: "_blank", rel: "noopener" }, "🔎 Search for it")));
+    }));
+  };
+  const run = async () => {
+    if (!T.loc || T.busy) return; T.busy = true; T.err = ""; T.rows = null; const me = ++T.tok; paint();
+    const show = (rows) => { if (me !== T.tok || !rows || !rows.length) return; T.rows = rows.map((r) => ({ ...r, km: tripKm(T.loc, r), kind: storeKind(r) })).sort((a, b) => a.kind - b.kind || a.km - b.km); T.busy = false; paint(); };
+    const slow = wfAsk(STORE_Q(40000, T.loc.lat, T.loc.lng), (m) => { if (me === T.tok && !T.rows) msg.textContent = m; }).then(show, () => {});
+    const quick = storeNominatim(T.loc).then((r) => { if (!T.rows) show(r); }, () => {});
+    await Promise.race([Promise.allSettled([slow, quick]), wfSleep(90000)]);
+    if (me === T.tok && !T.rows) { T.busy = false; T.err = "Couldn't find stores right now. The free map servers may be busy. Tap Try again in a minute, or try a bigger town nearby."; paint(); }
+  };
+  const setLoc = (l, name) => { T.loc = { lat: l.lat, lng: l.lng, name }; T.name = name; setPref("storeLoc", JSON.stringify(T.loc)); inp.value = name; run(); };
+  const find = async () => {
+    const q = inp.value.trim(); if (q.length < 2) { msg.textContent = "Type your town or ZIP first."; return; }
+    msg.textContent = "Finding that place…";
+    const hits = await findPlaces(q, 1);
+    if (!hits.length) { msg.textContent = "Couldn't find that place. Try the town name and state, like Duluth, MN."; return; }
+    setLoc(hits[0], q);
+  };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); find(); } });
+  body.append(el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, inp, el("button", { class: "btn small", type: "button", id: "store-go", onclick: find }, "Search")),
+    el("button", { class: "btn ghost small", type: "button", id: "store-gps", style: "align-self:flex-start", onclick: () => {
+      if (!navigator.geolocation) { msg.textContent = "This browser can't share your location. Type your town instead."; return; }
+      msg.textContent = "Getting your location…";
+      navigator.geolocation.getCurrentPosition((pos) => setLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude }, "your location"), () => { msg.textContent = "Couldn't get your location. Type your town instead."; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    } }, "📍 Use my location"),
+    el("div", { class: "row", id: "store-lure-row", style: "gap:8px;align-items:center" }),
+    msg, out);
+  const lureRow = body.querySelector("#store-lure-row");
+  const setLure = (k) => {
+    T.lure = k || ""; lureRow.replaceChildren(...(T.lure ? [el("span", { class: "pill live" }, "For: " + lureName()), el("button", { class: "link small", type: "button", onclick: () => { setLure(""); } }, "Show all stores")] : []));
+    box.open = true; paint(); if (T.loc && !T.rows && !T.busy) run();
+  };
+  paint();
+  return { box, setLure };
+}
 // Lure search: type a lure (or what it does) and see how to fish it, which fish like it, about what it costs and where to buy it.
 function lureSearchPanel() {
   const box = el("div", { class: "stack", id: "bite-p-lur", hidden: "" });
   const q = el("input", { id: "lure-q", type: "search", placeholder: "Search lures, like spinnerbait or worm", autocomplete: "off", "aria-label": "Search lures", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)" });
   const out = el("div", { class: "stack", id: "lure-results" });
+  const stores = storesPanel();
   const paint = () => {
     const t = q.value.trim().toLowerCase(), cat = advLureCat(t);
     let keys = Object.keys(ADV_LURES);
-    if (t) keys = keys.filter((k) => k === cat || k.toLowerCase().includes(t) || ADV_LURES[k].n.toLowerCase().includes(t) || ADV_LURES[k].how.toLowerCase().includes(t) || ADV_LURES[k].d.toLowerCase().includes(t));
+    if (t) keys = keys.filter((k) => k === cat || k.toLowerCase().includes(t) || ADV_LURES[k].n.toLowerCase().includes(t) || ADV_LURES[k].how.toLowerCase().includes(t) || ADV_LURES[k].d.toLowerCase().includes(t) || String(ADV_LURES[k].kw || "").toLowerCase().includes(t));
     keys.sort((a, b) => ADV_LURES[a].n.localeCompare(ADV_LURES[b].n));
     if (!keys.length) { out.replaceChildren(el("p", { class: "muted" }, "No lure found. Try another word, like jig, worm, crankbait or spoon.")); return; }
     out.replaceChildren(...keys.map((k) => { const L = ADV_LURES[k], fishes = ADV_FISH.filter((f) => (f.lures?.[k] || 0) >= 0.7).map((f) => f.n).slice(0, 5);
       return el("div", { class: "adv-lure", "data-lure": k },
         el("b", null, L.n), el("span", { class: "s" }, `Fish it ${L.d}. ${L.how}`),
         fishes.length ? el("span", { class: "muted small" }, "Good for: " + fishes.join(", ") + ".") : null,
-        el("span", { class: "muted small" }, `Best water: about ${L.t[0]} to ${L.t[1]}°F.`), advBuy(k)); }));
+        el("span", { class: "muted small" }, `Best water: about ${L.t[0]} to ${L.t[1]}°F.`), advBuy(k),
+        el("button", { class: "btn ghost small", type: "button", "data-find-store": k, style: "align-self:flex-start", onclick: () => { stores.setLure(k); stores.box.scrollIntoView({ block: "start", behavior: "smooth" }); } }, "🏪 Find stores near me")); }));
   };
   q.addEventListener("input", paint);
-  box.append(el("p", { class: "muted small", style: "margin:0" }, "Type a lure to see how to fish it, what fish like it, about what it costs and where to buy it."), q, out);
+  box.append(el("p", { class: "muted small", style: "margin:0" }, "Type a lure to see how to fish it, what fish like it, about what it costs and where to buy it."), q, stores.box, out);
   paint(); return box;
 }
 const ADV_LURE_WORDS = [["topwater|popper|frog|buzz|walking|prop", "topwater"], ["spinnerbait|spinner bait", "spinnerbait"], ["chatter|bladed", "chatterbait"], ["deep crank|deep dive|diving", "crankDeep"],
@@ -1226,6 +1402,16 @@ const ADV_FISH = [
   { n: "Northern pike", keys: ["pike", "pickerel"], when: ["dawn", "day", "dusk"], lures: { spoon: 1, spinnerbait: 0.8, jerkbait: 0.8, swimbait: 0.7, topwater: 0.5, minnow: 0.6, bigbait: 0.7 }, where: "weed edges, shallow bays and creek mouths" },
   { n: "Musky", keys: ["musky", "muskie", "muskellunge"], when: ["dawn", "dusk"], lures: { bigbait: 1, spinnerbait: 0.7, topwater: 0.6, jerkbait: 0.6 }, where: "weed edges, points, rock humps and creek mouths" },
   { n: "Carp", keys: ["carp"], when: ["dawn", "dusk", "day"], lures: { dough: 1, crawler: 0.8 }, where: "muddy flats, weedy bays and near inflows" }];
+const advAddFits = (name, o) => { const f = ADV_FISH.find((x) => x.n === name); if (f) Object.assign(f.lures, o); };
+advAddFits("Largemouth bass", { lipless: 0.8, squarebill: 0.8, buzzbait: 0.7, walkdog: 0.6, frog: 0.9, swimjig: 0.9, flipjig: 0.9, creature: 0.8, stickbait: 0.9, ned: 0.6, tube: 0.5, carolina: 0.7, fluke: 0.6, umbrella: 0.5 });
+advAddFits("Smallmouth bass", { tube: 0.9, ned: 0.8, creature: 0.8, grub: 0.7, stickbait: 0.6, bladebait: 0.5, swimjig: 0.6, floatminnow: 0.6, carolina: 0.6 });
+advAddFits("Catfish", { liver: 0.9, dipbait: 0.8, leech: 0.4 });
+advAddFits("Crappie", { hairjig: 1, grub: 0.8, beetlespin: 0.7, slipbobber: 0.8, troutjig: 0.7, icejig: 0.5 });
+advAddFits("Walleye", { harness: 1, leech: 0.8, bladebait: 0.6, jigspoon: 0.6, troll: 0.7, floatminnow: 0.5, grub: 0.5 });
+advAddFits("Trout", { troutjig: 0.9, woolly: 0.7, dryfly: 0.6, nymph: 0.8, waxworm: 0.6, floatminnow: 0.5 });
+advAddFits("Bluegill and panfish", { waxworm: 1, popperfly: 0.7, beetlespin: 0.8, slipbobber: 0.7, troutjig: 0.8, icejig: 0.6, hairjig: 0.6 });
+advAddFits("Northern pike", { frog: 0.5, buzzbait: 0.5, floatminnow: 0.5, troll: 0.4 });
+advAddFits("Carp", { boilie: 1, slipbobber: 0.3 });
 const ADV_CLAR = ["Clear", "Stained", "Muddy"];
 
 /* Estimate the water temperature from the last week of air temperatures. */
@@ -1558,10 +1744,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 167;
+const APP_VERSION = 168;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
