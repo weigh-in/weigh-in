@@ -1558,10 +1558,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 162;
+const APP_VERSION = 163;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -6269,6 +6269,7 @@ function viewMe(p) {
       : el("div", { class: "share-row" },
           el("button", { class: "btn share-btn", type: "button", id: "me-share", onclick: shareApp }, "📤 Share Weigh-In"),
           el("button", { class: "btn share-btn", type: "button", id: "me-install", onclick: installApp }, "📲 Download the app")),
+    S.owner ? el("button", { class: "btn wide share-btn", type: "button", id: "me-promote", onclick: () => { S.meView = "promote"; renderTab(); } }, "📣 Promote (posters and share message)") : null,
     el("div", { class: "me-bars" },
       bar("me-new", "📰", "Updates", unseenUpdate() ? "New release notes" : "Release notes", () => openWhatsNew(renderTab), unseenUpdate()),
       bar("me-friends", "💬", "Chat", unread ? `${unread} new` : "Friends and messages", open("friends"), !!unread),
@@ -6479,8 +6480,7 @@ function viewProfile(p) {
         if (pushOn()) await disablePush(); else await enablePush(); renderTab(); } },
         el("span", { class: "t" }, PUSH_OK() && pushOn() ? "🔔 Notifications" : "🔕 Notifications"),
         el("span", { class: "label" }, !PUSH_OK() ? "Tap to see how to turn on" : pushOn() ? "On. Tap to turn off" : "Off. Tap to turn on")),
-      yearsList().ys.length ? el("button", { class: "item", type: "button", id: "me-yearsbtn", onclick: openYears }, el("span", { class: "t" }, "🎞️ Your years"), el("span", { class: "label" }, "›")) : null,
-      wrapSeason() ? el("button", { class: "item", type: "button", id: "me-wrap", onclick: () => openWrapped(wrapYear()) }, el("span", { class: "t" }, `🎞️ ${wrapYear()} recap`), el("span", { class: "label" }, "›")) : null,
+      (yearsList().ys.length || wrapSeason()) ? el("button", { class: "item", type: "button", id: "me-recap", onclick: () => { if (yearsList().ys.length) openYears(); else openWrapped(wrapYear()); } }, el("span", { class: "t" }, "🎞️ Recap"), el("span", { class: "label" }, "›")) : null,
       (() => {
         const lab = el("span", { class: "label" }, isCharter(S.user.uid) ? "You're an Expert" : "…");
         const b = el("button", { class: "item", type: "button", id: "me-charter", onclick: async () => {
@@ -6497,6 +6497,31 @@ function viewProfile(p) {
     el("button", { class: "me-bar", type: "button", id: "me-catches", onclick: openMyCatches },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🎣"), el("span", { class: "me-bar-t" }, el("b", null, "My catches"), el("span", null, mine.length ? `${mine.length} posted` : "None yet")), el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")));
   viewSettings(p, true);   // settings live at the bottom of your profile now
+  // Two parts under your catches: Profile and Settings.
+  const catchesBar = p.querySelector("#me-catches");
+  if (catchesBar) {
+    const after = []; for (let n = catchesBar.nextSibling; n; n = n.nextSibling) after.push(n);
+    const P = el("div", { class: "stack", id: "me-pane-profile", style: "gap:12px" }), St = el("div", { class: "stack", id: "me-pane-settings", style: "gap:12px" });
+    const mineList = el("div", { class: "list" }); ["#me-charter", "#me-name"].forEach((q) => { const b = p.querySelector(q); if (b) mineList.append(b); });
+    P.append(mineList);
+    const sd = p.querySelector("#s-drop");
+    for (const n of after) {
+      if (n === sd) continue;
+      if (n.nodeType === 1 && n.matches("section[data-grp=Fishing]")) P.append(n); else St.append(n);
+    }
+    if (sd) { const secs = [...sd.querySelectorAll(":scope > section")]; sd.remove(); St.prepend(...secs); }
+    St.querySelectorAll(":scope > section > h2").forEach((h) => { h.style.margin = "0"; });
+    let tab = getPref("metab", "profile") === "settings" ? "settings" : "profile";
+    const bp = el("button", { type: "button", id: "me-tab-profile" }, "Profile"), bs = el("button", { type: "button", id: "me-tab-settings" }, "Settings");
+    const paint = () => {
+      P.hidden = tab !== "profile"; St.hidden = tab !== "settings";
+      for (const [b, k] of [[bp, "profile"], [bs, "settings"]]) { b.className = "btn small" + (tab === k ? "" : " ghost"); b.setAttribute("aria-pressed", String(tab === k)); b.style.flex = "1"; }
+    };
+    bp.onclick = () => { tab = "profile"; setPref("metab", tab); paint(); };
+    bs.onclick = () => { tab = "settings"; setPref("metab", tab); paint(); };
+    paint();
+    catchesBar.after(el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, bp, bs), P, St);
+  }
 }
 
 // Your catches live behind a button so the profile stays short.
@@ -6622,10 +6647,6 @@ function viewSettings(p, inline) {
     isStaff() ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-owner", onclick: () => { S.meView = "owner"; renderTab(); } },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🛠️"),
       el("span", { class: "me-bar-t" }, el("b", null, S.owner ? "Owner tools" : "Moderator tools"), el("span", null, S.editMode ? "Edit mode is ON" : "Reports, anglers, Experts and bans")),
-      el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")) : null,
-    S.owner ? el("button", { class: "me-bar owner-bar", type: "button", id: "me-promote", onclick: () => { S.meView = "promote"; renderTab(); } },
-      el("span", { class: "me-bar-i", "aria-hidden": "true" }, "📣"),
-      el("span", { class: "me-bar-t" }, el("b", null, "Promote"), el("span", null, "Posters and a share message")),
       el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")) : null,
     el("section", { class: "stack", "data-grp": "Fishing" }, el("h2", null, "📍 Map pins"),
       el("label", { class: "field" }, el("span", null, "How exact should my pins be?"), prec,
