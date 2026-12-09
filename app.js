@@ -1558,10 +1558,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 163;
+const APP_VERSION = 164;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -5594,6 +5594,7 @@ Object.assign(SCH_LESSONS, {
 });
 Object.values(SCH_LESSONS).forEach((L) => { if (L.hq) { L.q.push(...L.hq); delete L.hq; } });
 const SCH_COURSES = [
+  { id: "jump", n: "Jump in", days: ["gear", "knots", "where"], icon: "🚀", d: "3 lessons. Learn just enough to go fishing today." },
   { id: "rules1", n: "Permits and rules", days: ["rules"], icon: "📋", d: "1 day. What you need to fish legally." },
   { id: "start2", n: "Weekend start", days: ["gear", "rules"], icon: "🌅", d: "2 days. Get gear and rules sorted so you can go fishing." },
   { id: "begin5", n: "Beginner in 5 days", days: ["gear", "knots", "where", "lures", "rules"], icon: "🎓", d: "5 days. Everything you need for your first trips." },
@@ -5702,16 +5703,47 @@ const SCH_GENS = {
       : Q(`Which fish do you usually find ${f.t}?`, f.n, o.map((x) => x.n), `${f.n} like to be ${f.t}.`);
   }
 };
-const SCH_MATH = ["oz", "sum", "limit", "minsize", "sunrise", "top3"];
-const SCH_GEN = { gear: ["oz", "sum"], care: ["oz", "limit"], weather: ["sunrise"], sky: ["sunrise"], rules: ["limit", "minsize"], species: ["habitat"], where: ["habitat"], water: ["habitat"], pro: ["top3"], seasons: ["sunrise"], boat: ["sum"], rigs: ["sum"], lures: ["habitat"], bait: ["habitat"] };
-const SCH_GEN_ALL = [...SCH_MATH, "habitat"];
+const SCEN = (q, right, wrong, why, hard) => Object.assign(Q(q, right, wrong, why), hard ? { hard: true } : {});
+const SCH_SCEN = [
+  ["It is a 95 degree afternoon and the sun is high. How do you fish it?", "Go deeper or into shade and fish slowly", ["Cast fast lures across the sunny shallow flats", "Use the biggest, brightest lure and reel as fast as you can", "Fish just under a bobber in the open sun"], "Hot, bright water pushes fish to shade and deeper, cooler spots. Dawn, dusk and night are even better in the heat."],
+  ["A cold front just came through. The sky is clear and the fish are quiet. What do you do?", "Slow down, use smaller baits and fish close to cover", ["Reel big lures as fast as you can", "Fish the open shallows in the bright sun", "Give up and go home"], "After a cold front fish get picky. Slow, small baits right in front of them work best.", true],
+  ["The water is close to freezing. Where and how do you fish?", "Slow small baits near the bottom in deeper holes", ["Fast topwater lures in the shallows", "Big lures retrieved quickly near the surface", "Anywhere, the fish act the same all year"], "Cold water slows fish down. They hold deep and will not chase far, so a slow bait right at them works."],
+  ["It rained hard overnight and the water is muddy. What lure helps?", "A bright or noisy one, like a spinnerbait or rattle lure", ["A tiny clear lure", "A very quiet, natural colored lure", "No lure, just wait for it to clear"], "Fish find lures by sound and vibration when they cannot see far. Bright colors and rattles help.", true],
+  ["The water is gin clear and the sun is bright. What is a smart setup?", "Natural colors, light line and a quiet approach", ["Thick bright line and neon lures", "Stomp up to the edge and cast right at the fish", "The loudest lure you own"], "In clear water fish see a lot. Keep your line light, your colors natural and stay back."],
+  ["The wind is blowing straight onto one bank. Where do you cast?", "At the windy bank, where bait gets pushed in", ["Only at the calm bank", "Far out in the middle only", "Wherever is most comfortable"], "Wind pushes plankton and baitfish to the bank, and the fish follow to eat."],
+  ["It is a light, steady rain and the air is warm. How do you fish?", "Keep fishing, since fish are often active, and cover water with moving lures", ["Go home, fish never bite in rain", "Fish only with live bait under a bobber", "Fish only at midnight"], "Light rain dims the light and fish often feed more. Stay safe if there is lightning."],
+  ["You hear thunder in the distance. What do you do?", "Reel in and get away from the water and off the open bank", ["Keep fishing but hold the rod low", "Wade out to see the storm", "Hold the rod up high to feel the lightning"], "Lightning is dangerous. Rods conduct electricity. Get to a car or building and wait 30 minutes after the last thunder.", true],
+  ["It is first light and the water is calm and flat. What lure do you try?", "A topwater lure near shallow cover", ["A heavy jig fished deep in the middle", "A tiny weight on the bottom of the deepest hole", "Nothing, fish do not bite at dawn"], "Low light and calm water bring fish up to feed on top. Dawn is one of the best times."],
+  ["It is a warm summer night. Where do you fish?", "Near a dock light or shore where bugs and baitfish gather", ["In the middle of the lake far from any structure", "On the sunniest bank", "Only on the deepest bottom"], "Lights draw bugs, bugs draw baitfish and baitfish draw hungry fish."],
+  ["It is spring and the water is warming into the 60s. Where are the fish?", "Moving shallow into coves, flats and near cover", ["Stuck in the deepest hole", "Only in the middle of the lake", "Gone for the year"], "Warming water sends many fish shallow to feed and spawn. Check your rules about spawning seasons."],
+  ["It is fall and the water is cooling. Fish are chasing baitfish. Where do you cast?", "Points, creek mouths and where baitfish gather", ["Only the deepest middle of the lake", "Bare sand with nothing around it", "Only under the shade of a dock"], "In fall fish follow baitfish into creeks and shallow points to fatten up for winter."],
+  ["The water is low and very clear after a dry spell. What helps?", "Go a little deeper, use light line and small natural baits", ["Use thick line and huge lures", "Cast onto the dry bank", "Splash the water to wake the fish"], "Low clear water makes fish spooky. Finesse and stealth catch more.", true],
+  ["The barometer is dropping fast and a storm is coming. What do you know?", "Fish often feed hard before the storm, so fish early and leave before it hits", ["Fish never bite before a storm", "Stay out until the first lightning", "It makes no difference to anything"], "Fish often feed before a front arrives. Leave early so you stay safe."],
+  ["It is a bright noon in summer on a trout stream. Where do you fish?", "Shaded pools and deeper, cooler runs", ["The shallow sunny gravel", "The warmest slow water", "Only the surface of fast white water"], "Trout like cool, oxygen rich water. Shade and depth keep them comfortable."],
+  ["Thick weeds cover the top of the water. What lure works?", "A weedless lure, like a frog or a weedless hook", ["A treble hook crankbait", "A heavy open hook jig", "A big shiny spoon with three hooks"], "Weedless lures glide over weeds without snagging, and fish ambush from below."],
+  ["Fish keep nibbling your bait but you never hook them. What do you change?", "Use a smaller hook and bait, and set the hook after a moment", ["Use a much bigger hook and bait", "Stop fishing", "Reel in as fast as possible"], "Small panfish steal bait. A smaller hook fits their mouths."],
+  ["You have fished 30 minutes in one spot with no bites. What do you do?", "Change depth, lure or spot until you find the fish", ["Keep casting the same way for hours", "Go home right away", "Use a bigger weight and shake the rod"], "Fish are not everywhere. Moving and trying new depths is how experienced anglers find them."],
+  ["You are in the ocean and the tide is moving fast. What do you know?", "Moving water makes fish feed, so fish where the current flows past points and channels", ["Fish never bite in moving water", "Only fish at slack tide on the sand", "Tides do not matter at all"], "Moving tide carries food. Fish set up by structure and wait for it to come by."],
+  ["The tide is slack and the water is still. What is a good plan?", "Wait for the tide to start moving, or fish a new spot until it does", ["Cast faster and harder", "Go home for the week", "Use a bigger bobber"], "Fish often bite best when the tide starts or builds. Slack water can be slow."],
+  ["It is a hot, still night and you want catfish. What do you do?", "Fish near the bottom in a deeper hole with smelly bait", ["Cast a topwater lure over shallow weeds", "Fish bright flies in the sun", "Use only tiny jigs on the surface"], "Catfish feed at night and find food by smell. Cut bait or stink bait near the bottom works."],
+  ["You are in a kayak and the wind is picking up. What is the safe choice?", "Head in before the wind gets rough, and always wear your life jacket", ["Paddle out farther to get away from the wind", "Take your life jacket off to stay cool", "Stand up to see better"], "Wind builds waves quickly. A life jacket belongs on every time you are on the water.", true],
+  ["Water is hot and a lot of the lake is green with algae. What do you do?", "Fish the cooler, clearer, deeper or moving water, and avoid thick scum", ["Fish right in the thickest green scum", "Swim to cool off in it", "Pour more bait into the scum"], "Thick algae holds little oxygen, and some blooms are unsafe. Keep kids and pets out of it."],
+  ["It is a bright, calm morning and the bass are not biting on the surface. What next?", "Switch to a subsurface lure or go a little deeper", ["Keep throwing the same lure hard", "Go home", "Use a bigger bobber"], "When fish ignore the top, go lower. Change one thing at a time until you find what they want."]
+];
+const SCH_GENS_X = { scen() { const [q, right, wrong, why, hard] = rPick(SCH_SCEN); return SCEN(q, right, wrong, why, hard); } };
+Object.assign(SCH_GENS, SCH_GENS_X);
+const SCH_GEN = { weather: ["scen"], sky: ["scen"], species: ["habitat", "scen"], where: ["habitat", "scen"], water: ["habitat", "scen"], pro: ["scen"], seasons: ["scen"], boat: ["scen"], rigs: ["scen"], lures: ["habitat", "scen"], bait: ["habitat", "scen"] };
+const SCH_GEN_ALL = ["scen", "habitat"];
+const schLevel = () => sch().level || "";
 function schDraw(pool, n, key, gens) {
   const s = sch(), seen = new Set(s.seen[key] || []);
-  const g = gens && gens.length ? [...new Set(gens)] : null, nd = !pool.length ? n : g ? Math.max(1, Math.round(n / 2)) : 0;
+  const lvl = schLevel(), g = gens && gens.length ? [...new Set(gens)] : null, nd = !pool.length ? n : g ? Math.max(1, Math.round(n / 2)) : 0;
   const dyn = [], dq = new Set();
   for (let t = 0; g && dyn.length < nd && t < nd * 10; t++) { const q = SCH_GENS[rPick(g)](); if (!dq.has(q.q)) { dq.add(q.q); dyn.push(q); } }
   n -= dyn.length;
-  const pick = pool.map((q) => ({ q, k: Math.random() + (seen.has(q.q) ? 0 : 2) + (q.hard ? 2.5 : 0) })).sort((a, b) => b.k - a.k).slice(0, Math.min(n, pool.length)).map((x) => x.q);
+  const hardPool = lvl === "expert" ? pool.filter((q) => q.hard) : [];
+  if (hardPool.length >= n) pool = hardPool;      // experienced anglers only get the hard ones
+  const pick = pool.map((q) => ({ q, k: Math.random() + (seen.has(q.q) ? 0 : 2) + (q.hard ? (lvl === "new" ? 0.3 : lvl === "some" ? 3.5 : 6) : 0) })).sort((a, b) => b.k - a.k).slice(0, Math.min(n, pool.length)).map((x) => x.q);
   let ns = [...seen, ...pick.map((q) => q.q)]; if (pool.every((q) => ns.includes(q.q))) ns = pick.map((q) => q.q);      // once you've seen them all, start the cycle again
   s.seen[key] = ns.slice(-80); schSave();
   return schShuffle([...pick, ...dyn]).map(schPrep);
@@ -5721,7 +5753,7 @@ const schWait = () => false;    // no waiting: lessons unlock one after another,
 const schLockMsg = () => toast("You already took this one today. It opens again tomorrow with new questions.");
 const schAllQs = (lids) => lids.flatMap((id) => SCH_LESSONS[id].q);
 // Courses open one after another. You can't jump to the expert school until you finished the courses before it.
-const schCourseOpen = (c) => { const i = SCH_COURSES.indexOf(c); if (i <= 0) return true; const prev = SCH_COURSES[i - 1], ps = sch().courses[prev.id]; return !!(ps && ps.fin); };
+const schCourseOpen = (c) => { const i = SCH_COURSES.indexOf(c); if (i <= 0) return true; if (schLevel() === "some" || schLevel() === "expert" || sch().courses[c.id]) return true; const prev = SCH_COURSES[i - 1], ps = sch().courses[prev.id]; return !!(ps && ps.fin); };
 const schLessonOpen = (lid) => { const cs = SCH_COURSES.filter((c) => c.days.includes(lid)); return !cs.length || cs.some(schCourseOpen); };
 const schEnsure = (c) => { const S0 = sch(); if (!S0.courses[c.id]) { S0.courses[c.id] = { start: schDayNum(), done: [], skip: [], fbest: 0, fin: false }; schSave(); } return S0.courses[c.id]; };
 function schCourseState(c) {      // what is open in a course: each lesson opens when the one before it is done
@@ -5944,6 +5976,10 @@ function schHome(p, V, go2) {
       el("div", { class: "sp-stat" }, el("span", { class: "sp-ico" }, "⭐"), el("span", { class: "stack", style: "gap:0" }, el("b", { id: "sch-xp" }, `${s.xp} XP`), el("span", { class: "hint" }, "total"))),
       el("div", { class: "sp-stat" }, el("span", { class: "sp-ico" }, r.icon), el("span", { class: "stack", style: "gap:0;min-width:0" }, el("b", null, r.title), el("span", { class: "hint" }, r.next ? `${r.next - s.xp} to ${r.nextTitle}` : "Top rank")))),
     schGoalCard(go2));
+  if (!s.level) p.append(el("div", { class: "sch-card", id: "sch-level-card", style: "display:flex;flex-direction:column;gap:8px" },
+    el("h2", null, "How much do you fish?"), el("p", { class: "muted" }, "Pick one. It sets how hard the school is, and you can change it later."),
+    [["new", "🌱 I'm new", "Start from the basics with lessons first"], ["some", "🎣 I've fished some", "Harder questions, all courses open"], ["expert", "🏅 I'm experienced", "Hard questions only, no lesson info first"]].map(([k, n, d]) =>
+      el("button", { class: "btn wide", type: "button", id: "sch-lvl-" + k, onclick: () => { s.level = k; schSave(); renderTab(); } }, el("b", null, n), el("br"), el("small", null, d)))));
   if (nxt) p.append(el("button", { class: "btn wide", type: "button", id: "sch-continue", onclick: () => nxt.kind === "final" ? playFinal(nxt.c) : playLesson(nxt.c, nxt.lid) }, "▶ Continue: " + nxt.text));
   // The learning path: one section for each course, lessons in order, a trophy at the end of each.
   const OFF = [0, 44, 66, 44, 0, -44, -66, -44];
@@ -5978,6 +6014,7 @@ function schHome(p, V, go2) {
     el("details", { class: "sch-lib" }, el("summary", null, "Lesson library"),
       el("div", { class: "stack", style: "gap:6px;margin-top:8px" }, Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => el("button", { class: "item", type: "button", "data-lesson": id,
         onclick: () => go2("play", { kind: "lesson", lid: id, cid: "", qs: schDraw(L.q, SCH_LQ, "l:" + id, SCH_GEN[id]), back: "home" }) }, el("span", { class: "t" }, `${L.icon} ${L.n}`), el("span", { class: "label" }, s.lessons[id]?.done ? `Best ${s.lessons[id].best}/${SCH_LQ}` : "›"))))),
+    s.level ? el("button", { class: "btn ghost wide", type: "button", id: "sch-level", onclick: () => { s.level = ""; schSave(); renderTab(); } }, `🎚️ Level: ${({ new: "New", some: "Some experience", expert: "Experienced" })[s.level]} (tap to change)`) : null,
     el("button", { class: "btn ghost wide", type: "button", id: "sch-board", onclick: () => go2("board") }, "🏅 Top anglers"),
     el("button", { class: "btn ghost wide", type: "button", id: "sch-tutor", onclick: () => go2("tutor") }, "🎖️ Tutor"),
     el("p", { class: "hint" }, "This is beginner knowledge. Fishing rules are different in every state and country, so always check your local wildlife agency. It isn't legal advice."));
@@ -6064,14 +6101,14 @@ function schQuizPick(p, V, go2) {
   const q = V.pick || (V.pick = { topic: "all", n: 10 });
   const paint = () => { const box = document.getElementById("sch-pick"); if (!box) return renderTab(); renderTab(); };
   p.append(el("h1", null, "Regular quiz"), el("p", { class: "muted" }, "Pick a topic and how many questions. Your best scores earn rank points, up to 100 XP a day."),
-    el("b", null, "Topic"), el("div", { class: "chips", id: "sch-topics" }, [["all", "Everything"], ["math", "🧮 Fishing math"], ...Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => [id, L.n])].map(([id, n]) => el("button", { class: "chip", type: "button", "data-topic": id, "aria-pressed": String(q.topic === id), onclick: () => { q.topic = id; paint(); } }, n))),
+    el("b", null, "Topic"), el("div", { class: "chips", id: "sch-topics" }, [["all", "Everything"], ["scen", "🌡️ How would you fish it?"], ...Object.entries(SCH_LESSONS).filter(([id]) => schLessonOpen(id)).map(([id, L]) => [id, L.n])].map(([id, n]) => el("button", { class: "chip", type: "button", "data-topic": id, "aria-pressed": String(q.topic === id), onclick: () => { q.topic = id; paint(); } }, n))),
     el("b", null, "Questions"), el("div", { class: "chips", id: "sch-count" }, [5, 10, 15].map((n) => el("button", { class: "chip", type: "button", "data-n": n, "aria-pressed": String(q.n === n), onclick: () => { q.n = n; paint(); } }, String(n)))),
-    el("button", { class: "btn wide", type: "button", id: "sch-quiz-go", onclick: () => { const pool = q.topic === "all" ? schAllQs(Object.keys(SCH_LESSONS).filter(schLessonOpen)) : q.topic === "math" ? [] : SCH_LESSONS[q.topic].q, gens = q.topic === "all" ? SCH_GEN_ALL : q.topic === "math" ? SCH_MATH : SCH_GEN[q.topic]; go2("play", { kind: "free", cid: "", topic: q.topic, qs: schDraw(pool, q.n, "q:" + q.topic, gens), back: "quizpick" }); } }, "Start quiz"),
+    el("button", { class: "btn wide", type: "button", id: "sch-quiz-go", onclick: () => { const pool = q.topic === "all" ? schAllQs(Object.keys(SCH_LESSONS).filter(schLessonOpen)) : q.topic === "scen" ? [] : SCH_LESSONS[q.topic].q, gens = q.topic === "all" ? SCH_GEN_ALL : q.topic === "scen" ? ["scen"] : SCH_GEN[q.topic]; go2("play", { kind: "free", cid: "", topic: q.topic, qs: schDraw(pool, q.n, "q:" + q.topic, gens), back: "quizpick" }); } }, "Start quiz"),
     el("p", { class: "hint" }, "Each quiz is a new mix of questions. Take as many as you like. Regular quizzes give up to 100 XP a day."));
 }
 function schPlay(p, V, go2) {
   const L = V.kind === "lesson" ? SCH_LESSONS[V.lid] : null, qs = V.qs;
-  const steps = [...(L ? L.cards.map((c) => ({ t: "card", c })) : []), ...qs.map((q) => ({ t: "q", q }))];
+  const steps = [...(L && schLevel() !== "expert" ? L.cards.map((c) => ({ t: "card", c })) : []), ...qs.map((q) => ({ t: "q", q }))];
   const box = el("div", { class: "stack sch-play", id: "sch-play" }); p.append(box);
   let i = 0, right = 0, combo = 0;
   const cheer = ["Correct!", "Nice!", "Great job!", "You got it!", "Yes!"];
@@ -6271,7 +6308,7 @@ function viewMe(p) {
           el("button", { class: "btn share-btn", type: "button", id: "me-install", onclick: installApp }, "📲 Download the app")),
     S.owner ? el("button", { class: "btn wide share-btn", type: "button", id: "me-promote", onclick: () => { S.meView = "promote"; renderTab(); } }, "📣 Promote (posters and share message)") : null,
     el("div", { class: "me-bars" },
-      bar("me-new", "📰", "Updates", unseenUpdate() ? "New release notes" : "Release notes", () => openWhatsNew(renderTab), unseenUpdate()),
+      bar("me-licence", "🪪", "My licence", (() => { const n = permitsGet().filter((x) => x.id && permitPicGet(x.id)).length; return n ? (n === 1 ? "Show my picture" : `${n} pictures`) : "Add a picture"; })(), openLicence),
       bar("me-friends", "💬", "Chat", unread ? `${unread} new` : "Friends and messages", open("friends"), !!unread),
       bar("me-school", sr.icon, "Fishing school", `${sr.title} · ${sch().xp} XP`, () => { S.sch = { v: "home" }; S.meView = "school"; renderTab(); }),
       bar("me-game", "🎣", "Fishing game", `Level ${fcLevel()} · 🪙 ${fcCoins()}`, openFishGame))
@@ -6428,6 +6465,19 @@ function permitPicView(src, title) {
       el("img", { src, alt: title, style: "width:100%;border-radius:12px" })));
   document.body.append(bg);
 }
+// One tap to your licence picture. With more than one, you pick which.
+function openLicence() {
+  const l = permitsGet().map((x) => ({ x, pic: x.id ? permitPicGet(x.id) : "" })).filter((o) => o.pic);
+  if (!l.length) { toast(permitsGet().length ? "No picture yet. Tap the 📷 next to a permit to add one." : "No licence yet. Add one in Permits and licences."); setPref("permitsopen", "1"); S.meView = "profile"; renderTab(); return; }
+  if (l.length === 1) { permitPicView(l[0].pic, l[0].x.k); return; }
+  const bg = el("div", { class: "sheet-bg", id: "licence-pick", onclick: (e) => { if (e.target === bg) bg.remove(); } },
+    el("div", { class: "sheet", role: "dialog", "aria-label": "Pick a licence", style: "height:auto;max-height:80vh;overflow:auto;gap:10px;align-items:stretch" },
+      el("div", { class: "row spread" }, el("b", null, "Which one?"), el("button", { class: "link", type: "button", onclick: () => bg.remove() }, "Close")),
+      ...l.map(({ x, pic }) => el("button", { class: "item", type: "button", "data-licence": x.k, onclick: () => { bg.remove(); permitPicView(pic, x.k); } },
+        el("img", { src: pic, alt: "", style: "width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none" }),
+        el("span", { class: "t" }, x.k), el("span", { class: "label" }, x.exp ? "ends " + x.exp : "")))));
+  document.body.append(bg);
+}
 function permitsBox() {
   let open = getPref("permitsopen", "0") === "1";
   const box = el("section", { class: "stack", id: "permits-box", style: "gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px 12px" });
@@ -6493,6 +6543,11 @@ function viewProfile(p) {
         return b;
       })(),
       el("button", { class: "item", type: "button", id: "me-name", onclick: () => openNameSheet(renderTab) }, el("span", { class: "t" }, "✏️ Change name"), el("span", { class: "label" }, "@" + S.name))),
+    el("button", { class: "me-bar", type: "button", id: "me-new", onclick: () => openWhatsNew(renderTab) },
+      el("span", { class: "me-bar-i", "aria-hidden": "true" }, "📰"),
+      el("span", { class: "me-bar-t" }, el("b", null, "Updates"), el("span", null, unseenUpdate() ? "New release notes" : "Release notes")),
+      unseenUpdate() ? el("span", { class: "dot" }) : null,
+      el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")),
     permitsBox(),
     el("button", { class: "me-bar", type: "button", id: "me-catches", onclick: openMyCatches },
       el("span", { class: "me-bar-i", "aria-hidden": "true" }, "🎣"), el("span", { class: "me-bar-t" }, el("b", null, "My catches"), el("span", null, mine.length ? `${mine.length} posted` : "None yet")), el("span", { class: "me-bar-go", "aria-hidden": "true" }, "›")));
