@@ -402,6 +402,49 @@ const isStaff = () => !!(S.owner || S.mod);
 const editOn = () => isStaff() && !!S.editMode;   // owner buttons only show while Edit mode is on
 const isBad = (...parts) => parts.some((x) => badText(x));
 
+/* ======================= NEW USER GUIDE ======================= */
+// A swipe-through tour of the whole app. Shows once for a brand new account, and lives under Me > App guide.
+const GUIDE_PAGES = [
+  ["🎣", "Welcome to Weigh-In", "A free app for anglers. Post your catches, see friends' fish, run tournaments, learn to fish and play a fishing game. This quick tour shows you around. You can open it again any time from Me, then App guide."],
+  ["🐟", "Feed", "The Feed shows catches from other anglers, one big picture at a time. Swipe up for the next one. Tap a picture for details, give it a like and leave a comment. Use the Everyone button at the top to see only friends."],
+  ["🎯", "Scan your fish", "Tap Scan in the middle. Point your camera at your fish and tap Scan. The app finds the fish, draws a blue outline around it and guesses the kind, weight and length. Check the answer, fix anything that is wrong, then press Post at the bottom. You get 5 scans every 12 hours."],
+  ["⭐", "Points and levels", "Posting a scanned catch earns points: 20 for the catch, 25 more for a new kind of fish and 20 more for a personal best. Points count as game XP, so you level up and climb Top anglers."],
+  ["📓", "Feed, log, or both", "When you post, you choose where it goes: the Feed for everyone, your private fishing log that only you can see, or both. Add where you caught it and the lure you used. You can put it on the map too."],
+  ["🗺️", "Map and Trade", "The Map shows where people are catching fish. You choose how exact each pin is, so a secret spot can stay secret. Trade is where anglers swap and sell gear with each other."],
+  ["🌤️", "Bite", "Bite tells you when and how to fish. It shows the weather, how likely fish are to bite, the best lures, river levels near you, and stores that sell the baits. It never promises a catch, so use your own judgment."],
+  ["🏆", "Tourneys", "Join or create a tournament with friends. Catches you post during a tournament count automatically if they match its rules, like the fish type or the lure. Check the rules before you post."],
+  ["🎮", "The fishing game", "Under Me, open the fishing game. Cast, fight fish, earn coins, buy better gear and level up. It follows the seasons, so winter fish bite slowly and fight hard. It works with no signal and saves to your account."],
+  ["📚", "Fishing school", "Short lessons and quizzes teach you everything from your first knot to reading the water. Pick how experienced you are and it adjusts. There is also a Beginner guide with your first 10 minutes."],
+  ["🪪", "Licence, friends and settings", "Keep a picture of your fishing licence under Me so it is always on your phone. Chat with friends, share the app, and choose notifications and looks in Settings."],
+  ["🤝", "Be a good angler", "Fishing photos only. No slurs or hate, and be kind. Follow your local fishing rules, take only what you can keep and let the rest go. Breaking the rules can get an account banned. Tight lines!"]
+];
+function openGuide(after) {
+  let i = 0;
+  const done = () => { try { setPref("guideseen", "1"); } catch { /* ignore */ } bg.remove(); if (typeof after === "function") after(); };
+  const body = el("div", { style: "display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;flex:1;justify-content:center;padding:8px 6px" });
+  const dots = el("div", { class: "row", style: "justify-content:center;gap:6px;flex-wrap:wrap" });
+  const back = el("button", { class: "btn ghost", type: "button", id: "guide-back", onclick: () => { i = Math.max(0, i - 1); paint(); } }, "Back");
+  const next = el("button", { class: "btn", type: "button", id: "guide-next", style: "flex:1", onclick: () => { if (i >= GUIDE_PAGES.length - 1) done(); else { i++; paint(); } } }, "Next");
+  function paint() {
+    const [ic, h, t] = GUIDE_PAGES[i];
+    body.replaceChildren(el("div", { style: "font-size:4.2rem;line-height:1" }, ic), el("h2", { style: "margin:0" }, h), el("p", { style: "margin:0;font-size:1.05rem;line-height:1.5;max-width:30em" }, t));
+    dots.replaceChildren(...GUIDE_PAGES.map((_, k) => el("span", { style: `width:8px;height:8px;border-radius:50%;background:${k === i ? "var(--lake,#1a7f8e)" : "var(--line,#c4d6dc)"}` })));
+    back.hidden = i === 0; next.textContent = i === GUIDE_PAGES.length - 1 ? "Let's fish!" : "Next";
+  }
+  const bg = el("div", { class: "sheet-bg", id: "guide-sheet", style: "z-index:90" },
+    el("div", { class: "sheet", role: "dialog", "aria-label": "App guide", style: "height:auto;min-height:60vh;max-height:96vh;overflow:auto;gap:12px;align-items:stretch;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box" },
+      el("div", { class: "row spread" }, el("b", null, `Guide ${"·"} ${GUIDE_PAGES.length} steps`), el("button", { class: "link", type: "button", id: "guide-skip", onclick: done }, "Skip")),
+      body, dots, el("div", { class: "row", style: "gap:10px;flex-wrap:nowrap" }, back, next)));
+  document.body.append(bg); paint();
+}
+const maybeGuide = () => { try { if (getPref("guideseen", "") || !S.user || document.querySelector("#guide-sheet")) return; const born = Date.parse(S.user.metadata?.creationTime || ""); if (born && Date.now() - born < 3 * 86400000) { setPref("guideseen", "1"); openGuide(); } else setPref("guideseen", "1"); } catch { /* ignore */ } };
+
+// New accounts say which country they live in. Anyone can join. To close Weigh-In to a country, put its name in NO_COUNTRIES.
+const COUNTRIES = ["United States", "Argentina", "Australia", "Austria", "Bahamas", "Belgium", "Belize", "Bolivia", "Brazil", "Canada", "Chile", "China", "Colombia", "Costa Rica", "Cuba", "Czechia", "Denmark", "Dominican Republic", "Ecuador", "El Salvador", "Finland", "France", "Germany", "Greece", "Guatemala", "Guyana", "Haiti", "Honduras", "Hungary", "India", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Mexico", "Netherlands", "New Zealand", "Nicaragua", "Norway", "Panama", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Puerto Rico", "Romania", "South Africa", "South Korea", "Spain", "Suriname", "Sweden", "Switzerland", "Trinidad and Tobago", "Turkey", "United Kingdom", "Uruguay", "Venezuela", "Another country"];
+const NO_COUNTRIES = [];
+const NOT_HERE = "Weigh-In isn't open in your country yet. Thanks for the interest, and we hope to open it up later.";
+const countryField = () => el("label", { class: "field" }, el("span", null, "Which country do you live in?"),
+  el("select", { name: "country", id: "a-country", required: true }, el("option", { value: "" }, "Choose one"), COUNTRIES.map((c) => el("option", { value: c }, c))));
 function renderAuth(mode = "signin") {
   const isNew = mode === "signup";
   const msg = el("p", { class: "hint", role: "alert" });
@@ -409,6 +452,7 @@ function renderAuth(mode = "signin") {
     isNew ? el("label", { class: "field" }, el("span", null, "Angler name"),
       el("input", { name: "name", id: "a-name", autocomplete: "nickname", maxlength: 20, placeholder: "BassBoss22", required: true }),
       el("span", { class: "hint" }, "2 to 20 letters, numbers or _. This is what friends see and search for.")) : null,
+    isNew ? countryField() : null,
     el("label", { class: "field" }, el("span", null, "Email"),
       el("input", { name: "email", id: "a-email", type: "email", autocomplete: "email", required: true })),
     el("label", { class: "field" }, el("span", null, "Password"),
@@ -427,9 +471,12 @@ function renderAuth(mode = "signin") {
         const emailErr = emailProblem(email);
         if (emailErr) { msg.textContent = emailErr; return; }
         const name = String(fd.get("name") || "").trim();
+        const ctry = String(fd.get("country") || "");
+        if (!ctry) { msg.textContent = "Choose which country you live in."; return; }
+        if (NO_COUNTRIES.includes(ctry)) { msg.textContent = NOT_HERE; return; }
         if (!NAME_RE.test(name)) { msg.textContent = "Angler name must be 2 to 20 letters, numbers or _."; return; }
         if (badName(name)) { msg.textContent = "That name isn't allowed. Pick another one."; return; }
-        pendingName = name;
+        pendingName = name; pendingCountry = ctry;
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
         try { await sendEmailVerification(cred.user); } catch (e2) { /* the verify screen has a Resend button */ }
       } else {
@@ -465,13 +512,15 @@ function renderPickName(note) {
   const f = el("form", { novalidate: true },
     el("label", { class: "field" }, el("span", null, "Angler name"),
       el("input", { name: "name", id: "p-name", maxlength: 20, placeholder: "BassBoss22", required: true })),
-    msg, el("button", { class: "btn wide", type: "submit" }, "Save name"));
+    countryField(), msg, el("button", { class: "btn wide", type: "submit" }, "Save name"));
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = String(new FormData(f).get("name") || "").trim();
+    const name = String(new FormData(f).get("name") || "").trim(), ctry = String(new FormData(f).get("country") || "");
+    if (!ctry) { msg.textContent = "Choose which country you live in."; return; }
+    if (NO_COUNTRIES.includes(ctry)) { msg.textContent = NOT_HERE; return; }
     if (!NAME_RE.test(name)) { msg.textContent = "Use 2 to 20 letters, numbers or _."; return; }
     if (badName(name)) { msg.textContent = "That name isn't allowed. Pick another one."; return; }
-    const ok = await claimName(name);
+    const ok = await claimName(name, ctry);
     if (ok) startApp(); else msg.textContent = `"${name}" is taken. Try another.`;
   });
   $app.replaceChildren(el("div", { class: "auth compact" }, el("div", { class: "box" },
@@ -479,8 +528,8 @@ function renderPickName(note) {
     el("button", { class: "link", type: "button", onclick: () => signOut(auth) }, "Sign out"))));
 }
 
-let pendingName = "";
-async function claimName(name) {
+let pendingName = "", pendingCountry = "";
+async function claimName(name, country) {
   const uid = S.user.uid;
   try {
     await setDoc(doc(db, "usernames", name.toLowerCase()), { uid, name });
@@ -489,7 +538,7 @@ async function claimName(name) {
     try { const d = await getDoc(doc(db, "usernames", name.toLowerCase())); if (d.exists() && d.data().uid === uid) { /* ours */ } else return false; }
     catch { return false; }
   }
-  await setDoc(doc(db, "users", uid), { name, createdAt: serverTimestamp() });
+  await setDoc(doc(db, "users", uid), { name, country: String(country || "").slice(0, 40), createdAt: serverTimestamp() });
   S.name = name;
   return true;
 }
@@ -606,7 +655,7 @@ async function authedEntry(user) {
     const snap = await getDoc(doc(db, "users", user.uid));
     if (snap.exists()) { S.name = snap.data().name; S.nameAt = snap.data().nameAt?.toMillis?.() || 0; startApp(); return; }
     if (pendingName) {
-      const ok = await claimName(pendingName); pendingName = "";
+      const ok = await claimName(pendingName, pendingCountry); pendingName = ""; pendingCountry = "";
       if (ok) { startApp(); return; }
       renderPickName("That angler name was just taken. Pick another one.");
       return;
@@ -681,7 +730,7 @@ function startApp() {
     const b = document.querySelector("#rc-btn"); if (b) b.hidden = !S.recaps.length;
     if (S.tab === "feed") renderFeedCards();
     if (document.querySelector("#rc-list")) paintRecaps();
-    setTimeout(maybeFriendYear, 2500);
+    setTimeout(maybeFriendYear, 2500); setTimeout(maybeGuide, 1200);
     setTimeout(maybeUnreadBanner, 6000); loadBuddyAccess().then(() => { setTimeout(maybeBuddyPop, 3000); }); setTimeout(maybeBuddyAlert, 16000); setTimeout(maybeSchoolAlert, 24000); if (!S.pondTimer) S.pondTimer = setInterval(() => { maybeBuddyAlert(); maybeSchoolAlert(); }, 20 * 60000);
   }, () => {}));
   unsubs.push(onSnapshot(query(collection(db, "charters"), limit(200)), (sn) => {
@@ -813,7 +862,7 @@ function refreshMe(view) { if (S.tab === "me" && (S.meView === view || S.meView 
 let $screen, $nav;
 function buildShell() {
   $screen = el("div", { class: "screen" });
-  const tabs = [["feed", "Feed", TAB_ICON.feed], ["trade", "Trade", TAB_ICON.trade], ["map", "Map", TAB_ICON.map], ["post", "Post", ICON.plus], ["bite", "Bite", TAB_ICON.bite], ["tours", "Tourneys", TAB_ICON.tours], ["me", "Me", TAB_ICON.me]];
+  const tabs = [["feed", "Feed", TAB_ICON.feed], ["trade", "Trade", TAB_ICON.trade], ["map", "Map", TAB_ICON.map], ["post", "Scan", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg>'], ["bite", "Bite", TAB_ICON.bite], ["tours", "Tourneys", TAB_ICON.tours], ["me", "Me", TAB_ICON.me]];
   $nav = el("nav", { class: "tabs", "aria-label": "Sections" }, el("div", { class: "in" }, tabs.map(([k, label, icon]) =>
     el("button", { class: "tab" + (k === "post" ? " post" : ""), type: "button", "data-tab": k, onclick: () => go(k) },
       k === "post" ? el("span", { class: "bob", html: icon }) : el("span", { html: icon }), label,
@@ -821,7 +870,9 @@ function buildShell() {
   $app.replaceChildren($screen, $nav);
   go(S.tab);
 }
+let scanAuto = true;   // the Scan tab opens the scanner by itself once each time you come to it
 function go(tab) {
+  if (tab !== "post") scanAuto = true;
   if (tab === "me") S.meView = "main";
   if (tab === "trade" && S.tab !== "trade" && S.trade) S.trade.open = null;
   S.tab = tab;
@@ -1750,10 +1801,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 179;
+const APP_VERSION = 182;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15", 180: "2.16", 181: "2.17", 182: "2.18" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -3373,6 +3424,13 @@ function catchCounts(t, p) {
 let tick = null;
 const POST_CROP = { title: "Move your photo", aspects: [["Feed", 0.7]], cover: true, out: 1400, q: 0.74, limit: 330000, useText: "Use this photo" };
 let draftPhoto = "", draftLoc = null, draftSrc = "", draftWhere = "";   // draftSrc: "auto" (found from the typed name) or "manual" (GPS or picked)
+// Points for a scanned catch: 20 for the catch, +25 for a fish you haven't posted before, +20 for a personal best. They count as game XP.
+function scanPoints(species, pb, isNew) {
+  const n = 20 + (isNew ? 25 : 0) + (pb ? 20 : 0);
+  try { setPref("fcxp", String(fcXp() + n)); } catch { /* the game isn't loaded yet */ }
+  return { n, isNew, pb: !!pb };
+}
+const scanPtsText = (r) => `+${r.n} points${r.isNew ? " (new fish!)" : ""}${r.pb ? " (personal best!)" : ""}`;
 // Fish ID: sends the photo to /api/fishid (Cloudflare Workers AI). Stays "not turned on" until that is set up. It is only a best guess.
 async function askFishId(photo) {
   // 5 looks every 12 hours
@@ -3395,18 +3453,18 @@ function openFishScanner(onUse) {
   const close = () => { stop(); bg.remove(); };
   const video = el("video", { autoplay: "", playsinline: "", muted: "", style: "width:100%;height:100%;object-fit:cover;display:block;background:#000" });
   video.muted = true;
-  const live = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;border-radius:16px;background:#000" }, video, el("div", { class: "scan-ov" }, el("i")));
+  const live = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;background:#000" }, video, el("div", { class: "scan-ov" }, el("i")));
   const note = el("p", { class: "muted small", style: "margin:0;text-align:center;color:#cfe" }, "Point the camera at your fish, then tap Scan.");
   const photoIn = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "", onchange: (e) => { const f = e.target.files?.[0]; if (f) readFile(f); e.target.value = ""; } });
   const scanBtn = el("button", { class: "btn wide", type: "button", id: "scan-go", onclick: () => grab() }, "🎯 Scan");
   const useBtn = el("button", { class: "btn wide", type: "button", id: "scan-use", hidden: "", onclick: () => { const r = res, p = shot; close(); onUse(p, r); } }, "Use this fish");
   const againBtn = el("button", { class: "btn ghost", type: "button", id: "scan-again", hidden: "", onclick: () => { shot = ""; res = null; show(); startCam(); } }, "Scan again");
   const closeBtn = el("button", { class: "link", type: "button", id: "scan-x", style: "color:#fff", onclick: close }, "Close");
-  const stage = el("div", { style: "flex:1;min-height:0;display:grid;place-items:center" });
+  const stage = el("div", { style: "position:absolute;inset:0;display:grid;place-items:center" });
   function show() {
     useBtn.hidden = !res || res.isFish === false || !res.species; againBtn.hidden = !shot; scanBtn.hidden = !!shot;
     if (!shot) { stage.replaceChildren(live); note.textContent = "Point the camera at your fish, then tap Scan."; return; }
-    const box = res && res.box, wrap = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;border-radius:16px;background:#000" },
+    const box = res && res.box, wrap = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;background:#000" },
       el("img", { src: shot, alt: "Scanned photo", style: "width:100%;height:100%;object-fit:cover;display:block" }));
     if (busy) wrap.append(el("div", { class: "scan-ov" }, el("i")));
     else if (box) wrap.append(el("div", { id: "scan-box", style: `position:absolute;left:${box[0] * 100}%;top:${box[1] * 100}%;width:${box[2] * 100}%;height:${box[3] * 100}%;border:3px solid #3ab4ff;border-radius:14px;box-shadow:0 0 14px 3px rgba(58,180,255,.85),inset 0 0 14px rgba(58,180,255,.5);pointer-events:none` }));
@@ -3444,9 +3502,10 @@ function openFishScanner(onUse) {
     } catch { note.textContent = "The camera isn't available. Tap Take a photo instead."; photoBtn.hidden = false; }
   }
   const photoBtn = el("button", { class: "btn ghost", type: "button", id: "scan-photo", hidden: "", onclick: () => photoIn.click() }, "📷 Take a photo");
-  const bg = el("div", { class: "game-bg", id: "fish-scanner", style: "z-index:80;background:#06121a;display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box" },
-    el("div", { class: "row spread" }, el("b", { style: "color:#fff" }, "Fish scanner"), closeBtn), stage, note,
-    el("div", { class: "row", style: "gap:10px;flex-wrap:wrap;justify-content:center" }, scanBtn, useBtn, againBtn, photoBtn), photoIn);
+  const top = el("div", { class: "row spread", style: "position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 22px;background:linear-gradient(#000a,#0000)" }, el("b", { style: "color:#fff" }, "Fish scanner"), closeBtn);
+  const bottom = el("div", { style: "position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:30px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#000c)" }, note,
+    el("div", { class: "row", style: "gap:10px;flex-wrap:wrap;justify-content:center" }, scanBtn, useBtn, againBtn, photoBtn));
+  const bg = el("div", { class: "game-bg", id: "fish-scanner", style: "z-index:80;background:#06121a" }, stage, top, bottom, photoIn);
   document.body.append(bg); show(); startCam();
 }
 function viewPost(p) {
@@ -3472,9 +3531,9 @@ function viewPost(p) {
     paintPhoto();
     if (draftPhoto) runId();   // look at the photo while you are filling in the post
   } });
-  const scanBtnPost = el("button", { class: "btn ghost small", type: "button", id: "f-scan", style: "align-self:flex-start", onclick: () => openFishScanner((photo, r) => { draftPhoto = photo; paintPhoto(); runId(r && !r.error ? r : undefined); }) }, "🎯 Scan a fish");
+  const scanBtnPost = el("button", { class: "btn wide", type: "button", id: "f-scan", onclick: () => openFishScanner((photo, r) => { draftPhoto = photo; scanShot = photo; paintPhoto(); runId(r && !r.error ? r : undefined); }) }, "🎯 Scan your fish");
   const idOut = el("div", { id: "fid-out", class: "hint", style: "display:flex;flex-direction:column;gap:6px" });
-  let notFish = false, idRun = 0, autoSp = "";
+  let notFish = false, idRun = 0, autoSp = "", scanShot = "";
   // Looks at the photo by itself as soon as it is picked: fills in the fish, weight and length, and warns if it isn't a fish.
   const scanOn = (on) => { const o = preview.querySelector(".scan-ov"); if (o) o.remove(); if (on && draftPhoto) preview.append(el("div", { class: "scan-ov" }, el("i"))); };
   const runId = async (pre) => {
@@ -3561,7 +3620,8 @@ function viewPost(p) {
     tourHint.textContent = (ph ? `Now: ${ph.name}${ph.where ? " at " + ph.where : ""}${ph.lure ? ". Lure rule: " + ph.lure + " only" : ""}.` : "This catch will count in this tournament.") + (tourSpecies(t).length ? ` Only ${tourSpeciesText(t)} counts.` : "");
   };
   const f = el("form", { novalidate: true, id: "post-form" },
-    el("div", { class: "field" }, el("span", null, "Photo"), preview, el("div", { class: "row", style: "gap:16px" }, removeBtn, resizeBtn), scanBtnPost, idOut,
+    scanBtnPost, el("span", { class: "hint", style: "margin-top:-6px" }, "Scan your fish to fill in the details and earn points. 5 scans every 12 hours."),
+    el("div", { class: "field" }, el("span", null, "Photo (or pick one yourself)"), preview, el("div", { class: "row", style: "gap:16px" }, removeBtn, resizeBtn), idOut,
       el("span", { class: "hint" }, "Fishing photos only. Anything else gets removed and the account can be banned.")),
     vidField(() => { if (draftVid && !draftPhoto) { draftPhoto = draftVid.poster || ""; paintPhoto(); } }),
     el("label", { class: "field" }, el("span", null, "Fish type"),
@@ -3600,6 +3660,7 @@ function viewPost(p) {
     if (!draftPhoto && postMode !== "log") { toast("Add a photo of your fish. Fishing photos only."); return; }
     if (isBad(species, fd.get("lure"), fd.get("spot"), fd.get("city"))) { toast(NO_SLURS); return; }
     if (!lb && !inches && postMode !== "log") { toast("Add a weight or a length."); return; }
+    const scanned = !!scanShot && draftPhoto === scanShot, newSp = !(S.mine || []).some((x) => String(x.species || "").toLowerCase() === species.toLowerCase());
     const dateStr = String(fd.get("date") || localDate(new Date()));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || dateStr > localDate(new Date())) { toast("Pick a date that isn't in the future."); return; }
     const logIt = async () => {
@@ -3609,7 +3670,7 @@ function viewPost(p) {
       await addDoc(collection(db, "users", S.user.uid, "log"), { date: dateStr, count: 1, place: place.slice(0, 60), weather: "", notes: notes.slice(0, 1000), createdAt: serverTimestamp() });
     };
     if (postMode === "log") {
-      try { await logIt(); toast("Saved to your private fishing log."); draftPhoto = ""; draftVid = null; draftLoc = null; draftSrc = ""; draftWhere = ""; go("me"); S.meView = "log"; renderTab(); }
+      try { await logIt(); const sp0 = scanned ? scanPoints(species, false, newSp) : null; toast("Saved to your private fishing log." + (sp0 ? " " + scanPtsText(sp0) : "")); scanShot = ""; draftPhoto = ""; draftVid = null; draftLoc = null; draftSrc = ""; draftWhere = ""; go("me"); S.meView = "log"; renderTab(); }
       catch (err) { toast(errText(err)); }
       return;
     }
@@ -3678,11 +3739,13 @@ function viewPost(p) {
       draftPhoto = ""; draftVid = null; draftLoc = null; draftSrc = ""; draftWhere = "";
       if (postMode === "both") { try { await logIt(); } catch { /* the post is already up */ } }
       notifyFriends("post", { species });
-      if (pb) celebrate(species, sizeText({ lb, inches })); else toast(pinFailed ? `Posted your ${species}, but the map pin didn't save.` : pin ? `Posted your ${species} and put it on the map!` : `Posted your ${species}!`);
+      const spp = scanned ? scanPoints(species, !!pb, newSp) : null; scanShot = "";
+      if (pb) { celebrate(species, sizeText({ lb, inches })); if (spp) setTimeout(() => toast(scanPtsText(spp)), 1800); } else toast((pinFailed ? `Posted your ${species}, but the map pin didn't save.` : pin ? `Posted your ${species} and put it on the map!` : `Posted your ${species}!`) + (spp ? " " + scanPtsText(spp) : ""));
       go("feed");
     } catch (err) { toast(errText(err)); btn.disabled = false; btn.textContent = postLabel(); }
   });
-  p.append(el("h1", null, "Post a catch"), f);
+  p.append(el("h1", null, "Scan your catch"), f);
+  if (scanAuto && !draftPhoto) { scanAuto = false; setTimeout(() => { if (S.tab === "post" && !document.getElementById("fish-scanner")) scanBtnPost.click(); }, 250); }
 }
 
 /* ======================= NOTIFICATIONS (outside the app) ======================= */
@@ -6658,6 +6721,7 @@ function viewMe(p) {
       isInstalled() ? null : el("button", { class: "btn share-btn", type: "button", id: "me-install", onclick: installApp }, "📲 Download the app"),
 ),
     el("div", { class: "me-bars" },
+      bar("me-guide", "📖", "App guide", "How to use Weigh-In", () => openGuide()),
       bar("me-licence", "🪪", "My licence", (() => { const n = permitsGet().filter((x) => x.id && permitPicGet(x.id)).length; return n ? (n === 1 ? "Show my picture" : `${n} pictures`) : "Add a picture"; })(), openLicence),
       bar("me-friends", "💬", "Chat", unread ? `${unread} new` : "Friends and messages", open("friends"), !!unread),
       bar("me-school", sr.icon, "Fishing school", `${sr.title} · ${sch().xp} XP`, () => { S.sch = { v: "home" }; S.meView = "school"; renderTab(); }),
