@@ -1747,10 +1747,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 174;
+const APP_VERSION = 176;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -7098,7 +7098,7 @@ function openInstallHelp() {
 
 /* ======================= SEASONS ======================= */
 const SEASONS = {
-  winter: { n: "Winter", icon: "❄️", hi: "Happy Winter!", msg: "The lakes are frozen. Try ice fishing in Lake Duel." },
+  winter: { n: "Winter", icon: "❄️", hi: "Happy Winter!", msg: "Cold, snowy water. Fish bite slowly and fight hard." },
   spring: { n: "Spring", icon: "🌷", hi: "Happy Spring!", msg: "Fish are waking up. Bass and crappie are biting in Lake Duel." },
   summer: { n: "Summer", icon: "☀️", hi: "Happy Summer!", msg: "Long days on the water. Catfish and bluegill love the heat." },
   fall: { n: "Fall", icon: "🍂", hi: "Happy Fall!", msg: "Cooler water has walleye and pike feeding hard." } };
@@ -7823,7 +7823,7 @@ function openFishGame() {
     const lv = fcLevel(), xp = fcXp(), lo = 40 * (lv - 1) ** 2, hi = 40 * lv ** 2, dex = fcDex(), coins = fcCoins(), lvs = fcLureLv();
     const names = Object.keys(FC_FISH), bag = fcBag().sort((a, b) => (b.k - a.k) || (sellValue(b) - sellValue(a))), fr = friends();
     const sellable = bag.filter((e) => !e.k);
-    const L0 = FC_LOCS.find((l) => l.id === loc), ice = fcIce(L0), se = fcSeason(), poolL0 = ice ? [...L0.fish, ...FC_ICE_EXTRA.filter((x) => !L0.fish.includes(x))] : L0.fish;
+    const L0 = FC_LOCS.find((l) => l.id === loc), ice = false, cold = fcIce(L0), se = fcSeason(), poolL0 = L0.fish;
     box.replaceChildren(...[
       el("div", { class: "row spread" }, el("h1", null, "Lake Duel"), el("button", { class: "link", type: "button", onclick: close }, "Close")),
       el("div", { class: "fc-card hero" }, el("div", { class: "row spread" }, el("b", null, "Level " + lv + " · " + fcTitle(lv)), el("b", { id: "fc-coins" }, "🪙 " + coins)),
@@ -7834,13 +7834,13 @@ function openFishGame() {
       el("div", { class: "chips fc-tabs", role: "group", "aria-label": "Game sections" }, [["play", "Fish"], ["events", "Tournaments"], ["rank", "Leaderboard"], ...(buddyAllowed() ? [["buddy", "My angler"]] : []), ["pond", "My pond"], ["market", "Market"], ["shop", "Tackle shop"], ["me", "Progress"]].map(([id, n]) => el("button", { class: "chip", type: "button", "data-tab": id, "aria-pressed": String(tab === id), onclick: () => setTab(id) }, n))),
       tab === "play" && [
       (() => { const owned = FC_GEAR.filter((it) => fcUp(it.id)); return owned.length ? el("p", { class: "muted small" }, "Your gear: " + owned.map((it) => it.icon + " " + fcGearName(it)).join(" · ")) : null; })(),
-      el("div", { class: "fc-card season-note" }, el("b", null, SEASONS[se].icon + " " + SEASONS[se].hi), el("span", { class: "muted small" }, SEASONS[se].msg + (se === "winter" ? " On frozen water you fish through a hole with ice lures, and you can catch perch, whitefish and burbot." : ""))),
+      el("div", { class: "fc-card season-note" }, el("b", null, SEASONS[se].icon + " " + SEASONS[se].hi), el("span", { class: "muted small" }, SEASONS[se].msg + (se === "winter" ? " Winter fish take a lot longer to bite and fight harder." : ""))),
       el("h2", null, "Water"),
       el("select", { id: "fc-water", "aria-label": "Pick the water to fish", style: "width:100%;padding:12px;font-size:1rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)", onchange: (e) => { loc = e.target.value; setPref("fcloc", loc); note = ""; draw(); } },
         FC_LOCS.map((l) => { const needLic = (l.lic || 0) > fcUp("license"), shut = needLic || l.lvl > lv;
-          return el("option", { value: l.id, disabled: shut ? "" : null, selected: loc === l.id ? "" : null }, `${l.n}  ${"★".repeat(l.stars)}${l.salt ? " · salt" : ""}${fcIce(l) ? " · frozen" : ""}${shut ? (l.lvl > lv ? "  🔒 Lv " + l.lvl : l.lic === 2 ? "  🔒 Saltwater permit" : "  🔒 Licence") : ""}`); })),
-      el("p", { class: "muted small" }, `${L0.salt ? "Salt water. " : ice ? "Frozen water. You are ice fishing. " : "Fresh water. "}Fight: ${"★".repeat(L0.stars)}${"☆".repeat(5 - L0.stars)}. Fish here: ${poolL0.map((n) => (dex[n] ? n : "???")).join(", ")}.`),
-      el("h2", null, ice ? "Ice lure" : "Lure"),
+          return el("option", { value: l.id, disabled: shut ? "" : null, selected: loc === l.id ? "" : null }, `${l.n}  ${"★".repeat(l.stars)}${l.salt ? " · salt" : ""}${fcIce(l) ? " · cold" : ""}${shut ? (l.lvl > lv ? "  🔒 Lv " + l.lvl : l.lic === 2 ? "  🔒 Saltwater permit" : "  🔒 Licence") : ""}`); })),
+      el("p", { class: "muted small" }, `${L0.salt ? "Salt water. " : cold ? "Cold winter water. Fish are slow to bite and fight hard. " : "Fresh water. "}Fight: ${"★".repeat(L0.stars)}${"☆".repeat(5 - L0.stars)}. Fish here: ${poolL0.map((n) => (dex[n] ? n : "???")).join(", ")}.`),
+      el("h2", null, "Lure"),
       el("p", { class: "muted small" }, fcOwnLures().length < FC_LURES.length ? "You only have the lures you've bought. Buy more in the Tackle shop." : "You own every lure."),
       el("div", { class: "chips" }, FC_LURES.filter(([id]) => fcOwnLures().includes(id)).map(([id]) => [id, fcLureName(id, ice)]).map(([id, n]) => el("button", { class: "chip", type: "button", "aria-pressed": String(lure === id), onclick: () => { lure = id; setPref("fclure", id); draw(); } }, n + FC_LURE_TAG[lvs[id] || 0]))),
       el("button", { class: "btn wide", type: "button", id: "fc-free", onclick: () => playClash("free", loc, lure, draw) }, "Go fishing"),
@@ -7984,47 +7984,18 @@ function openFishGame() {
   fcFlush().then(fcClaim).then((notes) => { if (notes.length) { note = [note, ...notes].filter(Boolean).join("  ·  "); draw(); fcPublish(); } }).catch(() => { /* offline */ });
 }
 
-/* ---- Ice fishing: walk out onto the frozen lake and pick where to drill your hole. Near the shore is shallow (small fish), the middle is mixed, far out is deep (bigger fish, slower bites). ---- */
-const ICE_ZONES = { shallow: ["Shallows", "Lots of small panfish."], mid: ["Mid lake", "A mix of fish."], deep: ["Deep basin", "Fewer bites, but bigger fish."] };
-function playClash(mode, locId, lureIdIn, onExit, duel) {
-  const Lx = FC_LOCS.find((l) => l.id === locId);
-  S.iceZone = "";
-  if (Lx && fcIce(Lx) && (mode === "free" || mode === "duel")) { iceWalk(() => playClashGo(mode, locId, lureIdIn, onExit, duel)); return; }
-  playClashGo(mode, locId, lureIdIn, onExit, duel);
-}
-function iceWalk(go) {
-  let zone = "";
-  const close = () => bg.remove();
-  const guy = el("div", { style: "position:absolute;left:50%;bottom:6px;font-size:2rem;transform:translateX(-50%);transition:left 1.2s linear,bottom 1.2s linear;z-index:2" }, "🧍");
-  const hole = el("div", { style: "position:absolute;font-size:1.6rem;display:none;transform:translate(-50%,50%);z-index:1" }, "🕳️");
-  const msg = el("p", { class: "muted", style: "margin:0;text-align:center", role: "status" }, "Tap the ice to walk out and pick your spot.");
-  const goBtn = el("button", { class: "btn wide", type: "button", id: "ice-go", disabled: "", onclick: () => { S.iceZone = zone; close(); go(); } }, "Start fishing");
-  const lake = el("div", { id: "ice-lake", style: "position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(0deg,#cfe3f0 0%,#e8f3fa 45%,#f7fbff 100%);border:2px solid #9bb8cc;touch-action:manipulation",
-    onclick: (e) => {
-      const r = lake.getBoundingClientRect(), x = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width)), y = Math.max(0.05, Math.min(0.92, 1 - (e.clientY - r.top) / r.height));
-      zone = y < 0.33 ? "shallow" : y < 0.66 ? "mid" : "deep";
-      guy.style.left = (x * 100) + "%"; guy.style.bottom = (y * 100) + "%"; hole.style.display = "none"; goBtn.disabled = true; msg.textContent = "Walking out…";
-      setTimeout(() => { hole.style.left = (x * 100) + "%"; hole.style.bottom = (y * 100 - 4) + "%"; hole.style.display = "block"; msg.textContent = "Drilling…"; }, 1250);
-      setTimeout(() => { msg.replaceChildren(el("b", null, "🕳️ " + ICE_ZONES[zone][0] + ". "), ICE_ZONES[zone][1]); goBtn.disabled = false; }, 2300);
-    } },
-    el("div", { style: "position:absolute;left:0;right:0;top:33%;border-top:1px dashed rgba(90,130,160,.35)", "aria-hidden": "true" }), el("div", { style: "position:absolute;left:0;right:0;top:66%;border-top:1px dashed rgba(90,130,160,.35)", "aria-hidden": "true" }),
-    el("span", { style: "position:absolute;right:8px;top:6px;font-size:.75rem;color:#4a6a80" }, "Deep"), el("span", { style: "position:absolute;right:8px;top:36%;font-size:.75rem;color:#4a6a80" }, "Mid lake"), el("span", { style: "position:absolute;right:8px;bottom:6px;font-size:.75rem;color:#4a6a80" }, "Shallows · shore"),
-    hole, guy);
-  const bg = el("div", { class: "sheet-bg", id: "ice-walk", onclick: (e) => { if (e.target === bg) close(); } },
-    el("div", { class: "sheet", role: "dialog", "aria-label": "Walk out on the ice", style: "height:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));gap:12px" },
-      el("div", { class: "row spread" }, el("h2", { style: "margin:0" }, "❄️ Pick your hole"), el("button", { class: "link", type: "button", onclick: close }, "Cancel")), lake, msg, goBtn));
-  document.body.append(bg);
-}
+/* ---- Winter: no ice fishing any more. Freshwater is cold and snowy, fish bite slowly and fight harder. ---- */
+function playClash(mode, locId, lureIdIn, onExit, duel) { playClashGo(mode, locId, lureIdIn, onExit, duel); }
 function playClashGo(mode, locId, lureIdIn, onExit, duel) {
   const lureId = mode === "friend" && duel.lure ? duel.lure : lureIdIn, baseLure = LURE_LIKE[lureId] || lureId;
   const L = FC_LOCS.find((l) => l.id === locId) || FC_LOCS[0], K = L.like || L.id, HR = window.__hr ?? new Date().getHours(), TOD = HR >= 21 || HR < 5 ? "night" : HR >= 17 ? "dusk" : HR < 8 ? "dawn" : "day";
-  const G = fcGear(), lureLv = fcLureLv()[lureId] || 0, ICE = fcIce(L), SEA = fcSeason();
+  const G = fcGear(), lureLv = fcLureLv()[lureId] || 0, WIN = fcIce(L), SEA = fcSeason();
   const upHook = fcUp("hook"), upNet = fcUp("net");
   const upBait = fcUp("bait");                                       // scent speeds up bites
   const upCharm = fcUp("charm") + 0.7 * fcUp("tackle");            // the right lure works like luck
   const upBoat = fcUp("waders");                                    // wading gets you to better water
   const upFinder = fcUp("glasses");                                // glasses let you see into the water
-  const BITE_WINDOW = 0.95 * (1 + 0.3 * upHook);
+  const BITE_WINDOW = (WIN ? 0.62 : 0.95) * (1 + 0.3 * upHook);
   fcMarkPlace(L.id);
   const canvas = el("canvas", { class: "game-canvas", role: "img", "aria-label": "Fishing game. Tap to cast and hook. Hold to reel. Let go when the fish runs." });
   let ctx = canvas.getContext("2d", { alpha: false });
@@ -8116,14 +8087,14 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     const every = (lo, hi, fn) => { const go = () => { if (amb !== me) return; fn(); me.timers.push(setTimeout(go, (lo + Math.random() * (hi - lo)) * 1000)); }; me.timers.push(setTimeout(go, Math.random() * lo * 1000)); };
     const salt = !!L.salt, night = TOD === "night", still = K === "pond" || K === "lake" || K === "reservoir" || K === "creek";
     // water
-    if (!ICE) {
+    {
       if (salt) layer("lowpass", 650, 0.7, 0.8, 0.1, 0.9);                                                   // waves, about every 10 seconds
       else if (K === "river") { layer("lowpass", 1500, 0.6, 0.7, 0.05, 0.2); layer("highpass", 2600, 0.5, 0.1, 0.2, 0.5); }   // rushing
       else { layer("lowpass", 520, 0.6, 0.5, 0.16, 0.7); layer("highpass", 1900, 0.5, 0.045, 0.3, 1); }       // little laps against the shore
     }
     // wind in the trees (stronger in fall and winter)
     if (!salt || K === "bay") layer("bandpass", 480, 0.8, SEA === "winter" ? 0.5 : SEA === "fall" ? 0.4 : SEA === "spring" ? 0.22 : 0.16, 0.07, 0.8);
-    if (ICE) layer("lowpass", 240, 0.6, 0.38, 0.05, 0.7);
+    if (WIN) layer("lowpass", 240, 0.6, 0.38, 0.05, 0.7);
     // birds
     const bird = () => {
       const k = Math.random(), base = 2300 + Math.random() * 1700;
@@ -8139,7 +8110,7 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     const plop = () => tone("sine", 520, 140, 0.14, 0.07);
     const creak = () => { tone("sawtooth", 95, 42, 0.8, 0.03); tone("sine", 1900, 1500, 0.22, 0.018, 0.4); };
     if (salt) every(5, 14, gull);
-    else if (ICE) { every(9, 20, creak); every(16, 34, caw); if (!night) every(14, 30, bird); }
+    else if (WIN) { every(16, 34, caw); if (!night) every(14, 30, bird); }
     else if (night) { every(7, 16, owl); if (SEA !== "winter") every(2.5, 6, cricket); if (still && (SEA === "spring" || SEA === "summer")) every(4, 9, frog); }
     else {
       if (SEA === "spring") every(TOD === "dawn" ? 0.8 : 1.4, TOD === "dawn" ? 3 : 4.5, bird);
@@ -8179,7 +8150,7 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     D.streaks = Array.from({ length: 10 }, () => ({ x: r() * w, y: y0 + 30 + r() * (H - y0) * 0.8, l: 30 + r() * 70, v: 20 + r() * 30 }));
     D.pebbles = Array.from({ length: 18 }, () => ({ x: r() * w, y: H * 0.915 + r() * H * 0.07, s: 1.5 + r() * 3.5, c: r() }));
     D.far = Array.from({ length: 18 }, (_, i) => ({ x: i * w / 17 + r() * 8, h: 8 + r() * 16 }));
-    if (ICE && D.pads.length < 4) for (let i = 0; i < 5; i++) D.pads.push({ x: r() * w, y: y0 + 60 + r() * H * 0.5, s: 14 + r() * 16 });      // chunks of floating ice
+    if (WIN && D.pads.length < 4) for (let i = 0; i < 5; i++) D.pads.push({ x: r() * w, y: y0 + 60 + r() * H * 0.5, s: 14 + r() * 16 });      // chunks of floating ice
     return D;
   }
   resize(); addEventListener("resize", resize);
@@ -8191,8 +8162,8 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
   const setSt = (s) => { st = s; bg.dataset.state = s; };
   setSt("cast");
   const pickFish = (rand = Math.random) => {
-    const pool = ICE ? [...L.fish, ...FC_ICE_EXTRA.filter((x) => !L.fish.includes(x))] : L.fish, bo = FC_SEASON_BOOST[SEA] || {};
-    const ws = pool.map((n) => (FC_FISH[n].w[lureId] ?? FC_FISH[n].w[LURE_LIKE[lureId]] ?? 1) * (bo[n] || 1) * (ICE && S.iceZone === "shallow" ? (FC_FISH[n].max <= 4 ? 2 : 0.7) : ICE && S.iceZone === "deep" ? (FC_FISH[n].max >= 10 ? 1.8 : 0.6) : 1) * (FC_FISH[n].rare != null ? FC_FISH[n].rare * (1 + 0.08 * upBoat) : 1)); let r = rand() * ws.reduce((a, b) => a + b, 0), i = 0;
+    const pool = L.fish, bo = FC_SEASON_BOOST[SEA] || {};
+    const ws = pool.map((n) => (FC_FISH[n].w[lureId] ?? FC_FISH[n].w[LURE_LIKE[lureId]] ?? 1) * (bo[n] || 1) * 1 * (FC_FISH[n].rare != null ? FC_FISH[n].rare * (1 + 0.08 * upBoat) : 1)); let r = rand() * ws.reduce((a, b) => a + b, 0), i = 0;
     for (; i < ws.length - 1; i++) { if ((r -= ws[i]) <= 0) break; }
     return pool[i];
   };
@@ -8215,7 +8186,7 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     fcStat("casts", 1); castAt = performance.now(); landed = false;
     // every cast is different: some fish are quick, most take a normal wait, some make you sit a long while
     const mood = Math.random(), base = mood < 0.15 ? 3.5 + Math.random() * 2.5 : mood < 0.6 ? 6.5 + Math.random() * 5 : 11 + Math.random() * 9;
-    timer = Math.min(30, (base + target.q * 9 * (1 - 0.1 * lureLv))) * Math.max(0.35, 1 - 0.15 * upBait); nearUntil = 0;
+    timer = Math.min(WIN ? 75 : 30, (base + target.q * 9 * (1 - 0.1 * lureLv))) * Math.max(0.35, 1 - 0.15 * upBait) * (WIN ? 2.6 : 1); nearUntil = 0;
     { // if the lure lands right on top of a fish, it sometimes eats it straight away
       const tl = (performance.now() + 650) / 1000, bp = bobber();
       for (const sh of deco.shadows) { const sx = ((sh.x + tl * sh.v) % (W + 80) + W + 80) % (W + 80) - 40;
@@ -8223,7 +8194,7 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     setSt("wait"); tick(700, 0.2, 0.25, 1); rip.push({ ...bobber(), a: 1 }); }
   function hook() {
     fish = target.n; weight = target.w; const f = FC_FISH[fish];
-    F = fcNewFight(Math.min(1.25, 0.3 + 0.7 * Math.pow(target.q, 0.85) + L.hard + (f.pow || 0))); F.jumpY = 0; F.off = 0; F.dir = 1; bg.dataset.phase = F.ph; setSt("fight"); tick(900, 0.25, 0.08);
+    F = fcNewFight(Math.min(1.25, 0.3 + 0.7 * Math.pow(target.q, 0.85) + L.hard + (f.pow || 0) + (WIN ? 0.22 : 0))); F.jumpY = 0; F.off = 0; F.dir = 1; bg.dataset.phase = F.ph; setSt("fight"); tick(900, 0.25, 0.08);
   }
   const hooks = { phase: (n) => { bg.dataset.phase = n; if (n === "jump") { splash(0.9); tick(450, 0.3, 0.3, 1); } if (n === "run") clickAcc = 0; } };
   function splash(k) { const b = fightPos(); for (let i = 0; i < 14 * k; i++) drops.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 160, vy: -80 - Math.random() * 140, a: 1 }); rip.push({ x: b.x, y: b.y, a: 1 }); }
@@ -8367,7 +8338,6 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
   }
   function drawLure(id, x, y, k, now) {
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.globalAlpha = 0.92;
-    if (ICE) { iceLure(id, now); ctx.restore(); return; }
     if (id === "spinner") { const w = 5 + Math.abs(Math.sin(now / 70)) * 5;
       ctx.fillStyle = "#c8d0d4"; ctx.beginPath(); ctx.ellipse(0, 6, 3, 8, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#e9c46a"; ctx.beginPath(); ctx.ellipse(w * 0.2, -2, w, 6, Math.sin(now / 90) * 0.5, 0, 7); ctx.fill();
@@ -8387,7 +8357,7 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
   function buildLayers() {
     const y0 = wy(), D = deco, t = 0, main = ctx, la = mkLayer(), lb = mkLayer(), lc = mkLayer(), ld = mkLayer(), lr = mkLayer();
     ctx = la.x;
-    const SKY = TOD === "night" ? ["#060b22", "#2a4270"] : TOD === "dusk" ? ["#ff8f5a", "#ffd6a0"] : TOD === "dawn" ? ["#f4a9c0", "#ffe4c6"] : ICE ? ["#b3c6da", "#ebf1f7"] : L.sky;
+    const SKY = TOD === "night" ? ["#060b22", "#2a4270"] : TOD === "dusk" ? ["#ff8f5a", "#ffd6a0"] : TOD === "dawn" ? ["#f4a9c0", "#ffe4c6"] : WIN ? ["#b3c6da", "#ebf1f7"] : L.sky;
     let g = ctx.createLinearGradient(0, 0, 0, y0); g.addColorStop(0, SKY[0]); g.addColorStop(1, SKY[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, y0);
     if (TOD === "night") {
       for (let i = 0; i < 40; i++) { const sx = rnd(i * 3) * W, sy = rnd(i * 3 + 1) * y0 * 0.85; ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * Math.abs(Math.sin(t * 1.2 + i))})`; ctx.fillRect(sx, sy, 1.6, 1.6); }
@@ -8398,11 +8368,11 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
       const sg = ctx.createRadialGradient(W * 0.8, sy, 4, W * 0.8, sy, warm ? 95 : 70); sg.addColorStop(0, warm ? "rgba(255,226,170,1)" : "rgba(255,246,200,1)"); sg.addColorStop(0.25, warm ? "rgba(255,170,100,.8)" : "rgba(255,236,170,.8)"); sg.addColorStop(1, "rgba(255,200,120,0)"); ctx.fillStyle = sg; ctx.fillRect(W * 0.8 - 100, sy - 100, 200, 200);
     }
     ctx = lb.x;
-    for (const hl of D.hills) { ctx.fillStyle = ICE ? ["rgba(232,240,247,.75)", "rgba(205,219,231,.85)", "rgba(228,237,245,.97)"][D.hills.indexOf(hl)] || "#e6edf3" : hl.col; ctx.beginPath(); ctx.moveTo(0, y0); hl.pts.forEach(([x, y], i) => { if (i === 0) ctx.lineTo(x, y); else { const [px, py] = hl.pts[i - 1]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); } }); ctx.lineTo(W, y0); ctx.closePath(); ctx.fill(); }
+    for (const hl of D.hills) { ctx.fillStyle = WIN ? ["rgba(232,240,247,.75)", "rgba(205,219,231,.85)", "rgba(228,237,245,.97)"][D.hills.indexOf(hl)] || "#e6edf3" : hl.col; ctx.beginPath(); ctx.moveTo(0, y0); hl.pts.forEach(([x, y], i) => { if (i === 0) ctx.lineTo(x, y); else { const [px, py] = hl.pts[i - 1]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); } }); ctx.lineTo(W, y0); ctx.closePath(); ctx.fill(); }
     if (!L.salt) { ctx.fillStyle = "rgba(50,88,72,.55)"; for (const f of D.far) { ctx.beginPath(); ctx.moveTo(f.x - 7, y0); ctx.lineTo(f.x, y0 - f.h); ctx.lineTo(f.x + 7, y0); ctx.fill(); } }
     for (const tr of D.trees) { const base = y0 + 2;
       if (tr.palm) { const tx = tr.x + (tr.k - 0.5) * 30, ty = base - tr.h; ctx.strokeStyle = "#6b4f2c"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(tr.x, base); ctx.quadraticCurveTo(tr.x + (tr.k - 0.5) * 14, base - tr.h * 0.5, tx, ty); ctx.stroke(); ctx.strokeStyle = "#2f8a46"; ctx.lineWidth = 3; for (let i = 0; i < 7; i++) { const ang = -Math.PI / 2 + (i - 3) * 0.55; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(ang) * 22, ty + Math.sin(ang) * 22 - 6, tx + Math.cos(ang) * 38, ty + Math.sin(ang) * 38 + 10 + Math.sin(t * 1.5 + i) * 2); ctx.stroke(); } continue; }
-      const pal = ICE ? ["#d9e5ee", "#f5f9fc", "#a8bccb"] : SEA === "fall" && !L.salt ? ["#b5581f", "#e39a32", "#82391a"] : SEA === "spring" && !L.salt ? ["#4f9a55", "#8fd08a", "#38753f"] : K === "river" ? ["#2f5a3a", "#427a52", "#24472e"] : K === "lake" ? ["#244b36", "#33694c", "#1b3a2a"] : ["#3d7a42", "#5fa75c", "#2f6334"], dark = tr.k > 0.5 ? pal[0] : pal[2];
+      const pal = WIN ? ["#d9e5ee", "#f5f9fc", "#a8bccb"] : SEA === "fall" && !L.salt ? ["#b5581f", "#e39a32", "#82391a"] : SEA === "spring" && !L.salt ? ["#4f9a55", "#8fd08a", "#38753f"] : K === "river" ? ["#2f5a3a", "#427a52", "#24472e"] : K === "lake" ? ["#244b36", "#33694c", "#1b3a2a"] : ["#3d7a42", "#5fa75c", "#2f6334"], dark = tr.k > 0.5 ? pal[0] : pal[2];
       ctx.fillStyle = "rgba(10,30,20,.25)"; ctx.beginPath(); ctx.ellipse(tr.x, base + 1, 9 + tr.k * 5, 2.5, 0, 0, 7); ctx.fill();
       if (tr.pine) {
         ctx.fillStyle = "#4a3523"; ctx.fillRect(tr.x - 2, base - tr.h * 0.32, 4, tr.h * 0.32 + 1); ctx.fillStyle = "#35261a"; ctx.fillRect(tr.x, base - tr.h * 0.32, 2, tr.h * 0.32 + 1);
@@ -8419,7 +8389,7 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fillRect(0, y0, W, 18);
     const hz = ctx.createLinearGradient(0, y0 - 26, 0, y0 + 40); hz.addColorStop(0, "rgba(255,255,255,0)"); hz.addColorStop(0.45, "rgba(255,255,255,.3)"); hz.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = hz; ctx.fillRect(0, y0 - 26, W, 66);
     ctx = ld.x;
-    if (ICE) {      // a hole cut in the ice: thick white ice all around, dark water in the middle
+    if (false) {      // (old ice hole, no longer used) thick white ice all around, dark water in the middle
       const ty = y0 + (H * 0.9 - y0) * 0.07, bx0 = W * 0.04, bx1 = W * 0.96, byy = H * 0.9 - 6, rad = 46;
       const rr = () => { ctx.moveTo(bx0 + rad, ty); ctx.arcTo(bx1, ty, bx1, byy, rad); ctx.arcTo(bx1, byy, bx0, byy, rad); ctx.arcTo(bx0, byy, bx0, ty, rad); ctx.arcTo(bx0, ty, bx1, ty, rad); ctx.closePath(); };
       ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, H - y0); rr();
@@ -8432,8 +8402,8 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     }
     const vg = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.25, W / 2, H * 0.5, H * 0.8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, K === "ocean" ? "rgba(0,10,30,.45)" : "rgba(0,15,25,.3)"); ctx.fillStyle = vg; ctx.fillRect(0, y0, W, H - y0);
     // bank
-    const by = H * 0.9; g = ctx.createLinearGradient(0, by, 0, H); g.addColorStop(0, ICE ? "#eef4f8" : L.salt ? "#e5d3a1" : "#7a6440"); g.addColorStop(1, ICE ? "#cfdce6" : L.salt ? "#c3ac75" : "#5a4a2e"); ctx.fillStyle = g; ctx.fillRect(0, by, W, H - by);
-    ctx.fillStyle = ICE ? "#f7fafc" : L.salt ? "#cdb97f" : "#8a6a3c"; ctx.beginPath(); ctx.moveTo(0, by + 4); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, by - 2 + Math.sin(x * 0.2) * 3); ctx.lineTo(W, by + 8); ctx.lineTo(0, by + 8); ctx.fill();
+    const by = H * 0.9; g = ctx.createLinearGradient(0, by, 0, H); g.addColorStop(0, WIN ? "#eef4f8" : L.salt ? "#e5d3a1" : "#7a6440"); g.addColorStop(1, WIN ? "#cfdce6" : L.salt ? "#c3ac75" : "#5a4a2e"); ctx.fillStyle = g; ctx.fillRect(0, by, W, H - by);
+    ctx.fillStyle = WIN ? "#f7fafc" : L.salt ? "#cdb97f" : "#8a6a3c"; ctx.beginPath(); ctx.moveTo(0, by + 4); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, by - 2 + Math.sin(x * 0.2) * 3); ctx.lineTo(W, by + 8); ctx.lineTo(0, by + 8); ctx.fill();
     ctx.fillStyle = L.salt ? "#8c8272" : "#6b4a2a"; ctx.fillRect(0, by - 10, W * 0.2, 7); for (let i = 0; i < 5; i++) ctx.fillRect(i * W * 0.045, by - 2, 5, 22); ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0, by - 3, W * 0.2, 2);
     ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, by - 3 + Math.sin(x * 0.1 + t * 2) * 1.5); ctx.stroke();
     ctx.fillStyle = "rgba(0,0,0,.28)"; for (let i = 0; i < 6; i++) ctx.fillRect(W * 0.02 + i * W * 0.032, by - 10, 1.5, 7);
@@ -8475,16 +8445,16 @@ function playClashGo(mode, locId, lureIdIn, onExit, duel) {
     // caustics: moving net of light on the bottom of shallow water
     if (Q < 1 && !(K === "ocean" || L.big)) { ctx.strokeStyle = "rgba(255,255,230,.07)"; ctx.lineWidth = 1.5; for (let i = 0; i < 9; i++) { const cy2 = H * 0.62 + i * (H * 0.3 / 9); ctx.beginPath(); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, cy2 + Math.sin(x / 22 + t * 1.2 + i * 1.9) * 5 + Math.cos(x / 41 - t * 0.8 + i) * 4); ctx.stroke(); } }
     if (K === "river") for (const sk of D.streaks) { const sx = ((sk.x + t * sk.v) % (W + 140)) - 70; ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sk.y); ctx.lineTo(sx + sk.l, sk.y + 1); ctx.stroke(); }
-    for (const p of D.pads) { ctx.fillStyle = ICE ? "#eaf4f9" : "#3e8a45"; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s, p.s * 0.45, 0, 0.3, Math.PI * 2 - 0.1); ctx.lineTo(p.x, p.y); ctx.fill(); if (p.s > 22 && !ICE) { ctx.fillStyle = "#f6b6cc"; ctx.beginPath(); ctx.arc(p.x + 3, p.y - 3, 4, 0, 7); ctx.fill(); } }
+    for (const p of D.pads) { ctx.fillStyle = WIN ? "#eaf4f9" : "#3e8a45"; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s, p.s * 0.45, 0, 0.3, Math.PI * 2 - 0.1); ctx.lineTo(p.x, p.y); ctx.fill(); if (p.s > 22 && !WIN) { ctx.fillStyle = "#f6b6cc"; ctx.beginPath(); ctx.arc(p.x + 3, p.y - 3, 4, 0, 7); ctx.fill(); } }
     for (const rk of D.rocks) { ctx.fillStyle = "#59666b"; ctx.beginPath(); ctx.ellipse(rk.x, rk.y, rk.s, rk.s * 0.55, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(rk.x - rk.s, rk.y - 1, rk.s * 2, 2); }
     if (Q < 2) for (const s of D.sparkles) { const a = Math.max(0, Math.sin(t * 2 + s.ph)); if (a > 0.6) { ctx.fillStyle = `rgba(255,255,255,${(a - 0.6) * 1.6})`; ctx.fillRect(s.x - 4, s.y, 8, 1.5); } }
     ctx.lineCap = "round";
     for (const [wi, wd] of D.weeds.entries()) { if (Q >= 2 && wi % 2) continue; const bx = wd.x, b0 = H * 0.9; ctx.strokeStyle = L.salt ? (wd.k < 0.5 ? "rgba(214,98,84,.32)" : "rgba(30,110,70,.32)") : "rgba(20,70,40,.34)"; ctx.lineWidth = 3 + wd.k * 3; ctx.beginPath(); ctx.moveTo(bx, b0); ctx.bezierCurveTo(bx + Math.sin(t * 1.1 + wd.ph) * 10, b0 - wd.h * 0.35, bx - Math.sin(t * 1.3 + wd.ph) * 10, b0 - wd.h * 0.7, bx + Math.sin(t * 1.2 + wd.ph) * 14, b0 - wd.h); ctx.stroke(); }
     if (Q < 2) for (const [bi, bb] of D.bubbles.entries()) { if (Q && bi % 2) continue; const yy = (((bb.y - t * bb.v) % (H - y0)) + (H - y0)) % (H - y0) + y0; ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.beginPath(); ctx.arc(bb.x + Math.sin(t + bb.y) * 4, yy, bb.s, 0, 7); ctx.fill(); }
     blit(LAY.d);
-    if (!L.salt && !ICE) { ctx.strokeStyle = "#3d6a2b"; ctx.lineWidth = 1.5; for (let x = 4; x < W; x += (Q ? 18 : 9)) { const hh = 6 + ((x * 7) % 9); ctx.beginPath(); ctx.moveTo(x, by + 2); ctx.lineTo(x + Math.sin(t * 2 + x) * 2, by - hh); ctx.stroke(); } }
-    for (const r of (ICE ? [] : D.reeds)) { const sway = Math.sin(t * 1.4 + r.ph) * 4, rx = r.x, ry = by + 2; ctx.strokeStyle = L.salt ? "#9aa24f" : "#3f6a2c"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + sway * 0.5, ry - r.h * 0.5, rx + sway, ry - r.h); ctx.stroke(); if (r.cat && !L.salt) { ctx.fillStyle = "#6a4528"; ctx.beginPath(); ctx.ellipse(rx + sway, ry - r.h - 5, 3, 8, 0, 0, 7); ctx.fill(); } }
-    if (ICE) { if (!flakes) flakes = Array.from({ length: Q >= 2 ? 28 : Q ? 50 : 85 }, (_, i) => ({ x: rnd(i * 3 + 11), y: rnd(i * 3 + 12), s: 1 + rnd(i * 3 + 13) * 2.2, v: 0.03 + rnd(i * 3 + 14) * 0.07, d: rnd(i * 3 + 15) * 6.28 }));
+    if (!L.salt && !WIN) { ctx.strokeStyle = "#3d6a2b"; ctx.lineWidth = 1.5; for (let x = 4; x < W; x += (Q ? 18 : 9)) { const hh = 6 + ((x * 7) % 9); ctx.beginPath(); ctx.moveTo(x, by + 2); ctx.lineTo(x + Math.sin(t * 2 + x) * 2, by - hh); ctx.stroke(); } }
+    for (const r of (WIN ? [] : D.reeds)) { const sway = Math.sin(t * 1.4 + r.ph) * 4, rx = r.x, ry = by + 2; ctx.strokeStyle = L.salt ? "#9aa24f" : "#3f6a2c"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + sway * 0.5, ry - r.h * 0.5, rx + sway, ry - r.h); ctx.stroke(); if (r.cat && !L.salt) { ctx.fillStyle = "#6a4528"; ctx.beginPath(); ctx.ellipse(rx + sway, ry - r.h - 5, 3, 8, 0, 0, 7); ctx.fill(); } }
+    if (WIN) { if (!flakes) flakes = Array.from({ length: Q >= 2 ? 28 : Q ? 50 : 85 }, (_, i) => ({ x: rnd(i * 3 + 11), y: rnd(i * 3 + 12), s: 1 + rnd(i * 3 + 13) * 2.2, v: 0.03 + rnd(i * 3 + 14) * 0.07, d: rnd(i * 3 + 15) * 6.28 }));
       ctx.fillStyle = "rgba(255,255,255,.85)"; for (const f of flakes) { const fx = (((f.x * W + Math.sin(t * 0.8 + f.d) * 14) % W) + W) % W, fy = ((f.y + t * f.v) % 1) * H; ctx.beginPath(); ctx.arc(fx, fy, f.s, 0, 7); ctx.fill(); } }
     if (TOD !== "day") { ctx.fillStyle = TOD === "night" ? "rgba(6,12,44,.34)" : TOD === "dusk" ? "rgba(255,110,40,.15)" : "rgba(255,170,190,.1)"; ctx.fillRect(0, 0, W, H); }
   }
