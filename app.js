@@ -1750,10 +1750,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 177;
+const APP_VERSION = 179;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -3375,17 +3375,79 @@ const POST_CROP = { title: "Move your photo", aspects: [["Feed", 0.7]], cover: t
 let draftPhoto = "", draftLoc = null, draftSrc = "", draftWhere = "";   // draftSrc: "auto" (found from the typed name) or "manual" (GPS or picked)
 // Fish ID: sends the photo to /api/fishid (Cloudflare Workers AI). Stays "not turned on" until that is set up. It is only a best guess.
 async function askFishId(photo) {
-  const day = new Date().toISOString().slice(0, 10), k = "fishidn-" + day, n = parseInt(getPref(k, "0"), 10) || 0;
-  if (n >= 15) return { error: "limit" };
+  // 5 looks every 12 hours
+  const now = Date.now(); let used = []; try { used = JSON.parse(getPref("fishidts", "[]")).filter((t) => now - t < 12 * 3600e3); } catch { used = []; }
+  if (used.length >= 5) return { error: "limit", back: used[0] + 12 * 3600e3 };
   try {
     const tok = await auth.currentUser.getIdToken();
     const r = await fetch("/api/fishid", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ image: photo, names: fishFor().slice(0, 150) }) });
     const j = await r.json().catch(() => ({}));
     if (r.status === 503 || j.error === "off") return { error: "off" };
-    setPref(k, String(n + 1));
+    used.push(now); setPref("fishidts", JSON.stringify(used));
     if (!r.ok || (j.isFish !== false && !j.species)) return { error: "fail" };
     return j;
   } catch { return { error: "fail" }; }
+}
+// Fish scanner: shows the live camera with a blue scan line. Tap Scan to grab one picture, the AI finds the fish, and a blue outline is drawn around it.
+function openFishScanner(onUse) {
+  let stream = null, shot = "", res = null, busy = false;
+  const stop = () => { try { stream && stream.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ } stream = null; };
+  const close = () => { stop(); bg.remove(); };
+  const video = el("video", { autoplay: "", playsinline: "", muted: "", style: "width:100%;height:100%;object-fit:cover;display:block;background:#000" });
+  video.muted = true;
+  const live = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;border-radius:16px;background:#000" }, video, el("div", { class: "scan-ov" }, el("i")));
+  const note = el("p", { class: "muted small", style: "margin:0;text-align:center;color:#cfe" }, "Point the camera at your fish, then tap Scan.");
+  const photoIn = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "", onchange: (e) => { const f = e.target.files?.[0]; if (f) readFile(f); e.target.value = ""; } });
+  const scanBtn = el("button", { class: "btn wide", type: "button", id: "scan-go", onclick: () => grab() }, "🎯 Scan");
+  const useBtn = el("button", { class: "btn wide", type: "button", id: "scan-use", hidden: "", onclick: () => { const r = res, p = shot; close(); onUse(p, r); } }, "Use this fish");
+  const againBtn = el("button", { class: "btn ghost", type: "button", id: "scan-again", hidden: "", onclick: () => { shot = ""; res = null; show(); startCam(); } }, "Scan again");
+  const closeBtn = el("button", { class: "link", type: "button", id: "scan-x", style: "color:#fff", onclick: close }, "Close");
+  const stage = el("div", { style: "flex:1;min-height:0;display:grid;place-items:center" });
+  function show() {
+    useBtn.hidden = !res || res.isFish === false || !res.species; againBtn.hidden = !shot; scanBtn.hidden = !!shot;
+    if (!shot) { stage.replaceChildren(live); note.textContent = "Point the camera at your fish, then tap Scan."; return; }
+    const box = res && res.box, wrap = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;border-radius:16px;background:#000" },
+      el("img", { src: shot, alt: "Scanned photo", style: "width:100%;height:100%;object-fit:cover;display:block" }));
+    if (busy) wrap.append(el("div", { class: "scan-ov" }, el("i")));
+    else if (box) wrap.append(el("div", { id: "scan-box", style: `position:absolute;left:${box[0] * 100}%;top:${box[1] * 100}%;width:${box[2] * 100}%;height:${box[3] * 100}%;border:3px solid #3ab4ff;border-radius:14px;box-shadow:0 0 14px 3px rgba(58,180,255,.85),inset 0 0 14px rgba(58,180,255,.5);pointer-events:none` }));
+    stage.replaceChildren(wrap);
+    if (busy) note.textContent = "Scanning…";
+    else if (!res || res.error) note.textContent = res && res.error === "off" ? "Fish ID isn't turned on yet." : res && res.error === "limit" ? "You've used your 5 scans for now. They come back 12 hours after you used them." : "Couldn't scan that. Try again.";
+    else if (res.isFish === false) note.textContent = "That doesn't look like a fish. Try again.";
+    else note.textContent = res.species ? (res.confidence === "low" ? `Not sure, maybe ${res.species}.` : `${res.species}${res.lb ? ", about " + res.lb + " lb" : ""}${res.inches ? ", about " + res.inches + " in" : ""}`) + (box ? "" : " (couldn't outline it)") : "Couldn't tell the kind.";
+  }
+  async function analyse() {
+    busy = true; show();
+    res = await askFishId(shot); busy = false; show();
+  }
+  // cuts the middle of the picture into the same tall shape as the box, so what you see is what gets scanned
+  function portrait(src, W, H) {   // the stage is the same size as the box on screen
+    const r0 = stage.getBoundingClientRect(), ra = r0.width > 50 && r0.height > 50 ? r0.width / r0.height : 0.66; let sw = W, sh = H; if (W / H > ra) sw = H * ra; else sh = W / ra;
+    const k = Math.min(1, 1000 / sh), c = document.createElement("canvas"); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    c.getContext("2d").drawImage(src, (W - sw) / 2, (H - sh) / 2, sw, sh, 0, 0, c.width, c.height); return c;
+  }
+  function fromCanvas(c) { shot = c.toDataURL("image/jpeg", 0.72); stop(); analyse(); }
+  function grab() {
+    const vw = video.videoWidth, vh = video.videoHeight; if (!vw) { toast("The camera isn't ready yet."); return; }
+    fromCanvas(portrait(video, vw, vh));
+  }
+  async function readFile(f) {
+    try {
+      const im = await loadImage(URL.createObjectURL(f)); fromCanvas(portrait(im, im.naturalWidth || im.width, im.naturalHeight || im.height));
+    } catch { toast("Couldn't read that photo."); }
+  }
+  async function startCam() {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      video.srcObject = stream; await video.play().catch(() => {});
+    } catch { note.textContent = "The camera isn't available. Tap Take a photo instead."; photoBtn.hidden = false; }
+  }
+  const photoBtn = el("button", { class: "btn ghost", type: "button", id: "scan-photo", hidden: "", onclick: () => photoIn.click() }, "📷 Take a photo");
+  const bg = el("div", { class: "game-bg", id: "fish-scanner", style: "z-index:80;background:#06121a;display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box" },
+    el("div", { class: "row spread" }, el("b", { style: "color:#fff" }, "Fish scanner"), closeBtn), stage, note,
+    el("div", { class: "row", style: "gap:10px;flex-wrap:wrap;justify-content:center" }, scanBtn, useBtn, againBtn, photoBtn), photoIn);
+  document.body.append(bg); show(); startCam();
 }
 function viewPost(p) {
   const myLive = S.tournaments.filter((t) => tourStatus(t) === "live" && (t.members || []).includes(S.user.uid));
@@ -3410,16 +3472,17 @@ function viewPost(p) {
     paintPhoto();
     if (draftPhoto) runId();   // look at the photo while you are filling in the post
   } });
+  const scanBtnPost = el("button", { class: "btn ghost small", type: "button", id: "f-scan", style: "align-self:flex-start", onclick: () => openFishScanner((photo, r) => { draftPhoto = photo; paintPhoto(); runId(r && !r.error ? r : undefined); }) }, "🎯 Scan a fish");
   const idOut = el("div", { id: "fid-out", class: "hint", style: "display:flex;flex-direction:column;gap:6px" });
   let notFish = false, idRun = 0, autoSp = "";
   // Looks at the photo by itself as soon as it is picked: fills in the fish, weight and length, and warns if it isn't a fish.
   const scanOn = (on) => { const o = preview.querySelector(".scan-ov"); if (o) o.remove(); if (on && draftPhoto) preview.append(el("div", { class: "scan-ov" }, el("i"))); };
-  const runId = async () => {
+  const runId = async (pre) => {
     const mine = ++idRun; notFish = false;
     idOut.textContent = "Scanning your photo…"; scanOn(true);
-    const r = await askFishId(draftPhoto); if (mine !== idRun || !draftPhoto) return; scanOn(false); idOut.replaceChildren();
+    const r = pre || await askFishId(draftPhoto); if (mine !== idRun || !draftPhoto) return; scanOn(false); idOut.replaceChildren();
     if (r.error === "off") { idOut.textContent = ""; return; }
-    if (r.error === "limit") { idOut.textContent = "That's enough auto-guesses for today. Type the fish in yourself."; return; }
+    if (r.error === "limit") { idOut.textContent = "You've used your 5 scans for now. You get them back 12 hours after you used them. Type the fish in yourself."; return; }
     if (r.error) { idOut.textContent = "Couldn't look at this photo. Type the fish in yourself."; return; }
     if (r.isFish === false) {
       notFish = true;
@@ -3498,7 +3561,7 @@ function viewPost(p) {
     tourHint.textContent = (ph ? `Now: ${ph.name}${ph.where ? " at " + ph.where : ""}${ph.lure ? ". Lure rule: " + ph.lure + " only" : ""}.` : "This catch will count in this tournament.") + (tourSpecies(t).length ? ` Only ${tourSpeciesText(t)} counts.` : "");
   };
   const f = el("form", { novalidate: true, id: "post-form" },
-    el("div", { class: "field" }, el("span", null, "Photo"), preview, el("div", { class: "row", style: "gap:16px" }, removeBtn, resizeBtn), idOut,
+    el("div", { class: "field" }, el("span", null, "Photo"), preview, el("div", { class: "row", style: "gap:16px" }, removeBtn, resizeBtn), scanBtnPost, idOut,
       el("span", { class: "hint" }, "Fishing photos only. Anything else gets removed and the account can be banned.")),
     vidField(() => { if (draftVid && !draftPhoto) { draftPhoto = draftVid.poster || ""; paintPhoto(); } }),
     el("label", { class: "field" }, el("span", null, "Fish type"),
