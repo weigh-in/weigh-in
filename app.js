@@ -239,6 +239,9 @@ button:not(:disabled):active{transform:scale(.97);filter:brightness(.96)}
 .photo-pick:active{border-color:var(--lake)}
 .photo-pick .muted::before{content:"\\1F4F7";display:block;font-size:2.2rem;margin-bottom:6px;text-align:center}
 .photo-pick .muted{text-align:center;font-weight:700}
+.scan-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:rgba(0,120,255,.07)}
+.scan-ov i{position:absolute;left:0;right:0;height:3px;background:#3ab4ff;box-shadow:0 0 14px 4px rgba(58,180,255,.8);animation:scanmv 1.6s ease-in-out infinite alternate}
+@keyframes scanmv{from{top:0}to{top:calc(100% - 3px)}}
 .card .shade{will-change:auto}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 `;
@@ -1747,10 +1750,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 176;
+const APP_VERSION = 177;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -3368,7 +3371,7 @@ function catchCounts(t, p) {
   return !(ph?.lure && !lureOk(ph.lure, p.lure));
 }
 let tick = null;
-const POST_CROP = { title: "Resize your photo", aspects: [["Whole photo", 0], ["Square", 1], ["Tall 4:5", 0.8], ["Wide 4:3", 4 / 3]], out: 1280, q: 0.74, limit: 330000, useText: "Use this photo" };
+const POST_CROP = { title: "Move your photo", aspects: [["Feed", 0.7]], cover: true, out: 1400, q: 0.74, limit: 330000, useText: "Use this photo" };
 let draftPhoto = "", draftLoc = null, draftSrc = "", draftWhere = "";   // draftSrc: "auto" (found from the typed name) or "manual" (GPS or picked)
 // Fish ID: sends the photo to /api/fishid (Cloudflare Workers AI). Stays "not turned on" until that is set up. It is only a best guess.
 async function askFishId(photo) {
@@ -3410,10 +3413,28 @@ function viewPost(p) {
   const idOut = el("div", { id: "fid-out", class: "hint", style: "display:flex;flex-direction:column;gap:6px" });
   let notFish = false, idRun = 0, autoSp = "";
   // Looks at the photo by itself as soon as it is picked: fills in the fish, weight and length, and warns if it isn't a fish.
-  const runId = () => {};   // fish ID is switched off: you type the fish in yourself
+  const scanOn = (on) => { const o = preview.querySelector(".scan-ov"); if (o) o.remove(); if (on && draftPhoto) preview.append(el("div", { class: "scan-ov" }, el("i"))); };
+  const runId = async () => {
+    const mine = ++idRun; notFish = false;
+    idOut.textContent = "Scanning your photo…"; scanOn(true);
+    const r = await askFishId(draftPhoto); if (mine !== idRun || !draftPhoto) return; scanOn(false); idOut.replaceChildren();
+    if (r.error === "off") { idOut.textContent = ""; return; }
+    if (r.error === "limit") { idOut.textContent = "That's enough auto-guesses for today. Type the fish in yourself."; return; }
+    if (r.error) { idOut.textContent = "Couldn't look at this photo. Type the fish in yourself."; return; }
+    if (r.isFish === false) {
+      notFish = true;
+      idOut.append(el("span", { id: "fid-notfish", style: "color:var(--bad,#b3261e);font-weight:700" }, "Denied. This doesn't look like a photo of a fish. Weigh-In is for fishing photos only. Remove it and pick a fish photo."));
+      return;
+    }
+    const sp = document.getElementById("f-species"), lb = document.getElementById("f-lb"), inch = document.getElementById("f-in");
+    if (r.species && r.confidence !== "low" && sp && (!sp.value || sp.value === autoSp)) { sp.value = r.species; autoSp = r.species; }
+    if (lb && r.lb && !lb.value) lb.value = r.lb;
+    if (inch && r.inches && !inch.value) inch.value = r.inches;
+    idOut.textContent = r.species ? (r.confidence === "low" ? `Not sure, maybe ${r.species}. Check it yourself.` : `Filled in ${r.species}${r.lb ? ", about " + r.lb + " lb" : ""}${r.inches ? ", about " + r.inches + " in" : ""}. It's a guess, so fix it if it's wrong.`) : "Couldn't tell the kind. Type it in yourself.";
+  };
   function paintPhoto() {
     preview.replaceChildren(draftPhoto ? el("img", { src: draftPhoto, alt: "Your catch photo" }) : el("span", { class: "muted" }, "Tap to take or choose a photo"), fileInput);
-    removeBtn.hidden = !draftPhoto; resizeBtn.hidden = !draftPhoto; if (!draftPhoto) { idRun++; notFish = false; idOut.replaceChildren(); }
+    removeBtn.hidden = !draftPhoto; resizeBtn.hidden = !draftPhoto; if (!draftPhoto) { idRun++; scanOn(false); notFish = false; idOut.replaceChildren(); }
   }
   paintPhoto();
   if (draftSrc === "auto") { draftLoc = null; draftSrc = ""; draftWhere = ""; }   // the typed name starts empty on a fresh form
@@ -3481,7 +3502,7 @@ function viewPost(p) {
       el("span", { class: "hint" }, "Fishing photos only. Anything else gets removed and the account can be banned.")),
     vidField(() => { if (draftVid && !draftPhoto) { draftPhoto = draftVid.poster || ""; paintPhoto(); } }),
     el("label", { class: "field" }, el("span", null, "Fish type"),
-      el("input", { id: "f-species", name: "species", list: "species-w", maxlength: 40, placeholder: getPref("target", "") || "Largemouth Bass", value: getPref("target", ""), autocomplete: "off", required: true }),
+      el("input", { id: "f-species", name: "species", list: "species-w", maxlength: 40, placeholder: "Add fish species", value: "", autocomplete: "off", required: true }),
       el("datalist", { id: "species-w" }, fishFor().map((n) => el("option", { value: n })))),
     el("div", { class: "two" },
       el("label", { class: "field" }, el("span", null, "Weight (lb)"), el("input", { id: "f-lb", name: "lb", type: "number", inputmode: "decimal", min: 0, max: 500, step: 0.01, placeholder: "4.5" })),
@@ -6434,14 +6455,14 @@ function cropPhoto(src, o = {}) {
     try { url = typeof src === "string" ? src : URL.createObjectURL(src); img = await loadImage(url); } catch { if (url && typeof src !== "string") URL.revokeObjectURL(url); resolve(null); return; }
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
     const FW = Math.min(340, Math.max(220, Math.floor(innerWidth - 64))), FH = Math.max(220, Math.min(380, Math.floor(innerHeight * 0.42)));
-    let ratio = aspects[0][1] || W / H, z = 1, ox = 0, oy = 0, fw = FW, fh = FW, base = 1;
+    let ratio = aspects[0][1] || W / H, z = 1, ox = 0, oy = 0, fw = FW, fh = FW, base = 1; const zMin = o.cover ? 1 : 0.6;
     const layout = () => { ratio = Math.max(0.5, Math.min(2, ratio)); fw = Math.round(Math.min(FW, FH * ratio)); fh = Math.round(fw / ratio); base = Math.max(fw / W, fh / H); frame.style.width = fw + "px"; frame.style.height = fh + "px"; };
-    const clamp = () => { const dw = W * base * z, dh = H * base * z; ox = Math.max(-(dw / 2 + fw / 2 - 40), Math.min(dw / 2 + fw / 2 - 40, ox)); oy = Math.max(-(dh / 2 + fh / 2 - 40), Math.min(dh / 2 + fh / 2 - 40, oy)); };
+    const clamp = () => { const dw = W * base * z, dh = H * base * z; if (o.cover) { const mx = Math.max(0, (dw - fw) / 2), my = Math.max(0, (dh - fh) / 2); ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy)); return; } ox = Math.max(-(dw / 2 + fw / 2 - 40), Math.min(dw / 2 + fw / 2 - 40, ox)); oy = Math.max(-(dh / 2 + fh / 2 - 40), Math.min(dh / 2 + fh / 2 - 40, oy)); };
     const pic = el("img", { src: url, alt: "", draggable: "false", style: "position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none" });
     const frame = el("div", { id: "crop-frame", style: "position:relative;overflow:hidden;border-radius:16px;background:#111;touch-action:none;cursor:grab;align-self:center" }, pic,
       el("div", { style: `position:absolute;inset:0;${o.round ? "border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.6);border:2px solid #fff;" : "box-shadow:inset 0 0 0 2px #fff;"}pointer-events:none` }));
     const info = el("span", { class: "hint", id: "crop-info", style: "text-align:center" });
-    const slider = el("input", { type: "range", id: "crop-zoom", min: "0.6", max: "4", step: "0.01", value: "1", "aria-label": "Zoom", style: "flex:1" });
+    const slider = el("input", { type: "range", id: "crop-zoom", min: String(zMin), max: "4", step: "0.01", value: "1", "aria-label": "Zoom", style: "flex:1" });
     const paint = () => { clamp(); pic.style.width = W * base * z + "px"; pic.style.height = H * base * z + "px"; pic.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`; slider.value = String(z); info.textContent = `Zoom ${Math.round(z * 100)}%. Drag the picture to move it.`; };
     const pts = new Map(); let pd = 0, pz = 1;
     frame.addEventListener("pointerdown", (e) => { frame.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pd = Math.hypot(a.x - b.x, a.y - b.y); pz = z; } frame.style.cursor = "grabbing"; });
@@ -6449,12 +6470,12 @@ function cropPhoto(src, o = {}) {
       const p0 = pts.get(e.pointerId); if (!p0) return;
       const prev = { ...p0 }; p0.x = e.clientX; p0.y = e.clientY;
       if (pts.size === 1) { ox += e.clientX - prev.x; oy += e.clientY - prev.y; }
-      else if (pts.size === 2 && pd) { const [a, b] = [...pts.values()]; z = Math.max(0.6, Math.min(4, pz * Math.hypot(a.x - b.x, a.y - b.y) / pd)); }
+      else if (pts.size === 2 && pd) { const [a, b] = [...pts.values()]; z = Math.max(zMin, Math.min(4, pz * Math.hypot(a.x - b.x, a.y - b.y) / pd)); }
       paint();
     });
     const up = (e) => { pts.delete(e.pointerId); pd = 0; frame.style.cursor = "grab"; };
     frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", up);
-    frame.addEventListener("wheel", (e) => { e.preventDefault(); z = Math.max(0.6, Math.min(4, z * (e.deltaY < 0 ? 1.08 : 0.93))); paint(); }, { passive: false });
+    frame.addEventListener("wheel", (e) => { e.preventDefault(); z = Math.max(zMin, Math.min(4, z * (e.deltaY < 0 ? 1.08 : 0.93))); paint(); }, { passive: false });
     slider.addEventListener("input", () => { z = +slider.value; paint(); });
     const done = (v) => { bg.remove(); if (url && typeof src !== "string") URL.revokeObjectURL(url); resolve(v); };
     const shapes = aspects.length > 1 ? el("div", { class: "chips", id: "crop-shapes", role: "group", "aria-label": "Shape" }, aspects.map(([n, r]) => el("button", { class: "chip", type: "button", "data-shape": n, onclick: () => { ratio = r || W / H; z = 1; ox = 0; oy = 0; layout(); paint(); } }, n))) : null;
@@ -6476,7 +6497,7 @@ function cropPhoto(src, o = {}) {
     const bg = el("div", { class: "sheet-bg", id: "crop-sheet", onclick: (e) => { if (e.target === bg) done(null); } },
       el("div", { class: "sheet", role: "dialog", "aria-label": o.title || "Adjust your picture", style: "height:auto;max-height:96vh;overflow:auto;gap:12px;align-items:stretch" },
         el("div", { class: "row spread" }, el("b", null, o.title || "Adjust your picture"), el("button", { class: "link", type: "button", id: "crop-x", onclick: () => done(null) }, "Cancel")),
-        el("p", { class: "muted small", style: "margin:0" }, o.round ? "Everything inside the circle is your picture. Drag to move it, pinch or use the slider to zoom." : "Everything inside the frame is what gets posted. Pick a shape, drag to move, pinch or use the slider to zoom."),
+        el("p", { class: "muted small", style: "margin:0" }, o.round ? "Everything inside the circle is your picture. Drag to move it, pinch or use the slider to zoom." : o.cover ? "The photo is always the same size and fills the whole frame. Drag it to choose which part shows, and zoom in if you want." : "Everything inside the frame is what gets posted. Pick a shape, drag to move, pinch or use the slider to zoom."),
         shapes, frame,
         el("div", { class: "row", style: "gap:10px;flex-wrap:nowrap;align-items:center" }, el("span", { "aria-hidden": "true" }, "➖"), slider, el("span", { "aria-hidden": "true" }, "➕")),
         info,
