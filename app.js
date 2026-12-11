@@ -240,8 +240,8 @@ button:not(:disabled):active{transform:scale(.97);filter:brightness(.96)}
 .photo-pick .muted::before{content:"\\1F4F7";display:block;font-size:2.2rem;margin-bottom:6px;text-align:center}
 .photo-pick .muted{text-align:center;font-weight:700}
 .scan-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:rgba(0,120,255,.07)}
-.scan-ov i{position:absolute;left:0;right:0;height:3px;background:#3ab4ff;box-shadow:0 0 14px 4px rgba(58,180,255,.8);animation:scanmv 1.6s ease-in-out infinite alternate}
-@keyframes scanmv{from{top:0}to{top:calc(100% - 3px)}}
+.scan-ov i{position:absolute;left:0;right:0;top:0;height:3px;background:#3ab4ff;box-shadow:0 0 10px 3px rgba(58,180,255,.8);will-change:transform;animation:scanmv 1.6s ease-in-out infinite alternate}
+@keyframes scanmv{from{transform:translateY(0)}to{transform:translateY(calc(100vh - 3px))}}
 .card .shade{will-change:auto}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 `;
@@ -1804,10 +1804,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 185;
+const APP_VERSION = 186;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15", 180: "2.16", 181: "2.17", 182: "2.18", 183: "2.19", 184: "2.20", 185: "2.21" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15", 180: "2.16", 181: "2.17", 182: "2.18", 183: "2.19", 184: "2.20", 185: "2.21", 186: "2.22" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -3496,16 +3496,16 @@ function openFishScanner(onUse) {
     if (res.outline && res.outline.length >= 8) path.setAttribute("d", closedPath(res.outline));
     else { const b = res.box; path.setAttribute("d", `M${b[0]} ${b[1]}H${b[0] + b[2]}V${b[1] + b[3]}H${b[0]}Z`); path.setAttribute("stroke-linejoin", "round"); }
     path.setAttribute("id", "scan-box"); path.setAttribute("fill", "rgba(58,180,255,.12)"); path.setAttribute("stroke", "#3ab4ff"); path.setAttribute("stroke-width", "3.5"); path.setAttribute("vector-effect", "non-scaling-stroke");
-    path.setAttribute("style", "filter:drop-shadow(0 0 6px rgba(58,180,255,.95))");
-    g.append(path); svg.append(g); return svg;
+    const glow = path.cloneNode(); glow.removeAttribute("id"); glow.setAttribute("fill", "none"); glow.setAttribute("stroke-width", "10"); glow.setAttribute("stroke-opacity", ".3");
+    g.append(glow, path); svg.append(g); return svg;
   }
   // The AI is asked only once. After that the phone itself follows the fish: it keeps a tiny copy of the fish and looks for the same patch in each new camera frame.
-  const SMALL = 110;
+  const SMALL = 96; let smallC = null, smallX = null;
   function smallFrame() {
     const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !stream) return null;
     const r0 = stage.getBoundingClientRect(), ra = r0.width > 50 && r0.height > 50 ? r0.width / r0.height : 0.66; let sw = vw, sh = vh; if (vw / vh > ra) sw = vh * ra; else sh = vw / ra;
-    const w = SMALL, h = Math.max(20, Math.round(SMALL / ra)), c = document.createElement("canvas"); c.width = w; c.height = h;
-    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
+    const w = SMALL, h = Math.max(20, Math.round(SMALL / ra)); if (!smallC || smallC.width !== w || smallC.height !== h) { smallC = document.createElement("canvas"); smallC.width = w; smallC.height = h; smallX = smallC.getContext("2d", { willReadFrequently: true }); }
+    const x = smallX; x.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
     const d = x.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) | 0;
     return { g, w, h };
   }
@@ -3526,15 +3526,20 @@ function openFishScanner(onUse) {
       return { x: bxp, y: byp, score: best / ((tw / 2) * (th / 2)) };
     };
     let first = true;
+    let working = false;
     const tick = () => {
+      if (working || document.hidden) return; working = true;
+      try { step(); } finally { working = false; }
+    };
+    const step = () => {
       const f = smallFrame(); if (!f || !trk) return;
-      let r = first ? find(f, trk.px, trk.py, Math.round(f.w * 0.3), 3) : find(f, trk.px, trk.py, 10, 1); first = false;
+      let r = first ? find(f, trk.px, trk.py, Math.round(f.w * 0.2), 4) : find(f, trk.px, trk.py, 8, 2); first = false;
       if (r.score > 38) { if (++trk.bad > 12) trk.lost = true; } else { trk.bad = 0; trk.lost = false; trk.px = r.x; trk.py = r.y; }
       trk.dx += ((trk.px / f.w) - trk.dx) * 0.6; trk.dy += ((trk.py / f.h) - trk.dy) * 0.6;
       const g = live.querySelector("#scan-g"); if (g) g.setAttribute("transform", `translate(${trk.dx} ${trk.dy})`);
       const fx = live.querySelector("#scan-fx"); if (fx) fx.style.opacity = trk.lost ? "0.25" : "1";
     };
-    trkTimer = setInterval(tick, 100);
+    trkTimer = setInterval(tick, 160);
   }
   async function analyse() {
     busy = true; show();
@@ -3559,7 +3564,7 @@ function openFishScanner(onUse) {
   async function startCam() {
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }, audio: false });
       video.srcObject = stream; await video.play().catch(() => {});
     } catch { note.textContent = "The camera isn't available. Tap Take a photo instead."; photoBtn.hidden = false; }
   }
