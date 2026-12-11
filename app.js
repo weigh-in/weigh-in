@@ -239,8 +239,8 @@ button:not(:disabled):active{transform:scale(.97);filter:brightness(.96)}
 .photo-pick:active{border-color:var(--lake)}
 .photo-pick .muted::before{content:"\\1F4F7";display:block;font-size:2.2rem;margin-bottom:6px;text-align:center}
 .photo-pick .muted{text-align:center;font-weight:700}
-.scan-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:rgba(0,120,255,.07)}
-.scan-ov i{position:absolute;left:0;right:0;top:0;height:3px;background:#3ab4ff;box-shadow:0 0 10px 3px rgba(58,180,255,.8);will-change:transform;animation:scanmv 1.6s ease-in-out infinite alternate}
+.scan-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.scan-ov i{position:absolute;left:0;right:0;top:0;height:3px;background:#3ab4ff;will-change:transform;animation:scanmv 1.6s ease-in-out infinite alternate}
 @keyframes scanmv{from{transform:translateY(0)}to{transform:translateY(calc(100vh - 3px))}}
 .card .shade{will-change:auto}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -1804,10 +1804,10 @@ function feedPosts() {
 /* What's new. Newest first. Add a new entry on top each time the app changes. */
 /* Bump APP_VERSION every time you change the app, and add a matching entry on top of UPDATES (with v: the same number).
    Phones check app.js every few minutes and offer the new version on their own. */
-const APP_VERSION = 186;
+const APP_VERSION = 187;
 // The number people see. APP_VERSION stays a plain counter so updates are detected. Big changes bump the first number (2.0), smaller ones the second (1.1, 1.2).
 const REL_NAMES = { 59: "1.0", 60: "1.0", 61: "1.1", 62: "1.2", 63: "1.2", 64: "1.2", 65: "1.2", 66: "1.2", 67: "1.2",
-  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15", 180: "2.16", 181: "2.17", 182: "2.18", 183: "2.19", 184: "2.20", 185: "2.21", 186: "2.22" };
+  68: "1.3", 69: "1.3", 70: "1.3", 71: "1.4", 72: "1.4", 73: "1.5", 74: "1.5", 75: "1.5", 76: "1.5", 77: "1.8", 78: "1.8", 79: "1.9", 80: "1.9", 81: "2.0", 82: "2.0", 83: "1.19", 84: "1.20", 85: "1.21", 86: "1.22", 87: "1.23", 88: "1.24", 89: "1.25", 90: "1.26", 91: "1.27", 92: "1.28", 93: "1.29", 94: "1.30", 95: "1.31", 96: "1.32", 97: "1.33", 98: "1.34", 99: "1.35", 100: "1.36", 101: "1.37", 102: "1.38", 103: "1.39", 104: "1.40", 105: "1.41", 106: "1.42", 107: "1.43", 108: "1.44", 109: "1.45", 110: "1.46", 111: "1.47", 112: "1.48", 113: "1.49", 114: "1.50", 115: "1.51", 116: "1.52", 117: "1.53", 118: "1.54", 119: "1.55", 120: "1.56", 121: "1.57", 122: "1.58", 123: "1.59", 124: "1.60", 125: "1.61", 126: "1.62", 127: "1.63", 128: "1.64", 129: "1.65", 130: "1.66", 131: "1.67", 132: "1.68", 133: "1.69", 134: "1.70", 135: "1.71", 136: "1.72", 137: "1.73", 138: "1.74", 139: "1.75", 140: "1.76", 141: "1.77", 142: "1.78", 143: "1.79", 144: "1.80", 145: "1.81", 146: "1.82", 147: "1.83", 148: "1.84", 149: "1.85", 150: "1.86", 151: "1.87", 152: "1.88", 153: "1.89", 154: "1.90", 155: "1.91", 156: "1.92", 157: "1.93", 158: "1.94", 159: "1.95", 160: "1.96", 161: "1.97", 162: "1.98", 163: "1.99", 164: "2.00", 165: "2.01", 166: "2.02", 167: "2.03", 168: "2.04", 169: "2.05", 170: "2.06", 171: "2.07", 172: "2.08", 173: "2.09", 174: "2.10", 175: "2.11", 176: "2.12", 177: "2.13", 178: "2.14", 179: "2.15", 180: "2.16", 181: "2.17", 182: "2.18", 183: "2.19", 184: "2.20", 185: "2.21", 186: "2.22", 187: "2.23" };
 const relName = (v) => REL_NAMES[v] || (v < 59 ? `0.${v}` : `1.${v - 59}`);
 try { if ((parseInt(localStorage.getItem("weighin-appv"), 10) || 0) < APP_VERSION) localStorage.setItem("weighin-appv", String(APP_VERSION)); } catch { /* private mode */ }
 const UPDATES = [
@@ -3451,9 +3451,9 @@ async function askFishId(photo) {
 }
 // Fish scanner: shows the live camera with a blue scan line. Tap Scan to grab one picture, the AI finds the fish, and a blue outline is drawn around it.
 function openFishScanner(onUse) {
-  let stream = null, shot = "", res = null, busy = false, trk = null, trkTimer = 0, base = null;
+  let stream = null, shot = "", aiShot = "", crop = null, res = null, busy = false, trk = null, trkTimer = 0, base = null;
   const stop = () => { try { stream && stream.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ } stream = null; };
-  const close = () => { clearInterval(trkTimer); stop(); bg.remove(); };
+  const appEl = document.getElementById("app"); const close = () => { clearInterval(trkTimer); stop(); bg.remove(); if (appEl) appEl.style.display = ""; };
   const video = el("video", { autoplay: "", playsinline: "", muted: "", style: "width:100%;height:100%;object-fit:cover;display:block;background:#000" });
   video.muted = true;
   const live = el("div", { id: "scan-live", style: "width:100%;height:100%;position:relative;overflow:hidden;background:#000" }, video);
@@ -3461,7 +3461,7 @@ function openFishScanner(onUse) {
   const photoIn = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "", onchange: (e) => { const f = e.target.files?.[0]; if (f) readFile(f); e.target.value = ""; } });
   const scanBtn = el("button", { class: "btn wide", type: "button", id: "scan-go", onclick: () => grab() }, "🎯 Scan");
   const useBtn = el("button", { class: "btn wide", type: "button", id: "scan-use", hidden: "", onclick: () => { const r = res, p = shot; close(); onUse(p, r); } }, "Use this fish");
-  const againBtn = el("button", { class: "btn ghost", type: "button", id: "scan-again", hidden: "", onclick: () => { clearInterval(trkTimer); trk = null; base = null; shot = ""; res = null; show(); if (!stream) startCam(); } }, "Scan again");
+  const againBtn = el("button", { class: "btn ghost", type: "button", id: "scan-again", hidden: "", onclick: () => { clearInterval(trkTimer); trk = null; base = null; shot = ""; aiShot = ""; res = null; show(); if (!stream) startCam(); } }, "Scan again");
   const closeBtn = el("button", { class: "link", type: "button", id: "scan-x", style: "color:#fff", onclick: close }, "Close");
   const stage = el("div", { style: "position:absolute;inset:0;display:grid;place-items:center" });
   // The camera keeps running the whole time. Scan grabs one picture while the live view and the blue line carry on.
@@ -3543,7 +3543,23 @@ function openFishScanner(onUse) {
   }
   async function analyse() {
     busy = true; show();
-    res = await askFishId(shot); busy = false; startTrack(); show();
+    res = await askFishId(aiShot || shot); if (res && !res.error) fitToStage(res); busy = false; startTrack(); show();
+  }
+  // The AI looks at the whole camera picture (more detail). Its box and outline are then moved into what the screen shows.
+  function fitToStage(r) {
+    if (!crop) return;
+    const mx = (x) => Math.min(1, Math.max(0, (x - crop.x) / crop.w)), my = (y) => Math.min(1, Math.max(0, (y - crop.y) / crop.h));
+    if (r.outline) r.outline = r.outline.map((p) => [mx(p[0]), my(p[1])]);
+    if (r.box) { const x0 = mx(r.box[0]), y0 = my(r.box[1]), x1 = mx(r.box[0] + r.box[2]), y1 = my(r.box[1] + r.box[3]); r.box = (x1 - x0 > 0.05 && y1 - y0 > 0.04) ? [x0, y0, x1 - x0, y1 - y0] : null; }
+    if (!r.box && !(r.outline && r.outline.length >= 8)) { r.box = null; r.outline = null; }
+  }
+  function wholePicture(src, W, H) {
+    const k = Math.min(1, 1280 / Math.max(W, H)), c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85);
+  }
+  function cropOf(W, H) {
+    const r0 = stage.getBoundingClientRect(), ra = r0.width > 50 && r0.height > 50 ? r0.width / r0.height : 0.66; let sw = W, sh = H; if (W / H > ra) sw = H * ra; else sh = W / ra;
+    return { x: (W - sw) / 2 / W, y: (H - sh) / 2 / H, w: sw / W, h: sh / H };
   }
   // cuts the middle of the picture into the same tall shape as the box, so what you see is what gets scanned
   function portrait(src, W, H) {   // the stage is the same size as the box on screen
@@ -3551,14 +3567,14 @@ function openFishScanner(onUse) {
     const k = Math.min(1, 1000 / sh), c = document.createElement("canvas"); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
     c.getContext("2d").drawImage(src, (W - sw) / 2, (H - sh) / 2, sw, sh, 0, 0, c.width, c.height); return c;
   }
-  function fromCanvas(c) { shot = c.toDataURL("image/jpeg", 0.72); analyse(); }   // base (the small copy for following) is taken in grab()
+  function fromCanvas(c, src, W, H) { shot = c.toDataURL("image/jpeg", 0.72); aiShot = wholePicture(src, W, H); crop = cropOf(W, H); analyse(); }   // base (the small copy for following) is taken in grab()
   function grab() {
     const vw = video.videoWidth, vh = video.videoHeight; if (!vw) { toast("The camera isn't ready yet."); return; }
-    base = smallFrame(); fromCanvas(portrait(video, vw, vh));
+    base = smallFrame(); fromCanvas(portrait(video, vw, vh), video, vw, vh);
   }
   async function readFile(f) {
     try {
-      const im = await loadImage(URL.createObjectURL(f)); fromCanvas(portrait(im, im.naturalWidth || im.width, im.naturalHeight || im.height));
+      const im = await loadImage(URL.createObjectURL(f)); const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height; fromCanvas(portrait(im, W, H), im, W, H);
     } catch { toast("Couldn't read that photo."); }
   }
   async function startCam() {
@@ -3573,7 +3589,7 @@ function openFishScanner(onUse) {
   const bottom = el("div", { style: "position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:30px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#000c)" }, note,
     el("div", { class: "row", style: "gap:10px;flex-wrap:wrap;justify-content:center" }, scanBtn, useBtn, againBtn, photoBtn));
   const bg = el("div", { class: "game-bg", id: "fish-scanner", style: "z-index:80;background:#06121a" }, stage, top, bottom, photoIn);
-  document.body.append(bg); show(); startCam();
+  document.body.append(bg); if (appEl) appEl.style.display = "none"; show(); startCam();
 }
 function viewPost(p) {
   const myLive = S.tournaments.filter((t) => tourStatus(t) === "live" && (t.members || []).includes(S.user.uid));
